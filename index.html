@@ -1,0 +1,4256 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark" data-layout="studio">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GamesList — Biblioteca Personal de Videojuegos</title>
+  <meta name="description" content="GamesList: Gestor 100% Client-Side de biblioteca personal de videojuegos en Telegram con 6 arquitecturas de diseño profundas, IndexedDB, HLTB y Trofeos." />
+  <meta name="theme-color" content="#0b0f19" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       1. TOKENS BASE (MODO OSCURO Y CLARO)
+       ========================================================================= */
+    :root[data-theme="dark"] {
+      --bg-base: #0b0f19;
+      --bg-surface: #111827;
+      --bg-elevated: #1a2234;
+      --bg-hover: #232e45;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #6366f1;
+      --accent-soft: rgba(79, 70, 229, 0.16);
+      --accent-cyan: #06b6d4;
+      --accent-telegram: #24A1DE;
+      --accent-youtube: #ef4444;
+      --accent-hltb: #f59e0b;
+      --accent-psn: #0070d1;
+      --accent-plex: #e5a00d;
+      --accent-netflix: #e50914;
+      --danger: #ef4444;
+      --success: #10b981;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 26px -6px rgba(0, 0, 0, 0.6);
+      --backdrop-modal: rgba(3, 6, 14, 0.84);
+    }
+
+    :root[data-theme="light"] {
+      --bg-base: #f3f5f9;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-hover: #eef2f7;
+      --border-subtle: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --accent-cyan: #0284c7;
+      --accent-telegram: #0088cc;
+      --accent-youtube: #dc2626;
+      --accent-hltb: #d97706;
+      --accent-psn: #005bb5;
+      --accent-plex: #d97706;
+      --accent-netflix: #dc2626;
+      --danger: #dc2626;
+      --success: #059669;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 12px 26px -6px rgba(15, 23, 42, 0.12);
+      --backdrop-modal: rgba(15, 23, 42, 0.62);
+    }
+
+    /* Ajustes de identidad cromática por arquitectura */
+    :root[data-layout="neon"][data-theme="dark"] {
+      --bg-base: #06070d;
+      --bg-surface: #0e1120;
+      --bg-elevated: #161b31;
+      --accent: #8b5cf6;
+      --accent-hover: #a78bfa;
+      --border-subtle: rgba(139, 92, 246, 0.2);
+    }
+    :root[data-layout="playnite"][data-theme="dark"] {
+      --bg-base: #141923;
+      --bg-surface: #1b2230;
+      --bg-elevated: #232c3d;
+      --accent: #0ea5e9;
+      --accent-hover: #38bdf8;
+    }
+    :root[data-layout="gameflix"][data-theme="dark"] {
+      --bg-base: #141414;
+      --bg-surface: #1f1f1f;
+      --bg-elevated: #2a2a2a;
+      --accent: #e50914;
+      --accent-hover: #f40612;
+    }
+    :root[data-layout="plex"][data-theme="dark"] {
+      --bg-base: #121519;
+      --bg-surface: #1a1e24;
+      --bg-elevated: #242a33;
+      --accent: #e5a00d;
+      --accent-hover: #f5b82e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+
+    /* =========================================================================
+       2. ELEMENTOS UI COMPARTIDOS (BOTONES, INPUTS, BADGES, PROGRESO FLOTANTE)
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.42rem;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.5rem 0.88rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); background: var(--bg-hover); }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm { padding: 0.34rem 0.65rem; font-size: 0.76rem; border-radius: 7px; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: transparent; }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.32);
+    }
+    .btn-danger:hover:not(:disabled) { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    .btn-telegram { background: var(--accent-telegram); color: #fff; border-color: transparent; }
+    .btn-telegram:hover { filter: brightness(1.08); border-color: transparent; background: var(--accent-telegram); }
+
+    .btn-youtube { background: rgba(239, 68, 68, 0.13); color: #f87171; border-color: rgba(239, 68, 68, 0.35); }
+    .btn-youtube:hover { background: var(--accent-youtube); color: #fff; border-color: transparent; }
+
+    .btn-hltb { background: rgba(245, 158, 11, 0.14); color: var(--accent-hltb); border-color: rgba(245, 158, 11, 0.35); }
+    .btn-hltb:hover { background: var(--accent-hltb); color: #fff; border-color: transparent; }
+
+    .btn-psn { background: rgba(0, 112, 209, 0.16); color: #38bdf8; border-color: rgba(0, 112, 209, 0.38); }
+    .btn-psn:hover { background: var(--accent-psn); color: #fff; border-color: transparent; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 0.5rem 0.78rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-base);
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+    .textarea { resize: vertical; min-height: 72px; }
+
+    .badge-mc {
+      display: inline-block;
+      font-size: 0.71rem;
+      font-weight: 800;
+      padding: 0.14rem 0.42rem;
+      border-radius: 5px;
+      color: #090d16;
+      line-height: 1.2;
+    }
+    .mc-high { background: #4ade80; }
+    .mc-mid  { background: #facc15; }
+    .mc-low  { background: #f87171; color: #fff; }
+
+    .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .st-playing   { background: #38bdf8; }
+    .st-completed { background: #4ade80; }
+    .st-platinum  { background: #c084fc; }
+    .st-backlog   { background: #fbbf24; }
+    .st-dropped   { background: #94a3b8; }
+
+    /* Portada generada en CSS puro ultra-rápida cuando no hay imagen */
+    .cover-fallback-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.85rem;
+      text-align: center;
+      background: linear-gradient(155deg, #1e293b 0%, #0f172a 100%);
+      color: #f1f5f9;
+      pointer-events: none;
+    }
+    .cover-fallback-overlay.hidden { display: none; }
+    .cover-fallback-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-top: 0.4rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .cover-fallback-plat {
+      font-size: 0.66rem;
+      color: #94a3b8;
+      margin-top: 0.25rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Sentinel de carga progresiva */
+    .load-more-wrap {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: center;
+      padding: 1.5rem 0;
+    }
+
+    /* Barra flotante no bloqueante de progreso de importación */
+    .floating-progress {
+      position: fixed;
+      bottom: 1.1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9000;
+      width: min(520px, calc(100vw - 2rem));
+      background: var(--bg-surface);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      box-shadow: var(--shadow-md);
+      display: none;
+    }
+    .floating-progress.active { display: block; }
+    .fp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 0.45rem;
+    }
+    .fp-track {
+      height: 7px;
+      background: var(--bg-base);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .fp-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-cyan));
+      transition: width 0.2s ease;
+    }
+
+    /* =========================================================================
+       3. DISEÑO 1: MODERNO Y PROFESIONAL — "GamesList Studio" (studio)
+       ========================================================================= */
+    .studio-shell {
+      display: grid;
+      grid-template-columns: 256px 1fr;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    .studio-sidebar {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      padding: 1.1rem 0.85rem;
+      overflow-y: auto;
+    }
+
+    .studio-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.25rem 0.5rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 0.85rem;
+    }
+    .studio-logo-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+    .studio-brand-name {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+    .studio-brand-sub {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .studio-nav-group-lbl {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      padding: 0.65rem 0.6rem 0.3rem;
+    }
+
+    .studio-nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 0.46rem 0.65rem;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .studio-nav-item:hover { background: var(--bg-elevated); color: var(--text-primary); }
+    .studio-nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      font-weight: 700;
+    }
+    .studio-nav-count {
+      font-size: 0.72rem;
+      padding: 0.06rem 0.44rem;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+    }
+
+    .studio-sidebar-footer {
+      margin-top: auto;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .studio-main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--bg-base);
+    }
+
+    .studio-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .studio-search-box {
+      position: relative;
+      flex: 1;
+      max-width: 440px;
+      min-width: 200px;
+    }
+    .studio-search-box input {
+      padding-left: 2.2rem;
+      background: var(--bg-elevated);
+      border-radius: 9px;
+    }
+    .studio-search-ico {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 0.85rem;
+    }
+
+    .studio-content {
+      padding: 1.4rem 1.6rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    .studio-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 0.9rem;
+    }
+    .studio-kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.95rem 1.1rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .studio-kpi-lbl { font-size: 0.74rem; font-weight: 600; color: var(--text-muted); }
+    .studio-kpi-val { font-size: 1.45rem; font-weight: 800; color: var(--text-primary); margin-top: 0.2rem; letter-spacing: -0.02em; }
+    .studio-kpi-sub { font-size: 0.72rem; color: var(--text-secondary); margin-top: 0.15rem; }
+
+    .studio-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 1.15rem;
+    }
+    .studio-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .studio-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-md);
+    }
+    .studio-card-media {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      background: #141c2e;
+      overflow: hidden;
+    }
+    .studio-card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .studio-card-body {
+      padding: 0.78rem 0.88rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      flex: 1;
+    }
+    .studio-card-plat {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .studio-card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .studio-card-meta {
+      margin-top: auto;
+      padding-top: 0.4rem;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Vista Tabla Ejecutiva en Studio Pro */
+    .studio-table-wrap {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+    }
+    .studio-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      text-align: left;
+    }
+    .studio-table th {
+      padding: 0.75rem 1rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      white-space: nowrap;
+    }
+    .studio-table td {
+      padding: 0.65rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+    .studio-table tr.studio-row { cursor: pointer; transition: background 0.12s ease; }
+    .studio-table tr.studio-row:hover { background: var(--bg-hover); }
+
+    /* =========================================================================
+       4. DISEÑO 2: CYBER ARCADE — "GAMESLIST // NEON" (neon)
+          Header HUD asimétrico + Dock Flotante Inferior estilo Cyberpunk
+       ========================================================================= */
+    .neon-shell {
+      min-height: 100vh;
+      padding: 1.15rem 1.4rem 6.2rem;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(139, 92, 246, 0.16), transparent 32%),
+        radial-gradient(circle at 88% 15%, rgba(6, 182, 212, 0.14), transparent 30%);
+    }
+    .neon-visor {
+      max-width: 1540px;
+      margin: 0 auto 1rem;
+      background: var(--bg-surface);
+      border: 1px solid rgba(139, 92, 246, 0.38);
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+      padding: 0.9rem 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      box-shadow: 0 0 28px rgba(139, 92, 246, 0.18);
+    }
+    .neon-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .neon-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.28rem;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #c084fc, #22d3ee);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .neon-telemetry {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: #22d3ee;
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      padding: 0.28rem 0.65rem;
+      border-radius: 4px;
+    }
+    .neon-chips-bar {
+      max-width: 1540px;
+      margin: 0 auto 1.2rem;
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .neon-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.36rem 0.75rem;
+      border-radius: 4px;
+      border: 1px solid rgba(139, 92, 246, 0.28);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .neon-chip.active {
+      background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 0 14px rgba(139, 92, 246, 0.45);
+    }
+    .neon-grid {
+      max-width: 1540px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(182px, 1fr));
+      gap: 1.15rem;
+    }
+    .neon-card {
+      background: var(--bg-surface);
+      border: 1px solid rgba(139, 92, 246, 0.24);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .neon-card:hover {
+      transform: translateY(-5px);
+      border-color: #22d3ee;
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.32);
+    }
+    /* Dock flotante inferior exclusivo de NEON */
+    .neon-bottom-dock {
+      position: fixed;
+      bottom: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: rgba(14, 17, 32, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(34, 211, 238, 0.42);
+      border-radius: 999px;
+      padding: 0.45rem 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75), 0 0 20px rgba(139, 92, 246, 0.3);
+      max-width: calc(100vw - 1.5rem);
+      overflow-x: auto;
+    }
+
+    /* =========================================================================
+       5. DISEÑO 3: LANZADOR DE ESCRITORIO — "GamesList Desktop" (playnite)
+          Barra Ribbon nativa de 40px + Aplicación 3 Paneles a 100vh
+       ========================================================================= */
+    .desktop-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+    }
+    .desktop-ribbon {
+      height: 44px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-strong);
+      padding: 0 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-shrink: 0;
+    }
+    .desktop-menu-left, .desktop-menu-right {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .desktop-app-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding-right: 0.65rem;
+      border-right: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+    .desktop-panes {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 205px 305px 1fr;
+      min-height: 0;
+    }
+    .desktop-tree {
+      background: var(--bg-base);
+      border-right: 1px solid var(--border-subtle);
+      overflow-y: auto;
+      padding: 0.55rem 0.4rem;
+    }
+    .desktop-tree-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.79rem;
+      padding: 0.36rem 0.6rem;
+      border-radius: 5px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .desktop-tree-btn:hover { background: var(--bg-elevated); color: var(--text-primary); }
+    .desktop-tree-btn.active { background: var(--accent); color: #fff; font-weight: 600; }
+
+    .desktop-list {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      overflow-y: auto;
+      padding: 0.35rem;
+    }
+    .desktop-list-row {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.36rem 0.5rem;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.81rem;
+    }
+    .desktop-list-row:hover { background: var(--bg-elevated); }
+    .desktop-list-row.selected {
+      background: rgba(14, 165, 233, 0.2);
+      outline: 1px solid rgba(14, 165, 233, 0.5);
+    }
+    .desktop-list-thumb {
+      width: 26px;
+      height: 36px;
+      border-radius: 3px;
+      object-fit: cover;
+      background: #0f172a;
+      flex-shrink: 0;
+    }
+
+    .desktop-inspector {
+      background: var(--bg-base);
+      overflow-y: auto;
+      position: relative;
+    }
+    .desktop-hero {
+      height: 220px;
+      position: relative;
+      overflow: hidden;
+      background: #0b0f19;
+    }
+    .desktop-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(8px) brightness(0.42);
+      transform: scale(1.06);
+    }
+    .desktop-hero-fade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent, var(--bg-base));
+    }
+    .desktop-inspector-body {
+      position: relative;
+      margin-top: -115px;
+      padding: 0 1.6rem 2rem;
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 1.4rem;
+    }
+    .desktop-inspector-cover {
+      width: 180px;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      border-radius: 8px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-strong);
+      background: #111827;
+    }
+
+    /* =========================================================================
+       6. DISEÑO 4: STREAMING OTT — "GAMESLIST+" (gameflix)
+          Header transparente superpuesto al Hero Billboard + Carruseles
+       ========================================================================= */
+    .ott-shell {
+      min-height: 100vh;
+      background: var(--bg-base);
+      padding-bottom: 3rem;
+    }
+    .ott-header {
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.55) 70%, transparent 100%);
+      padding: 0.85rem 2.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .ott-wordmark {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.05rem;
+      letter-spacing: 0.06em;
+      color: #e50914;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+    }
+    .ott-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .ott-nav-link {
+      background: transparent;
+      border: none;
+      color: #e5e5e5;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      opacity: 0.8;
+    }
+    .ott-nav-link:hover, .ott-nav-link.active { opacity: 1; color: #fff; font-weight: 800; }
+
+    .ott-billboard {
+      position: relative;
+      margin-top: -68px;
+      min-height: 490px;
+      padding: 6.5rem 2.4rem 2.6rem;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      background: #0a0a0a;
+    }
+    .ott-billboard-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      filter: brightness(0.52);
+    }
+    .ott-billboard-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(20, 20, 20, 0.95) 0%, rgba(20, 20, 20, 0.65) 48%, transparent 100%),
+        linear-gradient(0deg, var(--bg-base) 0%, transparent 45%);
+    }
+    .ott-billboard-info {
+      position: relative;
+      z-index: 2;
+      max-width: 610px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .ott-rows-wrap {
+      padding: 0.5rem 2.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.65rem;
+    }
+    .ott-carousel {
+      display: flex;
+      gap: 0.8rem;
+      overflow-x: auto;
+      padding: 0.4rem 0.1rem 0.75rem;
+      scroll-behavior: smooth;
+    }
+    .ott-poster {
+      flex: 0 0 172px;
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+      aspect-ratio: 2 / 3;
+      background: #1f1f1f;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .ott-poster:hover {
+      transform: scale(1.06);
+      z-index: 4;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.75);
+    }
+    .ott-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* =========================================================================
+       7. DISEÑO 5: SERVIDOR MULTIMEDIA — "gameslist MEDIA" (plex)
+          Rail vertical izquierdo + Muro de Pósters + Índice A-Z a la derecha
+       ========================================================================= */
+    .media-shell {
+      display: grid;
+      grid-template-columns: 238px 1fr 34px;
+      min-height: 100vh;
+    }
+    .media-rail {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      padding: 1rem 0.65rem;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .media-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.25rem 0.6rem 1rem;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .media-nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-left: 3px solid transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.46rem 0.65rem;
+      border-radius: 0 7px 7px 0;
+      cursor: pointer;
+      text-align: left;
+    }
+    .media-nav-btn:hover { background: var(--bg-elevated); color: var(--text-primary); }
+    .media-nav-btn.active {
+      border-left-color: var(--accent-plex);
+      background: rgba(229, 160, 13, 0.13);
+      color: var(--accent-plex);
+    }
+    .media-center {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .media-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: var(--bg-base);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.7rem 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+    .media-wall {
+      padding: 1.25rem 1.35rem 2.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+      gap: 1.15rem;
+      align-content: start;
+    }
+    .media-poster-card { cursor: pointer; display: flex; flex-direction: column; gap: 0.38rem; }
+    .media-poster-frame {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      border-radius: 7px;
+      overflow: hidden;
+      background: #161b22;
+      border: 2px solid transparent;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .media-poster-card:hover .media-poster-frame {
+      border-color: var(--accent-plex);
+      transform: translateY(-3px);
+    }
+    .media-poster-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .media-unwatched-corner {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 30px 30px 0;
+      border-color: transparent var(--accent-plex) transparent transparent;
+    }
+    .media-alpha-scrubber {
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.08rem;
+    }
+    .media-alpha-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.64rem;
+      font-weight: 800;
+      width: 24px;
+      height: 18px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .media-alpha-btn.active { background: var(--accent-plex); color: #0b0f19; }
+
+    /* =========================================================================
+       8. DISEÑO 6: SISTEMA DE SALÓN — "GamesList OS" (console)
+          Dashboard TV 100vh + Dock Horizontal + Barra Inferior de Botones Mando
+       ========================================================================= */
+    .os-shell {
+      position: relative;
+      min-height: 100vh;
+      background: #070a12;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .os-backdrop {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(18px) brightness(0.36) saturate(1.2);
+      transform: scale(1.08);
+    }
+    .os-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 65% 28%, rgba(6, 182, 212, 0.16), rgba(5, 8, 15, 0.92) 76%);
+    }
+    .os-topbar {
+      position: relative;
+      z-index: 5;
+      padding: 1.2rem 2.2rem 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .os-dock-zone {
+      position: relative;
+      z-index: 5;
+      padding: 0.5rem 2.2rem;
+    }
+    .os-dock {
+      display: flex;
+      align-items: center;
+      gap: 0.95rem;
+      overflow-x: auto;
+      padding: 0.85rem 0.4rem;
+      scroll-behavior: smooth;
+    }
+    .os-tile {
+      flex: 0 0 108px;
+      height: 152px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      background: #111827;
+      opacity: 0.68;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+    .os-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .os-tile.focused {
+      flex: 0 0 140px;
+      height: 196px;
+      opacity: 1;
+      border: 3px solid #22d3ee;
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.5);
+      transform: translateY(-4px);
+    }
+    .os-spotlight {
+      position: relative;
+      z-index: 5;
+      padding: 0.5rem 2.2rem 1.2rem;
+      max-width: 860px;
+    }
+    .os-bottom-prompts {
+      position: relative;
+      z-index: 5;
+      background: rgba(7, 10, 18, 0.82);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 0.75rem 2.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+    .os-prompt-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.42rem 0.82rem;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+    }
+    .os-prompt-btn:hover { background: rgba(34, 211, 238, 0.22); border-color: #22d3ee; }
+
+    /* =========================================================================
+       9. MODALES GLOBALES (FICHA DE JUEGO + PANEL DE GESTIÓN/APIS/IMPORTACIÓN)
+       ========================================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background: var(--backdrop-modal);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 1040px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: 0 25px 65px rgba(0, 0, 0, 0.82);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 0.85rem;
+      right: 0.85rem;
+      z-index: 25;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.84);
+      color: #fff;
+      font-size: 1.25rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .modal-close:hover { background: var(--danger); border-color: var(--danger); }
+
+    .modal-banner {
+      position: relative;
+      height: 170px;
+      background: #0b0f19;
+      overflow: hidden;
+    }
+    .modal-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(6px) brightness(0.42);
+      transform: scale(1.06);
+    }
+    .modal-banner-fade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(11, 15, 25, 0.2), var(--bg-surface));
+    }
+
+    .modal-header-strip {
+      position: relative;
+      margin-top: -78px;
+      padding: 0 1.5rem 0.9rem;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 0.45rem;
+      padding: 0.7rem 1.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      flex-wrap: wrap;
+    }
+    .modal-tab-btn {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .modal-tab-btn.active { background: var(--accent); color: #fff; }
+
+    .modal-tab-panel { display: none; padding: 1.4rem 1.5rem; }
+    .modal-tab-panel.active { display: block; }
+
+    .ficha-grid {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 1.5rem;
+    }
+    .modal-cover {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: #0f172a;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.2rem 0.58rem;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+    .tag-platform {
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border-color: rgba(99, 102, 241, 0.35);
+    }
+
+    .hltb-box, .meta-grid {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 0.85rem 1rem;
+    }
+    .hltb-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      margin-top: 0.55rem;
+    }
+    .hltb-stat {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.55rem;
+      text-align: center;
+    }
+    .hltb-stat-lbl { font-size: 0.68rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+    .hltb-stat-val { font-size: 1.05rem; font-weight: 800; color: var(--accent-hltb); margin-top: 0.1rem; }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.7rem;
+    }
+    .meta-item-label { font-size: 0.68rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+    .meta-item-val { font-size: 0.84rem; font-weight: 600; color: var(--text-primary); margin-top: 0.12rem; }
+
+    .section-subtitle {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 0.4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .modal-synopsis {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      max-height: 195px;
+      overflow-y: auto;
+      white-space: pre-line;
+    }
+
+    .screenshots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 0.55rem;
+    }
+    .screenshot-item {
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      aspect-ratio: 16 / 9;
+      background: #0f172a;
+      cursor: pointer;
+    }
+    .screenshot-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Trofeos y Portadas */
+    .trophy-cabinet {
+      background: linear-gradient(135deg, rgba(0, 112, 209, 0.15), var(--bg-elevated));
+      border: 1px solid rgba(0, 112, 209, 0.35);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .trophy-counts-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 0.65rem;
+      margin-top: 0.75rem;
+    }
+    .trophy-pill-box {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 0.55rem 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .trophy-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 0.65rem;
+    }
+    .trophy-row {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.6rem 0.75rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .trophy-row.unlocked { border-color: var(--success); background: rgba(16, 185, 129, 0.08); }
+    .trophy-img { width: 44px; height: 44px; border-radius: 7px; object-fit: cover; flex-shrink: 0; background: #0f172a; }
+
+    .sgdb-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+      gap: 0.8rem;
+      margin-top: 0.9rem;
+    }
+    .sgdb-cover-option {
+      position: relative;
+      border-radius: 9px;
+      overflow: hidden;
+      aspect-ratio: 2 / 3;
+      border: 2px solid var(--border-subtle);
+      cursor: pointer;
+      background: #0f172a;
+    }
+    .sgdb-cover-option:hover { border-color: var(--accent-cyan); }
+    .sgdb-cover-option.active-cover { border-color: var(--success); }
+    .sgdb-cover-option img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sgdb-cover-meta {
+      position: absolute;
+      inset: auto 0 0 0;
+      background: rgba(9, 11, 16, 0.86);
+      color: #e2e8f0;
+      font-size: 0.65rem;
+      padding: 0.22rem 0.35rem;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Panel Modal de Gestión (APIs + Importación .TXT) */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.15rem;
+      padding: 1.4rem 1.5rem;
+    }
+    .settings-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+    .field-group { display: flex; flex-direction: column; gap: 0.3rem; }
+    .field-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .field-label a { color: var(--accent-cyan); text-decoration: none; }
+    .field-row { display: flex; gap: 0.45rem; }
+
+    /* Empty State, Lightbox & Toasts */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3.2rem 1.5rem;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: 14px;
+    }
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9800;
+      background: rgba(3, 5, 10, 0.94);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .lightbox-overlay.open { display: flex; }
+    .lightbox-img { max-width: 92vw; max-height: 86vh; border-radius: 10px; }
+
+    .toast-container {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .toast {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent);
+      color: var(--text-primary);
+      padding: 0.68rem 0.95rem;
+      border-radius: 9px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      max-width: 340px;
+    }
+    .toast.success { border-left-color: var(--success); }
+    .toast.error   { border-left-color: var(--danger); }
+
+    @media (max-width: 960px) {
+      .studio-shell { grid-template-columns: 1fr; }
+      .studio-sidebar { height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border-subtle); }
+      .desktop-shell { height: auto; overflow: visible; }
+      .desktop-ribbon { height: auto; padding: 0.6rem; flex-wrap: wrap; }
+      .desktop-panes { grid-template-columns: 1fr; }
+      .desktop-tree, .desktop-list { max-height: 220px; border-right: none; border-bottom: 1px solid var(--border-subtle); }
+      .desktop-inspector-body { grid-template-columns: 1fr; margin-top: -65px; }
+      .media-shell { grid-template-columns: 1fr; }
+      .media-rail, .media-alpha-scrubber { height: auto; position: static; }
+      .media-alpha-scrubber { flex-direction: row; flex-wrap: wrap; padding: 0.4rem; }
+      .ficha-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- CONTENEDOR RAÍZ: CADA DISEÑO RENDERIZA SU PROPIO LOGO, MARCA, NAVEGACIÓN Y BOTONES -->
+  <div id="appRoot"></div>
+
+  <!-- BARRA FLOTANTE NO BLOQUEANTE DE PROGRESO -->
+  <div id="floatingProgress" class="floating-progress" aria-live="polite">
+    <div class="fp-top">
+      <span id="fpText">Sincronizando biblioteca...</span>
+      <div style="display:flex; align-items:center; gap:0.55rem;">
+        <span id="fpCounter">0 / 0</span>
+        <button id="btnCancelProcess" class="btn btn-danger btn-sm" type="button">Detener</button>
+      </div>
+    </div>
+    <div class="fp-track"><div id="fpFill" class="fp-fill"></div></div>
+  </div>
+
+  <!-- MODAL 1: GESTIÓN DE CLAVES API, MICRO-PROXY E IMPORTACIÓN .TXT -->
+  <div id="settingsModal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Gestión y APIs de GamesList">
+    <div class="modal-card" style="max-width: 880px;">
+      <button id="btnCloseSettings" class="modal-close" type="button" aria-label="Cerrar gestión">&times;</button>
+      <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-subtle); background: var(--bg-elevated);">
+        <h2 style="font-size: 1.15rem; font-weight: 800;">⚙️ Centro de Gestión Local — GamesList</h2>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.15rem;">
+          Privacidad 100% Client-Side: tus claves, enlaces de Telegram y copias locales nunca salen de tu navegador.
+        </p>
+      </div>
+
+      <div class="settings-grid">
+        <!-- Bloque 1: Claves API y Micro-Proxy -->
+        <div class="settings-box">
+          <h3 style="font-size: 0.92rem; font-weight: 800;">🔑 1. Claves API y Micro-Proxy</h3>
+
+          <div class="field-group">
+            <label class="field-label" for="inputSgdbKey">
+              <span>SteamGridDB API Key (Portadas)</span>
+              <a href="https://www.steamgriddb.com/profile/preferences/api" target="_blank" rel="noopener noreferrer">Obtener clave</a>
+            </label>
+            <div class="field-row">
+              <input id="inputSgdbKey" class="input" type="password" placeholder="Bearer API Key de SteamGridDB..." autocomplete="off" />
+              <button id="btnSaveSgdb" class="btn btn-primary" type="button">Guardar</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="inputRawgKey">
+              <span>RAWG.io API Key (Ficha, Metacritic, Trofeos)</span>
+              <a href="https://rawg.io/apidocs" target="_blank" rel="noopener noreferrer">Obtener clave</a>
+            </label>
+            <div class="field-row">
+              <input id="inputRawgKey" class="input" type="password" placeholder="API Key de RAWG.io..." autocomplete="off" />
+              <button id="btnSaveRawg" class="btn btn-primary" type="button">Guardar</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="inputWorkerUrl">
+              <span>Micro-Proxy Cloudflare Worker (Opcional • Recomendado)</span>
+            </label>
+            <div class="field-row">
+              <input id="inputWorkerUrl" class="input" type="url" placeholder="https://gameslist-proxy.tu-usuario.workers.dev" autocomplete="off" />
+              <button id="btnSaveWorker" class="btn btn-primary" type="button">Guardar</button>
+              <button id="btnTestWorker" class="btn" type="button">⚡ Test</button>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:auto; padding-top:0.4rem;">
+            <button id="btnToggleKeysVisibility" class="btn btn-sm" type="button">👁️ Mostrar/Ocultar</button>
+            <button id="btnRedownloadCovers" class="btn btn-sm" type="button">🖼️ Re-descargar Carátulas</button>
+          </div>
+        </div>
+
+        <!-- Bloque 2: Importación .TXT y Backups -->
+        <div class="settings-box">
+          <h3 style="font-size: 0.92rem; font-weight: 800;">📂 2. Importar Índices .TXT y Copias</h3>
+
+          <div class="field-group">
+            <label class="field-label" for="selectPlatform">Plataforma de destino</label>
+            <select id="selectPlatform" class="select">
+              <option value="Nintendo Switch">Nintendo Switch</option>
+              <option value="Nintendo Switch 2">Nintendo Switch 2</option>
+              <option value="PlayStation 5">PlayStation 5</option>
+              <option value="PlayStation 4">PlayStation 4</option>
+              <option value="PlayStation 3">PlayStation 3</option>
+              <option value="PC">PC</option>
+              <option value="Xbox Series X/S">Xbox Series X/S</option>
+              <option value="Retro / Emulación">Retro / Emulación</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="inputTxtFile">Archivo local (.txt en UTF-8 con enlaces t.me)</label>
+            <input id="inputTxtFile" class="input" type="file" accept=".txt,text/plain" />
+          </div>
+
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:auto; padding-top:0.4rem;">
+            <button id="btnImportTxt" class="btn btn-primary" type="button">⚡ Importar Juegos</button>
+            <button id="btnExportJson" class="btn" type="button">💾 Exportar JSON</button>
+            <button id="btnImportJsonTrigger" class="btn" type="button">📥 Restaurar JSON</button>
+            <input id="inputJsonFile" type="file" accept=".json,application/json" style="display:none;" />
+            <button id="btnClearGames" class="btn btn-danger" type="button">🗑️ Borrar Todos los Juegos</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: FICHA DETALLADA DEL JUEGO (3 PESTAÑAS) -->
+  <div id="gameModal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Ficha detallada del videojuego">
+    <div class="modal-card">
+      <button id="btnCloseModal" class="modal-close" type="button" aria-label="Cerrar ficha">&times;</button>
+      <div id="modalDynamicRoot"></div>
+    </div>
+  </div>
+
+  <!-- VISOR LIGHTBOX DE CAPTURAS -->
+  <div id="lightboxOverlay" class="lightbox-overlay" role="dialog" aria-label="Captura ampliada">
+    <img id="lightboxImg" class="lightbox-img" src="" alt="Captura ampliada" />
+  </div>
+
+  <!-- NOTIFICACIONES -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // =========================================================================
+      // 1. CONSTANTES, MIGRACIÓN COMPATIBLE Y ESTADO DE ALTO RENDIMIENTO
+      // =========================================================================
+      const STORAGE_KEYS = {
+        DATA: 'gameslist_v1_data',
+        RAWG: 'gameslist_rawg',
+        SGDB: 'gameslist_sgdb',
+        WORKER: 'gameslist_worker_url',
+        THEME: 'gameslist_theme',
+        LAYOUT: 'gameslist_layout',
+        STUDIO_VIEW: 'gameslist_studio_view'
+      };
+
+      const LEGACY_KEYS = {
+        DATA: 'telegames_v3_data',
+        RAWG: 'telegames_rawg',
+        SGDB: 'telegames_sgdb',
+        WORKER: 'telegames_worker_url',
+        THEME: 'telegames_theme',
+        LAYOUT: 'telegames_layout'
+      };
+
+      const IDB_NAME = 'GamesListDB';
+      const LEGACY_IDB_NAME = 'TeleGamesDB';
+      const IDB_STORE = 'games';
+      const API_DELAY_MS = 350;
+      const PAGE_CHUNK = 60; // Paginación progresiva virtualizada para respuesta en <8 ms
+      const REGEX_TXT_LINE = /^\[(.*?)\]\s*\((https:\/\/t\.me\/.*?)\)/;
+
+      const LAYOUT_OPTIONS = [
+        { id: 'studio',   label: '💼 GamesList Studio (Moderno Pro)' },
+        { id: 'neon',     label: '⚡ GAMESLIST // NEON (Arcade)' },
+        { id: 'playnite', label: '🖥️ GamesList Desktop (Playnite)' },
+        { id: 'gameflix', label: '🎬 GAMESLIST+ (Streaming OTT)' },
+        { id: 'plex',     label: '🍿 gameslist MEDIA (Plex/Jellyfin)' },
+        { id: 'console',  label: '🎮 GamesList OS (Consola TV)' }
+      ];
+
+      const STATUS_LABELS = {
+        none: 'Sin estado',
+        backlog: '📌 Pendiente',
+        playing: '🎮 Jugando',
+        completed: '✅ Completado',
+        platinum: '🏆 100% / Platino',
+        dropped: '⏸️ Pausado'
+      };
+
+      // Transparente 1x1 para evitar miles de codificaciones SVG pesadas
+      const TRANSPARENT_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+      // Estado en memoria
+      let gamesMap = {};          // key -> objeto juego
+      let gamesByUid = new Map(); // uid -> objeto juego (lookup infalible O(1) para abrir fichas)
+      let uidCounter = 1;
+      let idbInstance = null;
+
+      let activeLayout = 'studio';
+      let studioViewMode = 'cards'; // 'cards' | 'table'
+      let activePlatform = 'ALL';
+      let activeStatusFilter = 'ALL';
+      let activeAlphaFilter = 'ALL';
+      let searchQuery = '';
+      let sortBy = 'title-asc';
+      let visibleLimit = PAGE_CHUNK;
+      let infiniteObserver = null;
+
+      // Estado por diseño
+      let selectedDesktopUid = null;
+      let featuredOttUid = null;
+      let consoleFocusedIndex = 0;
+
+      // Estado del modal de juego
+      let currentModalUid = null;
+      let activeModalTab = 'ficha';
+
+      let isProcessing = false;
+      let cancelRequested = false;
+      let searchDebounceTimer = null;
+
+      // =========================================================================
+      // 2. REFERENCIAS DOM ESTÁTICAS
+      // =========================================================================
+      const htmlEl = document.documentElement;
+      const appRoot = document.getElementById('appRoot');
+
+      const floatingProgress = document.getElementById('floatingProgress');
+      const fpText = document.getElementById('fpText');
+      const fpCounter = document.getElementById('fpCounter');
+      const fpFill = document.getElementById('fpFill');
+      const btnCancelProcess = document.getElementById('btnCancelProcess');
+
+      const settingsModal = document.getElementById('settingsModal');
+      const btnCloseSettings = document.getElementById('btnCloseSettings');
+      const inputSgdbKey = document.getElementById('inputSgdbKey');
+      const inputRawgKey = document.getElementById('inputRawgKey');
+      const inputWorkerUrl = document.getElementById('inputWorkerUrl');
+      const btnSaveSgdb = document.getElementById('btnSaveSgdb');
+      const btnSaveRawg = document.getElementById('btnSaveRawg');
+      const btnSaveWorker = document.getElementById('btnSaveWorker');
+      const btnTestWorker = document.getElementById('btnTestWorker');
+      const btnToggleKeysVisibility = document.getElementById('btnToggleKeysVisibility');
+      const btnRedownloadCovers = document.getElementById('btnRedownloadCovers');
+
+      const selectPlatform = document.getElementById('selectPlatform');
+      const inputTxtFile = document.getElementById('inputTxtFile');
+      const btnImportTxt = document.getElementById('btnImportTxt');
+      const btnExportJson = document.getElementById('btnExportJson');
+      const btnImportJsonTrigger = document.getElementById('btnImportJsonTrigger');
+      const inputJsonFile = document.getElementById('inputJsonFile');
+      const btnClearGames = document.getElementById('btnClearGames');
+
+      const gameModal = document.getElementById('gameModal');
+      const btnCloseModal = document.getElementById('btnCloseModal');
+      const modalDynamicRoot = document.getElementById('modalDynamicRoot');
+
+      const lightboxOverlay = document.getElementById('lightboxOverlay');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const toastContainer = document.getElementById('toastContainer');
+
+      // =========================================================================
+      // 3. INDEXACIÓN RÁPIDA EN MEMORIA Y PERSISTENCIA INDEXEDDB + MIGRACIÓN
+      // =========================================================================
+      function indexGameRecord(raw, fallbackKey = '') {
+        if (!raw || !raw.title) return null;
+        const platform = raw.platform || 'PC';
+        const key = raw.key || fallbackKey || `${platform}|${raw.title}`;
+        let uid = raw._uid;
+        if (!uid || (gamesByUid.has(uid) && gamesByUid.get(uid).key !== key)) {
+          uid = 'g' + (uidCounter++);
+        }
+        const genresStr = Array.isArray(raw.genres) ? raw.genres.join(' ') : '';
+        const devsStr = Array.isArray(raw.developers) ? raw.developers.join(' ') : '';
+        const tagsStr = Array.isArray(raw.tags) ? raw.tags.join(' ') : '';
+
+        const normalized = {
+          ...raw,
+          key,
+          platform,
+          _uid: uid,
+          _search: `${raw.title} ${platform} ${genresStr} ${devsStr} ${tagsStr}`.toLowerCase()
+        };
+        gamesMap[key] = normalized;
+        gamesByUid.set(uid, normalized);
+        return normalized;
+      }
+
+      function resolveGame(uidOrKey) {
+        if (!uidOrKey) return null;
+        if (gamesByUid.has(uidOrKey)) return gamesByUid.get(uidOrKey);
+        if (gamesMap[uidOrKey]) return gamesMap[uidOrKey];
+        return null;
+      }
+
+      function openIdb(dbName) {
+        return new Promise((resolve) => {
+          if (!window.indexedDB) { resolve(null); return; }
+          try {
+            const req = indexedDB.open(dbName, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE, { keyPath: 'key' });
+              }
+            };
+            req.onsuccess = (e) => resolve(e.target.result);
+            req.onerror = () => resolve(null);
+          } catch {
+            resolve(null);
+          }
+        });
+      }
+
+      function idbReadAll(db) {
+        return new Promise((resolve) => {
+          if (!db || !db.objectStoreNames.contains(IDB_STORE)) { resolve([]); return; }
+          try {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => resolve([]);
+          } catch {
+            resolve([]);
+          }
+        });
+      }
+
+      function idbPutOne(game) {
+        return new Promise((resolve) => {
+          if (!idbInstance || !game || !game.key) { resolve(); return; }
+          try {
+            const copy = { ...game };
+            delete copy._search;
+            const tx = idbInstance.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(copy);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch {
+            resolve();
+          }
+        });
+      }
+
+      function idbPutBatch(gamesList) {
+        return new Promise((resolve) => {
+          if (!idbInstance || !gamesList.length) { resolve(); return; }
+          try {
+            const tx = idbInstance.transaction(IDB_STORE, 'readwrite');
+            const store = tx.objectStore(IDB_STORE);
+            for (const g of gamesList) {
+              if (g && g.key) {
+                const copy = { ...g };
+                delete copy._search;
+                store.put(copy);
+              }
+            }
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch {
+            resolve();
+          }
+        });
+      }
+
+      function idbClearStore() {
+        return new Promise((resolve) => {
+          if (!idbInstance) { resolve(); return; }
+          try {
+            const tx = idbInstance.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch {
+            resolve();
+          }
+        });
+      }
+
+      function syncLocalStorageMirrorOnce() {
+        try {
+          const cleanObj = {};
+          for (const [k, v] of Object.entries(gamesMap)) {
+            const copy = { ...v };
+            delete copy._search;
+            delete copy._uid;
+            cleanObj[k] = copy;
+          }
+          const str = JSON.stringify(cleanObj);
+          if (str.length < 4400000) {
+            localStorage.setItem(STORAGE_KEYS.DATA, str);
+          }
+        } catch {
+          // Si supera 5 MB, IndexedDB conserva todo sin bloqueo
+        }
+      }
+
+      async function persistSingleGame(game, mirrorNow = true) {
+        const indexed = indexGameRecord(game, game.key);
+        await idbPutOne(indexed);
+        if (mirrorNow) syncLocalStorageMirrorOnce();
+        return indexed;
+      }
+
+      async function initStorageAndMigrate() {
+        // Migrar ajustes previos de TeleGames si aún no existen en GamesList
+        for (const field of ['RAWG', 'SGDB', 'WORKER', 'THEME', 'LAYOUT']) {
+          if (!localStorage.getItem(STORAGE_KEYS[field]) && localStorage.getItem(LEGACY_KEYS[field])) {
+            localStorage.setItem(STORAGE_KEYS[field], localStorage.getItem(LEGACY_KEYS[field]));
+          }
+        }
+
+        const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || 'dark';
+        applyTheme(savedTheme, false);
+
+        const savedLayout = localStorage.getItem(STORAGE_KEYS.LAYOUT) || 'studio';
+        activeLayout = LAYOUT_OPTIONS.some((o) => o.id === savedLayout) ? savedLayout : 'studio';
+        htmlEl.setAttribute('data-layout', activeLayout);
+
+        studioViewMode = localStorage.getItem(STORAGE_KEYS.STUDIO_VIEW) || 'cards';
+
+        inputSgdbKey.value = localStorage.getItem(STORAGE_KEYS.SGDB) || '';
+        inputRawgKey.value = localStorage.getItem(STORAGE_KEYS.RAWG) || '';
+        inputWorkerUrl.value = localStorage.getItem(STORAGE_KEYS.WORKER) || '';
+
+        gamesMap = {};
+        gamesByUid.clear();
+        uidCounter = 1;
+
+        idbInstance = await openIdb(IDB_NAME);
+        let records = await idbReadAll(idbInstance);
+
+        // Si GamesListDB está vacía, comprobar TeleGamesDB anterior o localStorage
+        if (records.length === 0) {
+          const legacyDb = await openIdb(LEGACY_IDB_NAME);
+          const legacyRecords = await idbReadAll(legacyDb);
+          if (legacyRecords.length > 0) {
+            records = legacyRecords;
+            await idbPutBatch(records);
+          } else {
+            const rawLS = localStorage.getItem(STORAGE_KEYS.DATA) || localStorage.getItem(LEGACY_KEYS.DATA);
+            if (rawLS) {
+              try {
+                const parsed = JSON.parse(rawLS);
+                if (Array.isArray(parsed)) {
+                  records = parsed;
+                } else if (parsed && typeof parsed === 'object') {
+                  records = Object.entries(parsed).map(([k, v]) => ({ ...v, key: v.key || k }));
+                }
+                if (records.length > 0) await idbPutBatch(records);
+              } catch {}
+            }
+          }
+        }
+
+        for (const r of records) {
+          indexGameRecord(r, r.key);
+        }
+      }
+
+      // =========================================================================
+      // 4. UTILIDADES Y LOGOS ÚNICOS POR ARQUITECTURA
+      // =========================================================================
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      function showToast(msg, type = 'info') {
+        const t = document.createElement('div');
+        t.className = `toast ${type}`;
+        t.textContent = msg;
+        toastContainer.appendChild(t);
+        setTimeout(() => {
+          t.style.opacity = '0';
+          t.style.transition = 'opacity 0.22s ease';
+          setTimeout(() => t.remove(), 240);
+        }, 3200);
+      }
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function buildUniqueKey(platform, title) {
+        return `${platform}|${title}`;
+      }
+
+      function normalizeTitleForSearch(rawTitle) {
+        return String(rawTitle || '')
+          .replace(/\[.*?\]|\(.*?\)/g, ' ')
+          .replace(/[:꞉–—\-]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function isPlayStationPlatform(platform) {
+        return /playstation|ps[1-5]|psp|ps vita/i.test(platform || '');
+      }
+
+      function getMetacriticClass(score) {
+        if (score >= 75) return 'mc-high';
+        if (score >= 50) return 'mc-mid';
+        return 'mc-low';
+      }
+
+      function getBackdropForGame(game) {
+        if (Array.isArray(game.screenshots) && game.screenshots.length > 0) return game.screenshots[0];
+        if (game.backgroundImage) return game.backgroundImage;
+        return game.cover || TRANSPARENT_PIXEL;
+      }
+
+      function applyTheme(theme, rerender = true) {
+        htmlEl.setAttribute('data-theme', theme);
+        localStorage.setItem(STORAGE_KEYS.THEME, theme);
+        if (rerender) renderShell();
+      }
+
+      function switchLayout(newLayout) {
+        if (!LAYOUT_OPTIONS.some((o) => o.id === newLayout)) return;
+        activeLayout = newLayout;
+        visibleLimit = PAGE_CHUNK;
+        localStorage.setItem(STORAGE_KEYS.LAYOUT, activeLayout);
+        htmlEl.setAttribute('data-layout', activeLayout);
+        renderShell();
+      }
+
+      function buildLayoutSelectHtml(extraStyle = '') {
+        const opts = LAYOUT_OPTIONS.map((o) =>
+          `<option value="${o.id}" ${o.id === activeLayout ? 'selected' : ''}>${escapeHtml(o.label)}</option>`
+        ).join('');
+        return `<select class="select js-layout-switcher" aria-label="Cambiar arquitectura de diseño" style="width:auto; font-weight:700; ${extraStyle}">${opts}</select>`;
+      }
+
+      function renderCoverImgHtml(game, imgClass = '') {
+        const hasCover = Boolean(game.cover);
+        const src = hasCover ? escapeHtml(game.cover) : TRANSPARENT_PIXEL;
+        return `
+          <img class="${imgClass}" src="${src}" alt="${escapeHtml(game.title)}" loading="lazy" onerror="this.style.opacity='0'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');" style="${hasCover ? '' : 'opacity:0;'}" />
+          <div class="cover-fallback-overlay ${hasCover ? 'hidden' : ''}">
+            <span style="font-size:1.5rem;">🎮</span>
+            <div class="cover-fallback-title">${escapeHtml(game.title)}</div>
+            <div class="cover-fallback-plat">${escapeHtml(game.platform)}</div>
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 5. FILTRADO Y ORDENACIÓN OPTIMIZADOS (< 2 ms PARA 10.000 JUEGOS)
+      // =========================================================================
+      function getFilteredAndSortedGames() {
+        const all = Object.values(gamesMap);
+        const q = searchQuery.trim().toLowerCase();
+
+        const filtered = [];
+        for (let i = 0; i < all.length; i++) {
+          const g = all[i];
+          if (activePlatform !== 'ALL' && g.platform !== activePlatform) continue;
+
+          if (activeStatusFilter === 'FAV') {
+            if (!g.favorite) continue;
+          } else if (activeStatusFilter !== 'ALL') {
+            if ((g.status || 'none') !== activeStatusFilter) continue;
+          }
+
+          if (activeLayout === 'plex' && activeAlphaFilter !== 'ALL') {
+            const firstChar = (g.title || '').trim().charAt(0).toUpperCase();
+            if (activeAlphaFilter === '#') {
+              if (/[A-ZÁÉÍÓÚÑ]/.test(firstChar)) continue;
+            } else if (firstChar !== activeAlphaFilter) {
+              continue;
+            }
+          }
+
+          if (q && !(g._search || '').includes(q)) continue;
+          filtered.push(g);
+        }
+
+        filtered.sort((a, b) => {
+          if (sortBy === 'title-desc') return b.title.localeCompare(a.title);
+          if (sortBy === 'metacritic-desc') return (b.metacritic || -1) - (a.metacritic || -1);
+          if (sortBy === 'hltb-asc') return (a.hltb?.main || 9999) - (b.hltb?.main || 9999);
+          if (sortBy === 'released-desc') return (b.released || '').localeCompare(a.released || '');
+          return a.title.localeCompare(b.title);
+        });
+
+        return filtered;
+      }
+
+      function getPlatformCounts() {
+        const all = Object.values(gamesMap);
+        const counts = {};
+        for (let i = 0; i < all.length; i++) {
+          const p = all[i].platform;
+          counts[p] = (counts[p] || 0) + 1;
+        }
+        if (activePlatform !== 'ALL' && !counts[activePlatform]) {
+          activePlatform = 'ALL';
+        }
+        return { total: all.length, counts };
+      }
+
+      function setupInfiniteScrollSentinel() {
+        if (infiniteObserver) {
+          infiniteObserver.disconnect();
+          infiniteObserver = null;
+        }
+        const sentinel = document.getElementById('infiniteSentinel');
+        if (!sentinel) return;
+        infiniteObserver = new IntersectionObserver((entries) => {
+          if (entries[0]?.isIntersecting) {
+            visibleLimit += PAGE_CHUNK;
+            renderShell(true);
+          }
+        }, { rootMargin: '320px' });
+        infiniteObserver.observe(sentinel);
+      }
+
+      // =========================================================================
+      // 6. LOS 6 MOTORES DE DISEÑO PROFUNDOS (SHELL + LOGO + MARCA + BOTONES)
+      // =========================================================================
+      function buildEmptyStateHtml(hasTotal) {
+        return `
+          <div class="empty-state">
+            <div style="font-size:2.2rem; margin-bottom:0.4rem;">🗂️</div>
+            <h3 style="font-size:1.08rem; font-weight:800; margin-bottom:0.35rem;">
+              ${hasTotal ? 'Sin resultados para el filtro activo' : 'Bienvenido a GamesList'}
+            </h3>
+            <p style="font-size:0.86rem; color:var(--text-secondary); max-width:480px; margin:0 auto 1rem;">
+              ${hasTotal
+                ? 'Prueba con otro término de búsqueda o restablece los filtros activos.'
+                : 'Configura tus claves gratuitas de SteamGridDB y RAWG e importa tu primer listado .TXT de enlaces de Telegram.'}
+            </p>
+            ${hasTotal
+              ? `<button class="btn btn-primary" type="button" data-action="reload">🔄 Limpiar filtros</button>`
+              : `<button class="btn btn-primary" type="button" data-action="open-settings">⚙️ Configurar APIs e Importar .TXT</button>`}
+          </div>
+        `;
+      }
+
+      function renderShell(preserveSearchFocus = false) {
+        let caretPos = null;
+        const activeEl = document.activeElement;
+        const wasSearchFocused = preserveSearchFocus || (activeEl && activeEl.classList.contains('js-global-search'));
+        if (activeEl && activeEl.classList.contains('js-global-search')) {
+          caretPos = activeEl.selectionStart;
+        }
+
+        const games = getFilteredAndSortedGames();
+        const { total, counts } = getPlatformCounts();
+        const isDark = (htmlEl.getAttribute('data-theme') || 'dark') === 'dark';
+
+        if (activeLayout === 'neon') {
+          renderNeonShell(games, total, counts, isDark);
+        } else if (activeLayout === 'playnite') {
+          renderDesktopShell(games, total, counts, isDark);
+        } else if (activeLayout === 'gameflix') {
+          renderOttShell(games, total, counts, isDark);
+        } else if (activeLayout === 'plex') {
+          renderMediaServerShell(games, total, counts, isDark);
+        } else if (activeLayout === 'console') {
+          renderConsoleOsShell(games, total, counts, isDark);
+        } else {
+          renderStudioProShell(games, total, counts, isDark);
+        }
+
+        setupInfiniteScrollSentinel();
+
+        if (wasSearchFocused) {
+          const newSearch = appRoot.querySelector('.js-global-search');
+          if (newSearch) {
+            newSearch.focus();
+            if (caretPos !== null) {
+              try { newSearch.setSelectionRange(caretPos, caretPos); } catch {}
+            }
+          }
+        }
+      }
+
+      // -------------------------------------------------------------------------
+      // ARQUITECTURA 1: MODERNO Y PROFESIONAL — "GamesList Studio"
+      // Logo geométrico Bento + Sidebar Izquierdo Ejecutivo + Header Comando + KPIs
+      // -------------------------------------------------------------------------
+      function renderStudioProShell(games, total, counts, isDark) {
+        const allGames = Object.values(gamesMap);
+        const favCount = allGames.filter((g) => g.favorite).length;
+        const playingCount = allGames.filter((g) => g.status === 'playing').length;
+        const completedCount = allGames.filter((g) => g.status === 'completed' || g.status === 'platinum').length;
+
+        const mcScores = games.map((g) => g.metacritic).filter((n) => typeof n === 'number');
+        const avgMc = mcScores.length ? (mcScores.reduce((a, b) => a + b, 0) / mcScores.length).toFixed(1) : '—';
+        const totalHours = Math.round(games.reduce((acc, g) => acc + (g.hltb?.main || 0), 0));
+
+        const slice = games.slice(0, visibleLimit);
+        const hasMore = games.length > visibleLimit;
+
+        const platNavHtml = Object.keys(counts).sort().map((plat) => `
+          <button type="button" class="studio-nav-item ${activePlatform === plat ? 'active' : ''}" data-set-platform="${escapeHtml(plat)}">
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(plat)}</span>
+            <span class="studio-nav-count">${counts[plat]}</span>
+          </button>
+        `).join('');
+
+        let mainDataHtml = '';
+        if (!slice.length) {
+          mainDataHtml = buildEmptyStateHtml(total > 0);
+        } else if (studioViewMode === 'table') {
+          mainDataHtml = `
+            <div class="studio-table-wrap">
+              <table class="studio-table">
+                <thead>
+                  <tr>
+                    <th>Título</th>
+                    <th>Plataforma</th>
+                    <th>Géneros</th>
+                    <th>Metacritic</th>
+                    <th>Duración HLTB</th>
+                    <th>Estado</th>
+                    <th style="text-align:right;">Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${slice.map((g) => `
+                    <tr class="studio-row" data-open-game="${g._uid}" data-card-uid="${g._uid}">
+                      <td>
+                        <div style="display:flex; align-items:center; gap:0.7rem;">
+                          <button class="btn btn-sm" type="button" data-fav-uid="${g._uid}" style="padding:0.2rem 0.4rem;">${g.favorite ? '❤️' : '🤍'}</button>
+                          <span style="font-weight:700;">${escapeHtml(g.title)}</span>
+                        </div>
+                      </td>
+                      <td><span class="tag tag-platform">${escapeHtml(g.platform)}</span></td>
+                      <td style="color:var(--text-secondary);">${escapeHtml(g.genres?.slice(0, 2).join(', ') || '—')}</td>
+                      <td>${typeof g.metacritic === 'number' ? `<span class="badge-mc ${getMetacriticClass(g.metacritic)}">${g.metacritic}</span>` : '—'}</td>
+                      <td>${g.hltb?.main ? `${g.hltb.main} h` : '—'}</td>
+                      <td>${escapeHtml(STATUS_LABELS[g.status || 'none'])}</td>
+                      <td style="text-align:right;">
+                        <a class="btn btn-telegram btn-sm" href="${escapeHtml(g.telegramUrl)}" target="_blank" rel="noopener noreferrer">Telegram ↗</a>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+            ${hasMore ? `<div id="infiniteSentinel" class="load-more-wrap"><button class="btn" type="button" data-action="load-more">Mostrar más (${games.length - visibleLimit} restantes)</button></div>` : ''}
+          `;
+        } else {
+          mainDataHtml = `
+            <div class="studio-cards-grid">
+              ${slice.map((g) => `
+                <article class="studio-card" data-open-game="${g._uid}" data-card-uid="${g._uid}">
+                  <div class="studio-card-media">
+                    ${renderCoverImgHtml(g, 'js-card-img')}
+                  </div>
+                  <div class="studio-card-body">
+                    <div class="studio-card-plat">
+                      <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(g.platform)}</span>
+                      <button type="button" data-fav-uid="${g._uid}" style="background:none; border:none; cursor:pointer; font-size:0.9rem;" title="Favorito">${g.favorite ? '❤️' : '🤍'}</button>
+                    </div>
+                    <h3 class="studio-card-title">${escapeHtml(g.title)}</h3>
+                    <div class="studio-card-meta">
+                      <span>${escapeHtml(g.genres?.[0] || (g.released ? g.released.slice(0, 4) : 'Backup'))}${g.hltb?.main ? ` • ${g.hltb.main}h` : ''}</span>
+                      <span class="js-card-mc">${typeof g.metacritic === 'number' ? `<span class="badge-mc ${getMetacriticClass(g.metacritic)}">${g.metacritic}</span>` : ''}</span>
+                    </div>
+                  </div>
+                </article>
+              `).join('')}
+              ${hasMore ? `<div id="infiniteSentinel" class="load-more-wrap"><button class="btn" type="button" data-action="load-more">Mostrar más (${games.length - visibleLimit} restantes)</button></div>` : ''}
+            </div>
+          `;
+        }
+
+        appRoot.innerHTML = `
+          <div class="studio-shell">
+            <!-- SIDEBAR EJECUTIVO IZQUIERDO (CONTIENE MARCA, ÁRBOL Y UTILIDADES ABAJO) -->
+            <aside class="studio-sidebar">
+              <div class="studio-brand">
+                <div class="studio-logo-box" aria-hidden="true">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="3" y="3" width="8" height="8" rx="2"></rect>
+                    <rect x="13" y="3" width="8" height="8" rx="2" opacity="0.65"></rect>
+                    <rect x="3" y="13" width="8" height="8" rx="2" opacity="0.8"></rect>
+                    <rect x="13" y="13" width="8" height="8" rx="2" opacity="0.35"></rect>
+                  </svg>
+                </div>
+                <div>
+                  <div class="studio-brand-name">GamesList</div>
+                  <div class="studio-brand-sub">Studio Workspace</div>
+                </div>
+              </div>
+
+              <div class="studio-nav-group-lbl">Vistas Rápidas</div>
+              <button type="button" class="studio-nav-item ${activePlatform === 'ALL' && activeStatusFilter === 'ALL' ? 'active' : ''}" data-reset-filters="1">
+                <span>📚 Todo el Catálogo</span>
+                <span class="studio-nav-count">${total}</span>
+              </button>
+              <button type="button" class="studio-nav-item ${activeStatusFilter === 'FAV' ? 'active' : ''}" data-set-status="FAV">
+                <span>❤️ Favoritos</span>
+                <span class="studio-nav-count">${favCount}</span>
+              </button>
+              <button type="button" class="studio-nav-item ${activeStatusFilter === 'playing' ? 'active' : ''}" data-set-status="playing">
+                <span>🎮 En Curso</span>
+                <span class="studio-nav-count">${playingCount}</span>
+              </button>
+              <button type="button" class="studio-nav-item ${activeStatusFilter === 'backlog' ? 'active' : ''}" data-set-status="backlog">
+                <span>📌 Backlog Pendiente</span>
+              </button>
+              <button type="button" class="studio-nav-item ${activeStatusFilter === 'completed' ? 'active' : ''}" data-set-status="completed">
+                <span>✅ Completados</span>
+                <span class="studio-nav-count">${completedCount}</span>
+              </button>
+              <button type="button" class="studio-nav-item ${activeStatusFilter === 'platinum' ? 'active' : ''}" data-set-status="platinum">
+                <span>🏆 Platinos 100%</span>
+              </button>
+
+              <div class="studio-nav-group-lbl">Plataformas</div>
+              ${platNavHtml || '<div style="font-size:0.76rem; color:var(--text-muted); padding:0.3rem 0.65rem;">Sin plataformas aún</div>'}
+
+              <div class="studio-sidebar-footer">
+                <div style="font-size:0.7rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; padding:0 0.2rem;">Arquitectura Visual</div>
+                ${buildLayoutSelectHtml('width:100%;')}
+                <button class="btn btn-primary" type="button" data-action="open-settings" style="width:100%;">📂 Importar .TXT / APIs</button>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.4rem;">
+                  <button class="btn btn-sm" type="button" data-action="reload">🔄 Sync</button>
+                  <button class="btn btn-sm" type="button" data-action="toggle-theme">${isDark ? '☀️ Claro' : '🌙 Oscuro'}</button>
+                </div>
+              </div>
+            </aside>
+
+            <!-- PANEL PRINCIPAL WORKSPACE -->
+            <div class="studio-main">
+              <header class="studio-topbar">
+                <div class="studio-search-box">
+                  <span class="studio-search-ico">🔍</span>
+                  <input class="input js-global-search" type="search" value="${escapeHtml(searchQuery)}" placeholder="Filtrar títulos, estudios, géneros..." />
+                </div>
+
+                <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
+                  <select class="select js-sort-select" style="width:auto;">
+                    <option value="title-asc" ${sortBy === 'title-asc' ? 'selected' : ''}>A → Z</option>
+                    <option value="title-desc" ${sortBy === 'title-desc' ? 'selected' : ''}>Z → A</option>
+                    <option value="metacritic-desc" ${sortBy === 'metacritic-desc' ? 'selected' : ''}>Metacritic</option>
+                    <option value="hltb-asc" ${sortBy === 'hltb-asc' ? 'selected' : ''}>Duración HLTB</option>
+                    <option value="released-desc" ${sortBy === 'released-desc' ? 'selected' : ''}>Lanzamiento</option>
+                  </select>
+
+                  <div style="display:inline-flex; border:1px solid var(--border-subtle); border-radius:8px; overflow:hidden;">
+                    <button class="btn btn-sm" type="button" data-studio-view="cards" style="border:none; border-radius:0; ${studioViewMode === 'cards' ? 'background:var(--accent); color:#fff;' : ''}">▦ Tarjetas</button>
+                    <button class="btn btn-sm" type="button" data-studio-view="table" style="border:none; border-radius:0; ${studioViewMode === 'table' ? 'background:var(--accent); color:#fff;' : ''}">☰ Tabla</button>
+                  </div>
+
+                  <button class="btn" type="button" data-action="random">🎲 Sugerir</button>
+                </div>
+              </header>
+
+              <div class="studio-content">
+                <div class="studio-kpi-row">
+                  <div class="studio-kpi-card">
+                    <div class="studio-kpi-lbl">Juegos en Vista</div>
+                    <div class="studio-kpi-val">${games.length} <span style="font-size:0.85rem; font-weight:600; color:var(--text-muted);">/ ${total}</span></div>
+                    <div class="studio-kpi-sub">${activePlatform === 'ALL' ? 'Todas las plataformas' : escapeHtml(activePlatform)}</div>
+                  </div>
+                  <div class="studio-kpi-card">
+                    <div class="studio-kpi-lbl">Media Metacritic</div>
+                    <div class="studio-kpi-val">${avgMc}</div>
+                    <div class="studio-kpi-sub">${mcScores.length} juegos calificados</div>
+                  </div>
+                  <div class="studio-kpi-card">
+                    <div class="studio-kpi-lbl">Volumen HLTB Estimado</div>
+                    <div class="studio-kpi-val">${totalHours} h</div>
+                    <div class="studio-kpi-sub">Campaña principal acumulada</div>
+                  </div>
+                  <div class="studio-kpi-card">
+                    <div class="studio-kpi-lbl">Progreso Colección</div>
+                    <div class="studio-kpi-val">${completedCount}</div>
+                    <div class="studio-kpi-sub">Completados o Platinados</div>
+                  </div>
+                </div>
+
+                ${mainDataHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // -------------------------------------------------------------------------
+      // ARQUITECTURA 2: CYBER ARCADE — "GAMESLIST // NEON"
+      // Visor HUD superior + Dock Flotante Inferior con todos los botones
+      // -------------------------------------------------------------------------
+      function renderNeonShell(games, total, counts, isDark) {
+        const slice = games.slice(0, visibleLimit);
+        const hasMore = games.length > visibleLimit;
+
+        const chipsHtml = [
+          `<button type="button" class="neon-chip ${activePlatform === 'ALL' ? 'active' : ''}" data-set-platform="ALL">ALL [${total}]</button>`,
+          ...Object.keys(counts).sort().map((p) =>
+            `<button type="button" class="neon-chip ${activePlatform === p ? 'active' : ''}" data-set-platform="${escapeHtml(p)}">${escapeHtml(p)} [${counts[p]}]</button>`
+          )
+        ].join('');
+
+        appRoot.innerHTML = `
+          <div class="neon-shell">
+            <header class="neon-visor">
+              <div class="neon-brand">
+                <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+                  <polygon points="20,2 37,11 37,29 20,38 3,29 3,11" stroke="#22d3ee" stroke-width="2.4" fill="rgba(139,92,246,0.18)"/>
+                  <path d="M13 20h6M16 17v6" stroke="#f8fafc" stroke-width="2.4" stroke-linecap="round"/>
+                  <circle cx="25" cy="18" r="2" fill="#22d3ee"/>
+                  <circle cx="28" cy="22" r="2" fill="#c084fc"/>
+                </svg>
+                <div>
+                  <div class="neon-title">GAMESLIST // NEON</div>
+                  <div style="font-family:'JetBrains Mono',monospace; font-size:0.68rem; color:var(--text-secondary);">LOCAL VAULT • ZERO TELEMETRY</div>
+                </div>
+              </div>
+
+              <div class="neon-telemetry">SYS.ONLINE // ${games.length} UNITS</div>
+
+              <div style="display:flex; gap:0.5rem; align-items:center; flex:1; max-width:440px; min-width:220px;">
+                <input class="input js-global-search" type="search" value="${escapeHtml(searchQuery)}" placeholder="SCANNER: título o género..." style="font-family:'JetBrains Mono',monospace;" />
+                <select class="select js-sort-select" style="width:auto;">
+                  <option value="title-asc" ${sortBy === 'title-asc' ? 'selected' : ''}>A-Z</option>
+                  <option value="metacritic-desc" ${sortBy === 'metacritic-desc' ? 'selected' : ''}>MC+</option>
+                  <option value="hltb-asc" ${sortBy === 'hltb-asc' ? 'selected' : ''}>HLTB</option>
+                  <option value="released-desc" ${sortBy === 'released-desc' ? 'selected' : ''}>NEW</option>
+                </select>
+              </div>
+            </header>
+
+            <div class="neon-chips-bar">
+              ${chipsHtml}
+              <select class="select js-status-select" style="width:auto; margin-left:auto; font-size:0.76rem; padding:0.32rem 0.6rem;">
+                <option value="ALL" ${activeStatusFilter === 'ALL' ? 'selected' : ''}>ESTADO: TODOS</option>
+                <option value="FAV" ${activeStatusFilter === 'FAV' ? 'selected' : ''}>❤️ FAVORITOS</option>
+                <option value="playing" ${activeStatusFilter === 'playing' ? 'selected' : ''}>🎮 JUGANDO</option>
+                <option value="backlog" ${activeStatusFilter === 'backlog' ? 'selected' : ''}>📌 PENDIENTES</option>
+                <option value="completed" ${activeStatusFilter === 'completed' ? 'selected' : ''}>✅ COMPLETADOS</option>
+                <option value="platinum" ${activeStatusFilter === 'platinum' ? 'selected' : ''}>🏆 PLATINOS</option>
+              </select>
+            </div>
+
+            <div class="neon-grid">
+              ${!slice.length ? buildEmptyStateHtml(total > 0) : slice.map((g) => `
+                <article class="neon-card" data-open-game="${g._uid}" data-card-uid="${g._uid}">
+                  <div style="position:relative; aspect-ratio:2/3; background:#0d1224; overflow:hidden;">
+                    ${renderCoverImgHtml(g, 'js-card-img')}
+                    <div style="position:absolute; top:0.45rem; left:0.45rem; right:0.45rem; display:flex; justify-content:space-between; align-items:flex-start; pointer-events:none;">
+                      <span style="font-size:0.65rem; font-weight:800; padding:0.15rem 0.45rem; border-radius:4px; background:rgba(6,7,13,0.88); color:#22d3ee; border:1px solid rgba(34,211,238,0.35); max-width:75%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(g.platform)}</span>
+                      <span class="js-card-mc">${typeof g.metacritic === 'number' ? `<span class="badge-mc ${getMetacriticClass(g.metacritic)}">${g.metacritic}</span>` : ''}</span>
+                    </div>
+                    <button type="button" data-fav-uid="${g._uid}" style="position:absolute; bottom:0.45rem; right:0.45rem; width:28px; height:28px; border-radius:50%; border:1px solid rgba(255,255,255,0.2); background:rgba(6,7,13,0.85); cursor:pointer;">${g.favorite ? '❤️' : '🤍'}</button>
+                  </div>
+                  <div style="padding:0.7rem 0.8rem; display:flex; flex-direction:column; gap:0.22rem;">
+                    <h3 style="font-size:0.86rem; font-weight:700; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${escapeHtml(g.title)}</h3>
+                    <div style="font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:var(--text-muted);">
+                      ${escapeHtml(g.genres?.[0] || 'ARCADE')}${g.hltb?.main ? ` // ${g.hltb.main}H` : ''}
+                    </div>
+                  </div>
+                </article>
+              `).join('')}
+              ${hasMore ? `<div id="infiniteSentinel" class="load-more-wrap"><button class="btn" type="button" data-action="load-more">CARGAR MÁS [+${games.length - visibleLimit}]</button></div>` : ''}
+            </div>
+
+            <!-- DOCK FLOTANTE INFERIOR EXCLUSIVO DEL TEMA NEON -->
+            <nav class="neon-bottom-dock" aria-label="Dock de acciones Cyber">
+              ${buildLayoutSelectHtml('border-radius:999px; font-size:0.76rem; padding:0.34rem 0.65rem;')}
+              <button class="btn btn-primary btn-sm" type="button" data-action="open-settings" style="border-radius:999px;">⚡ Importar / APIs</button>
+              <button class="btn btn-sm" type="button" data-action="random" style="border-radius:999px;">🎲 Random</button>
+              <button class="btn btn-sm" type="button" data-action="reload" style="border-radius:999px;">🔄 Sync</button>
+              <button class="btn btn-sm" type="button" data-action="toggle-theme" style="border-radius:999px;">${isDark ? '☀️' : '🌙'}</button>
+            </nav>
+          </div>
+        `;
+      }
+
+      // -------------------------------------------------------------------------
+      // ARQUITECTURA 3: LANZADOR DE ESCRITORIO — "GamesList Desktop" (Playnite)
+      // Barra Ribbon nativa superior + 3 Paneles (Explorador | Lista | Inspector)
+      // -------------------------------------------------------------------------
+      function renderDesktopShell(games, total, counts, isDark) {
+        if (!selectedDesktopUid || !games.some((g) => g._uid === selectedDesktopUid)) {
+          selectedDesktopUid = games[0]?._uid || null;
+        }
+        const activeGame = resolveGame(selectedDesktopUid) || games[0] || null;
+        const listSlice = games.slice(0, Math.max(visibleLimit, 150));
+        const hasMore = games.length > listSlice.length;
+
+        const inspectorHtml = !activeGame ? buildEmptyStateHtml(total > 0) : `
+          <div class="desktop-hero">
+            <img src="${escapeHtml(getBackdropForGame(activeGame))}" alt="" />
+            <div class="desktop-hero-fade"></div>
+          </div>
+          <div class="desktop-inspector-body">
+            <div>
+              <div style="position:relative; width:180px; aspect-ratio:2/3; border-radius:8px; overflow:hidden;">
+                ${renderCoverImgHtml(activeGame, 'desktop-inspector-cover')}
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:0.9rem; min-width:0;">
+              <div>
+                <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap; margin-bottom:0.3rem;">
+                  <span class="tag tag-platform">${escapeHtml(activeGame.platform)}</span>
+                  ${activeGame.released ? `<span class="tag">📅 ${escapeHtml(activeGame.released)}</span>` : ''}
+                  ${typeof activeGame.metacritic === 'number' ? `<span class="badge-mc ${getMetacriticClass(activeGame.metacritic)}">MC ${activeGame.metacritic}</span>` : ''}
+                </div>
+                <h2 style="font-size:1.55rem; font-weight:800; line-height:1.2;">${escapeHtml(activeGame.title)}</h2>
+                <p style="font-size:0.83rem; color:var(--text-secondary); margin-top:0.15rem;">
+                  ${escapeHtml(activeGame.developers?.join(', ') || 'Desarrollador N/D')} • ${escapeHtml(activeGame.publishers?.join(', ') || 'Editor N/D')}
+                </p>
+              </div>
+
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <a class="btn btn-telegram" href="${escapeHtml(activeGame.telegramUrl)}" target="_blank" rel="noopener noreferrer">▶ JUGAR / TELEGRAM</a>
+                <button class="btn btn-primary" type="button" data-open-game="${activeGame._uid}" data-open-tab="ficha">📋 Abrir Ficha Editable</button>
+                <button class="btn" type="button" data-open-game="${activeGame._uid}" data-open-tab="covers">🖼️ Portadas SGDB</button>
+                <button class="btn btn-psn" type="button" data-open-game="${activeGame._uid}" data-open-tab="trophies">🏆 ${isPlayStationPlatform(activeGame.platform) ? 'Trofeos PSN' : 'Logros'}</button>
+                <button class="btn" type="button" data-fav-uid="${activeGame._uid}">${activeGame.favorite ? '❤️ Favorito' : '🤍 Favorito'}</button>
+              </div>
+
+              <div class="meta-grid">
+                <div><div class="meta-item-label">Estado</div><div class="meta-item-val">${escapeHtml(STATUS_LABELS[activeGame.status || 'none'])}</div></div>
+                <div><div class="meta-item-label">HLTB Historia</div><div class="meta-item-val">${activeGame.hltb?.main ? `${activeGame.hltb.main} h` : 'N/D'}</div></div>
+                <div><div class="meta-item-label">HLTB 100%</div><div class="meta-item-val">${activeGame.hltb?.completionist ? `${activeGame.hltb.completionist} h` : 'N/D'}</div></div>
+                <div><div class="meta-item-label">Géneros</div><div class="meta-item-val">${escapeHtml(activeGame.genres?.slice(0, 3).join(', ') || 'N/D')}</div></div>
+              </div>
+
+              <div>
+                <div class="section-subtitle">Descripción</div>
+                <div class="modal-synopsis">${escapeHtml(activeGame.description || 'Sin sinopsis descargada.')}</div>
+              </div>
+
+              ${Array.isArray(activeGame.screenshots) && activeGame.screenshots.length ? `
+                <div>
+                  <div class="section-subtitle">Capturas</div>
+                  <div class="screenshots-grid">
+                    ${activeGame.screenshots.slice(0, 4).map((u) => `
+                      <div class="screenshot-item" data-lightbox="${escapeHtml(u)}"><img src="${escapeHtml(u)}" alt="Captura" loading="lazy" /></div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+
+        appRoot.innerHTML = `
+          <div class="desktop-shell">
+            <!-- RIBBON SUPERIOR NATIVO DE APLICACIÓN DE ESCRITORIO -->
+            <header class="desktop-ribbon">
+              <div class="desktop-menu-left">
+                <div class="desktop-app-title">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2">
+                    <rect x="2" y="3" width="20" height="18" rx="3"></rect>
+                    <line x1="8" y1="3" x2="8" y2="21"></line>
+                  </svg>
+                  <span>GamesList Desktop</span>
+                </div>
+                <button class="btn btn-sm btn-primary" type="button" data-action="open-settings">📂 Archivo / APIs</button>
+                <button class="btn btn-sm" type="button" data-action="reload">🔄 Actualizar</button>
+                <button class="btn btn-sm" type="button" data-action="random">🎲 Aleatorio</button>
+                ${buildLayoutSelectHtml('padding:0.28rem 0.55rem; font-size:0.76rem;')}
+                <button class="btn btn-sm" type="button" data-action="toggle-theme">${isDark ? '☀️' : '🌙'}</button>
+              </div>
+
+              <div class="desktop-menu-right">
+                <select class="select js-sort-select" style="width:auto; padding:0.28rem 0.5rem; font-size:0.76rem;">
+                  <option value="title-asc" ${sortBy === 'title-asc' ? 'selected' : ''}>Nombre A-Z</option>
+                  <option value="metacritic-desc" ${sortBy === 'metacritic-desc' ? 'selected' : ''}>Metacritic</option>
+                  <option value="hltb-asc" ${sortBy === 'hltb-asc' ? 'selected' : ''}>Duración</option>
+                  <option value="released-desc" ${sortBy === 'released-desc' ? 'selected' : ''}>Fecha</option>
+                </select>
+                <input class="input js-global-search" type="search" value="${escapeHtml(searchQuery)}" placeholder="Filtrar lista..." style="width:210px; padding:0.28rem 0.6rem; font-size:0.78rem;" />
+              </div>
+            </header>
+
+            <div class="desktop-panes">
+              <!-- Panel 1: Árbol Explorador -->
+              <aside class="desktop-tree">
+                <div style="font-size:0.68rem; font-weight:700; color:var(--text-muted); padding:0.3rem 0.55rem; text-transform:uppercase;">Explorador</div>
+                <button type="button" class="desktop-tree-btn ${activePlatform === 'ALL' && activeStatusFilter === 'ALL' ? 'active' : ''}" data-reset-filters="1">
+                  <span>🗂️ Todos</span><span>${total}</span>
+                </button>
+                <button type="button" class="desktop-tree-btn ${activeStatusFilter === 'FAV' ? 'active' : ''}" data-set-status="FAV">
+                  <span>❤️ Favoritos</span>
+                </button>
+                <button type="button" class="desktop-tree-btn ${activeStatusFilter === 'playing' ? 'active' : ''}" data-set-status="playing">
+                  <span>🎮 Jugando</span>
+                </button>
+                <button type="button" class="desktop-tree-btn ${activeStatusFilter === 'backlog' ? 'active' : ''}" data-set-status="backlog">
+                  <span>📌 Pendientes</span>
+                </button>
+                <button type="button" class="desktop-tree-btn ${activeStatusFilter === 'platinum' ? 'active' : ''}" data-set-status="platinum">
+                  <span>🏆 Platinos</span>
+                </button>
+
+                <div style="font-size:0.68rem; font-weight:700; color:var(--text-muted); padding:0.75rem 0.55rem 0.3rem; text-transform:uppercase;">Consolas</div>
+                ${Object.keys(counts).sort().map((p) => `
+                  <button type="button" class="desktop-tree-btn ${activePlatform === p ? 'active' : ''}" data-set-platform="${escapeHtml(p)}">
+                    <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(p)}</span>
+                    <span>${counts[p]}</span>
+                  </button>
+                `).join('')}
+              </aside>
+
+              <!-- Panel 2: Lista Compacta (1 clic selecciona, doble clic abre modal) -->
+              <div class="desktop-list">
+                ${listSlice.map((g) => `
+                  <div class="desktop-list-row ${activeGame && g._uid === activeGame._uid ? 'selected' : ''}" data-select-desktop="${g._uid}" data-card-uid="${g._uid}">
+                    <img class="desktop-list-thumb js-card-img" src="${g.cover ? escapeHtml(g.cover) : TRANSPARENT_PIXEL}" alt="" loading="lazy" />
+                    <div style="min-width:0; flex:1;">
+                      <div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${g.favorite ? '❤️ ' : ''}${escapeHtml(g.title)}</div>
+                      <div style="font-size:0.68rem; color:var(--text-muted);">${escapeHtml(g.platform)}</div>
+                    </div>
+                  </div>
+                `).join('')}
+                ${hasMore ? `<div id="infiniteSentinel" style="padding:0.6rem; text-align:center;"><button class="btn btn-sm" type="button" data-action="load-more">Cargar más...</button></div>` : ''}
+              </div>
+
+              <!-- Panel 3: Inspector Detallado -->
+              <section class="desktop-inspector">${inspectorHtml}</section>
+            </div>
+          </div>
+        `;
+      }
+
+      // -------------------------------------------------------------------------
+      // ARQUITECTURA 4: STREAMING OTT — "GAMESLIST+" (Estilo Netflix)
+      // Header transparente de cine + Hero Billboard Full-Bleed + Carruseles
+      // -------------------------------------------------------------------------
+      function renderOttShell(games, total, counts, isDark) {
+        if (!featuredOttUid || !games.some((g) => g._uid === featuredOttUid)) {
+          const pool = games.filter((g) => (g.metacritic || 0) >= 80 || g.screenshots?.length);
+          const pickFrom = pool.length ? pool : games;
+          featuredOttUid = pickFrom.length ? pickFrom[Math.floor(Math.random() * pickFrom.length)]._uid : null;
+        }
+        const hero = resolveGame(featuredOttUid) || games[0] || null;
+
+        const rows = [];
+        if (games.length) {
+          const playing = games.filter((g) => g.status === 'playing');
+          const favs = games.filter((g) => g.favorite);
+          const topMc = games.filter((g) => (g.metacritic || 0) >= 82);
+          if (playing.length) rows.push({ title: 'Continuar Jugando', list: playing.slice(0, 35) });
+          if (favs.length) rows.push({ title: 'Mi Lista', list: favs.slice(0, 35) });
+          if (topMc.length) rows.push({ title: 'Aclamados por la Crítica', list: topMc.slice(0, 35) });
+
+          const byPlat = {};
+          for (const g of games) {
+            if (!byPlat[g.platform]) byPlat[g.platform] = [];
+            if (byPlat[g.platform].length < 40) byPlat[g.platform].push(g);
+          }
+          Object.keys(byPlat).sort().forEach((p) => rows.push({ title: `Tendencias en ${p}`, list: byPlat[p] }));
+        }
+
+        appRoot.innerHTML = `
+          <div class="ott-shell">
+            <!-- HEADER TRANSPARENTE SUPERPUESTO DE STREAMING -->
+            <header class="ott-header">
+              <div style="display:flex; align-items:center; gap:1.6rem; flex-wrap:wrap;">
+                <div class="ott-wordmark">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="#e50914"><polygon points="5,3 20,12 5,21"/></svg>
+                  <span>GAMESLIST+</span>
+                </div>
+                <nav class="ott-nav-links">
+                  <button type="button" class="ott-nav-link ${activePlatform === 'ALL' && activeStatusFilter === 'ALL' ? 'active' : ''}" data-reset-filters="1">Inicio</button>
+                  <button type="button" class="ott-nav-link ${activeStatusFilter === 'playing' ? 'active' : ''}" data-set-status="playing">Jugando</button>
+                  <button type="button" class="ott-nav-link ${activeStatusFilter === 'FAV' ? 'active' : ''}" data-set-status="FAV">Mi Lista</button>
+                  <select class="select js-platform-select" style="width:auto; background:rgba(0,0,0,0.6); color:#fff; border-color:rgba(255,255,255,0.22); padding:0.28rem 0.6rem; font-size:0.78rem;">
+                    <option value="ALL" ${activePlatform === 'ALL' ? 'selected' : ''}>Consolas (${total})</option>
+                    ${Object.keys(counts).sort().map((p) => `<option value="${escapeHtml(p)}" ${activePlatform === p ? 'selected' : ''}>${escapeHtml(p)} (${counts[p]})</option>`).join('')}
+                  </select>
+                </nav>
+              </div>
+
+              <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                <input class="input js-global-search" type="search" value="${escapeHtml(searchQuery)}" placeholder="Títulos, géneros..." style="width:190px; background:rgba(0,0,0,0.68); color:#fff; border-color:rgba(255,255,255,0.25); padding:0.34rem 0.7rem;" />
+                ${buildLayoutSelectHtml('background:rgba(0,0,0,0.68); color:#fff; border-color:rgba(255,255,255,0.25); padding:0.34rem 0.55rem; font-size:0.76rem;')}
+                <button class="btn btn-sm" type="button" data-action="random" style="background:rgba(0,0,0,0.68); color:#fff;">🎲</button>
+                <button class="btn btn-sm btn-primary" type="button" data-action="open-settings">⚙️ Cuenta / .TXT</button>
+                <button class="btn btn-sm" type="button" data-action="toggle-theme" style="background:rgba(0,0,0,0.68); color:#fff;">${isDark ? '☀️' : '🌙'}</button>
+              </div>
+            </header>
+
+            ${!hero ? `<div style="padding:5rem 2rem;">${buildEmptyStateHtml(total > 0)}</div>` : `
+              <section class="ott-billboard">
+                <img class="ott-billboard-bg" src="${escapeHtml(getBackdropForGame(hero))}" alt="" />
+                <div class="ott-billboard-vignette"></div>
+                <div class="ott-billboard-info">
+                  <div style="font-size:0.75rem; font-weight:800; letter-spacing:0.2em; color:#e50914; text-transform:uppercase;">
+                    ORIGINAL DE TU NUBE • ${escapeHtml(hero.platform)}
+                  </div>
+                  <h1 style="font-family:'Bebas Neue',sans-serif; font-size:clamp(2.3rem,5vw,4rem); letter-spacing:0.03em; color:#fff; line-height:0.98;">
+                    ${escapeHtml(hero.title)}
+                  </h1>
+                  <div style="display:flex; gap:0.75rem; align-items:center; font-size:0.84rem; font-weight:700; color:#e5e5e5; flex-wrap:wrap;">
+                    <span style="color:#4ade80;">${hero.metacritic ? `${hero.metacritic}% Coincidencia` : '95% Para ti'}</span>
+                    ${hero.released ? `<span>${escapeHtml(hero.released.slice(0, 4))}</span>` : ''}
+                    <span style="border:1px solid rgba(255,255,255,0.45); padding:0.05rem 0.42rem; font-size:0.72rem;">${escapeHtml(hero.esrbRating || '16+')}</span>
+                    ${hero.hltb?.main ? `<span>⏱️ ${hero.hltb.main} h</span>` : ''}
+                  </div>
+                  <p style="color:#d4d4d8; font-size:0.9rem; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;">
+                    ${escapeHtml(hero.description || 'Backup privado listo en Telegram. Abre más información para gestionar trofeos, tiempos HowLongToBeat y portadas alternativas.')}
+                  </p>
+                  <div style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-top:0.35rem;">
+                    <a class="btn" style="background:#fff; color:#090b10; font-weight:800; padding:0.6rem 1.25rem;" href="${escapeHtml(hero.telegramUrl)}" target="_blank" rel="noopener noreferrer">▶ Abrir en Telegram</a>
+                    <button class="btn" style="background:rgba(109,109,110,0.75); color:#fff; border:none; padding:0.6rem 1.15rem;" type="button" data-open-game="${hero._uid}" data-open-tab="ficha">ⓘ Más información</button>
+                    <button class="btn" style="background:rgba(30,30,30,0.75); color:#fff;" type="button" data-action="next-ott-hero">🔀 Otro Destacado</button>
+                  </div>
+                </div>
+              </section>
+
+              <div class="ott-rows-wrap">
+                ${rows.map((r) => `
+                  <div>
+                    <h3 style="font-size:1.1rem; font-weight:800; margin-bottom:0.45rem;">${escapeHtml(r.title)}</h3>
+                    <div class="ott-carousel">
+                      ${r.list.map((g) => `
+                        <div class="ott-poster" data-open-game="${g._uid}" data-card-uid="${g._uid}">
+                          ${renderCoverImgHtml(g, 'js-card-img')}
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      // -------------------------------------------------------------------------
+      // ARQUITECTURA 5: SERVIDOR MULTIMEDIA — "gameslist MEDIA" (Plex / Jellyfin)
+      // Rail izquierdo de servidor + Muro de Pósters + Scrubber vertical A-Z
+      // -------------------------------------------------------------------------
+      function renderMediaServerShell(games, total, counts, isDark) {
+        const slice = games.slice(0, visibleLimit);
+        const hasMore = games.length > visibleLimit;
+        const letters = ['ALL', '#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
+
+        appRoot.innerHTML = `
+          <div class="media-shell">
+            <!-- RAIL IZQUIERDO DE SERVIDOR MULTIMEDIA -->
+            <aside class="media-rail">
+              <div class="media-brand">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <rect width="24" height="24" rx="6" fill="#e5a00d"/>
+                  <polygon points="8,6 18,12 8,18" fill="#0b0f19"/>
+                </svg>
+                <span>gameslist</span>
+                <span style="font-size:0.62rem; background:rgba(229,160,13,0.18); color:#e5a00d; padding:0.12rem 0.38rem; border-radius:4px; font-weight:800;">MEDIA</span>
+              </div>
+
+              <button type="button" class="media-nav-btn ${activePlatform === 'ALL' && activeStatusFilter === 'ALL' ? 'active' : ''}" data-reset-filters="1">
+                <span>🏠 Inicio</span><span>${total}</span>
+              </button>
+              <button type="button" class="media-nav-btn ${activeStatusFilter === 'playing' ? 'active' : ''}" data-set-status="playing">
+                <span>▶️ En Reproducción</span>
+              </button>
+              <button type="button" class="media-nav-btn ${activeStatusFilter === 'FAV' ? 'active' : ''}" data-set-status="FAV">
+                <span>❤️ Favoritos</span>
+              </button>
+              <button type="button" class="media-nav-btn ${activeStatusFilter === 'backlog' ? 'active' : ''}" data-set-status="backlog">
+                <span>📌 En Cola</span>
+              </button>
+              <button type="button" class="media-nav-btn ${activeStatusFilter === 'platinum' ? 'active' : ''}" data-set-status="platinum">
+                <span>🏆 100% Completados</span>
+              </button>
+
+              <div style="font-size:0.66rem; font-weight:800; color:var(--text-muted); text-transform:uppercase; padding:0.85rem 0.65rem 0.3rem;">Bibliotecas</div>
+              ${Object.keys(counts).sort().map((p) => `
+                <button type="button" class="media-nav-btn ${activePlatform === p ? 'active' : ''}" data-set-platform="${escapeHtml(p)}">
+                  <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">💽 ${escapeHtml(p)}</span>
+                  <span style="font-size:0.74rem; opacity:0.75;">${counts[p]}</span>
+                </button>
+              `).join('')}
+
+              <div style="margin-top:auto; padding-top:0.85rem; border-top:1px solid var(--border-subtle); display:flex; flex-direction:column; gap:0.42rem;">
+                ${buildLayoutSelectHtml('width:100%; font-size:0.76rem;')}
+                <button class="btn btn-sm btn-primary" type="button" data-action="open-settings" style="background:#e5a00d; color:#0b0f19; font-weight:800;">⚙️ Servidor / Añadir .TXT</button>
+                <div style="display:flex; gap:0.35rem;">
+                  <button class="btn btn-sm" type="button" data-action="reload" style="flex:1;">🔄 Escanear</button>
+                  <button class="btn btn-sm" type="button" data-action="random">🎲</button>
+                  <button class="btn btn-sm" type="button" data-action="toggle-theme">${isDark ? '☀️' : '🌙'}</button>
+                </div>
+              </div>
+            </aside>
+
+            <!-- MURO CENTRAL DE PÓSTERS -->
+            <div class="media-center">
+              <header class="media-topbar">
+                <input class="input js-global-search" type="search" value="${escapeHtml(searchQuery)}" placeholder="Buscar en el servidor multimedia..." style="max-width:380px;" />
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <span style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">${games.length} elementos</span>
+                  <select class="select js-sort-select" style="width:auto;">
+                    <option value="title-asc" ${sortBy === 'title-asc' ? 'selected' : ''}>Título (A-Z)</option>
+                    <option value="metacritic-desc" ${sortBy === 'metacritic-desc' ? 'selected' : ''}>Valoración Crítica</option>
+                    <option value="released-desc" ${sortBy === 'released-desc' ? 'selected' : ''}>Año Lanzamiento</option>
+                    <option value="hltb-asc" ${sortBy === 'hltb-asc' ? 'selected' : ''}>Duración</option>
+                  </select>
+                </div>
+              </header>
+
+              <div class="media-wall">
+                ${!slice.length ? buildEmptyStateHtml(total > 0) : slice.map((g) => {
+                  const done = g.status === 'completed' || g.status === 'platinum';
+                  return `
+                    <div class="media-poster-card" data-open-game="${g._uid}" data-card-uid="${g._uid}">
+                      <div class="media-poster-frame">
+                        ${renderCoverImgHtml(g, 'js-card-img')}
+                        ${!done ? '<div class="media-unwatched-corner"></div>' : ''}
+                      </div>
+                      <div style="font-size:0.83rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(g.title)}</div>
+                      <div style="font-size:0.73rem; color:var(--text-muted); margin-top:-0.22rem;">
+                        ${escapeHtml(g.released ? g.released.slice(0, 4) : g.platform)}${g.metacritic ? ` • ★ ${g.metacritic}` : ''}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+                ${hasMore ? `<div id="infiniteSentinel" class="load-more-wrap"><button class="btn" type="button" data-action="load-more">Mostrar más pósters...</button></div>` : ''}
+              </div>
+            </div>
+
+            <!-- SCRUBBER VERTICAL A-Z A LA DERECHA -->
+            <aside class="media-alpha-scrubber">
+              ${letters.map((ltr) => `
+                <button type="button" class="media-alpha-btn ${activeAlphaFilter === ltr ? 'active' : ''}" data-set-alpha="${ltr}">${ltr === 'ALL' ? '•' : ltr}</button>
+              `).join('')}
+            </aside>
+          </div>
+        `;
+      }
+
+      // -------------------------------------------------------------------------
+      // ARQUITECTURA 6: SISTEMA DE SALÓN — "GamesList OS" (Switch / PS5)
+      // HUD TV 100vh + Reloj + Dock Horizontal + Barra Inferior de Prompts Mando
+      // -------------------------------------------------------------------------
+      function renderConsoleOsShell(games, total, counts, isDark) {
+        if (consoleFocusedIndex >= games.length || consoleFocusedIndex < 0) {
+          consoleFocusedIndex = 0;
+        }
+        const focused = games[consoleFocusedIndex] || null;
+        const dockSlice = games.slice(0, Math.max(visibleLimit, 80));
+        const timeNow = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+
+        appRoot.innerHTML = `
+          <div class="os-shell">
+            ${focused ? `<img class="os-backdrop" src="${escapeHtml(getBackdropForGame(focused))}" alt="" />` : ''}
+            <div class="os-vignette"></div>
+
+            <!-- CABECERA MÍNIMA DE CONSOLA CON RELOJ -->
+            <header class="os-topbar">
+              <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+                <div style="display:flex; align-items:center; gap:0.55rem; font-family:'Orbitron',sans-serif; font-weight:800; font-size:1.05rem;">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2">
+                    <rect x="2" y="6" width="20" height="12" rx="6"/>
+                    <circle cx="8" cy="12" r="2" fill="#22d3ee"/>
+                    <circle cx="16" cy="12" r="2" fill="#fff"/>
+                  </svg>
+                  <span>GamesList OS</span>
+                </div>
+                <select class="select js-platform-select" style="width:auto; background:rgba(255,255,255,0.1); color:#fff; border-color:rgba(255,255,255,0.2); border-radius:999px; font-size:0.78rem; padding:0.3rem 0.75rem;">
+                  <option value="ALL" ${activePlatform === 'ALL' ? 'selected' : ''}>Todas las Consolas (${total})</option>
+                  ${Object.keys(counts).sort().map((p) => `<option value="${escapeHtml(p)}" ${activePlatform === p ? 'selected' : ''}>${escapeHtml(p)} (${counts[p]})</option>`).join('')}
+                </select>
+              </div>
+
+              <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
+                <input class="input js-global-search" type="search" value="${escapeHtml(searchQuery)}" placeholder="🔍 Buscar juego..." style="width:185px; border-radius:999px; background:rgba(255,255,255,0.1); color:#fff; border-color:rgba(255,255,255,0.2); padding:0.32rem 0.8rem;" />
+                ${buildLayoutSelectHtml('border-radius:999px; background:rgba(255,255,255,0.1); color:#fff; border-color:rgba(255,255,255,0.2); font-size:0.76rem; padding:0.32rem 0.65rem;')}
+                <span style="font-family:'Orbitron',sans-serif; font-size:0.92rem; font-weight:700; padding-left:0.35rem;">${timeNow}</span>
+              </div>
+            </header>
+
+            <!-- DOCK HORIZONTAL CROSS-MEDIA -->
+            <div class="os-dock-zone">
+              ${!focused ? buildEmptyStateHtml(total > 0) : `
+                <div class="os-dock" id="osDockScroller">
+                  ${dockSlice.map((g, idx) => `
+                    <div class="os-tile ${idx === consoleFocusedIndex ? 'focused' : ''}" data-focus-os="${idx}" data-card-uid="${g._uid}">
+                      ${renderCoverImgHtml(g, 'js-card-img')}
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+
+            <!-- SPOTLIGHT DEL JUEGO ENFOCADO -->
+            ${focused ? `
+              <div class="os-spotlight">
+                <div style="display:flex; gap:0.45rem; align-items:center; margin-bottom:0.4rem; flex-wrap:wrap;">
+                  <span class="tag" style="background:rgba(34,211,238,0.2); color:#22d3ee; border-color:#22d3ee;">${escapeHtml(focused.platform)}</span>
+                  ${typeof focused.metacritic === 'number' ? `<span class="badge-mc ${getMetacriticClass(focused.metacritic)}">Metacritic ${focused.metacritic}</span>` : ''}
+                  ${focused.hltb?.main ? `<span class="tag" style="background:rgba(0,0,0,0.55); color:#fff;">⏱️ ${focused.hltb.main} h</span>` : ''}
+                  <span class="tag" style="background:rgba(0,0,0,0.55); color:#fff;">${escapeHtml(STATUS_LABELS[focused.status || 'none'])}</span>
+                </div>
+                <h1 style="font-family:'Orbitron',sans-serif; font-size:clamp(1.5rem,3.2vw,2.45rem); font-weight:800; line-height:1.15; text-shadow:0 4px 18px rgba(0,0,0,0.85);">
+                  ${escapeHtml(focused.title)}
+                </h1>
+                <p style="color:#cbd5e1; font-size:0.88rem; margin-top:0.4rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
+                  ${escapeHtml(focused.description || 'Pulsa el título enfocado o usa los botones inferiores para abrir la ficha completa, trofeos o backup en Telegram.')}
+                </p>
+              </div>
+            ` : '<div></div>'}
+
+            <!-- BARRA INFERIOR DE BOTONES DE MANDO (EXCLUSIVA DE CONSOLE OS) -->
+            <footer class="os-bottom-prompts">
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                ${focused ? `
+                  <a class="os-prompt-btn" style="background:#24A1DE; border-color:transparent;" href="${escapeHtml(focused.telegramUrl)}" target="_blank" rel="noopener noreferrer">✕ Iniciar en Telegram</a>
+                  <button class="os-prompt-btn" type="button" data-open-game="${focused._uid}" data-open-tab="ficha">△ Ficha y HLTB</button>
+                  <button class="os-prompt-btn" type="button" data-open-game="${focused._uid}" data-open-tab="trophies">○ ${isPlayStationPlatform(focused.platform) ? 'Trofeos PSN' : 'Logros'}</button>
+                  <button class="os-prompt-btn" type="button" data-open-game="${focused._uid}" data-open-tab="covers">□ Cambiar Portada</button>
+                ` : ''}
+              </div>
+              <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                <button class="os-prompt-btn" type="button" data-action="random">🎲 Azar</button>
+                <button class="os-prompt-btn" type="button" data-action="open-settings">⚙️ Sistema / .TXT</button>
+                <button class="os-prompt-btn" type="button" data-action="reload">🔄 Sync</button>
+              </div>
+            </footer>
+          </div>
+        `;
+
+        requestAnimationFrame(() => {
+          const el = document.querySelector('.os-tile.focused');
+          if (el) el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        });
+      }
+
+      // =========================================================================
+      // 7. INTEGRACIÓN DE APIS Y ACTUALIZACIÓN EN VIVO SIN DESTRUIR EL DOM
+      // =========================================================================
+      function getCleanWorkerUrl() {
+        const raw = (localStorage.getItem(STORAGE_KEYS.WORKER) || '').trim();
+        return raw ? raw.replace(/\/+$/, '') : '';
+      }
+
+      async function fetchSteamGridDB(endpointPath, sgdbKey) {
+        if (!sgdbKey) return null;
+        const targetUrl = `https://www.steamgriddb.com${endpointPath}`;
+        const workerUrl = getCleanWorkerUrl();
+
+        const candidates = [];
+        if (workerUrl) candidates.push(`${workerUrl}?url=${encodeURIComponent(targetUrl)}`);
+        candidates.push(
+          `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
+          `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+          `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`
+        );
+
+        for (const url of candidates) {
+          try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 8000);
+            const resp = await fetch(url, {
+              method: 'GET',
+              headers: { 'Authorization': `Bearer ${sgdbKey}`, 'Accept': 'application/json' },
+              signal: ctrl.signal
+            });
+            clearTimeout(timer);
+            if (!resp.ok) continue;
+            const json = await resp.json();
+            if (json && json.success) return json;
+          } catch {}
+        }
+        return null;
+      }
+
+      async function searchSteamGridDBGames(query, sgdbKey) {
+        const res = await fetchSteamGridDB(`/api/v2/search/autocomplete/${encodeURIComponent(query)}`, sgdbKey);
+        return (res && Array.isArray(res.data)) ? res.data : [];
+      }
+
+      async function fetchSteamGridDBCoversList(gameId, sgdbKey, mode = 'static600') {
+        let q = '?dimensions=600x900&types=static';
+        if (mode === 'animated') q = '?types=animated';
+        else if (mode === 'all') q = '?types=static,animated';
+        const res = await fetchSteamGridDB(`/api/v2/grids/game/${gameId}${q}`, sgdbKey);
+        return (res && Array.isArray(res.data)) ? res.data.slice(0, 24) : [];
+      }
+
+      async function fetchBestCoverFromSGDB(cleanTitle, sgdbKey) {
+        const matches = await searchSteamGridDBGames(cleanTitle, sgdbKey);
+        if (!matches.length) return { cover: null, sgdbGameId: null };
+        const sgdbGameId = matches[0].id;
+        const grids = await fetchSteamGridDBCoversList(sgdbGameId, sgdbKey, 'static600');
+        if (grids.length > 0) return { cover: grids[0].url, sgdbGameId };
+        const allGrids = await fetchSteamGridDBCoversList(sgdbGameId, sgdbKey, 'all');
+        return { cover: allGrids[0]?.url || null, sgdbGameId };
+      }
+
+      async function fetchHltbViaWorker(cleanTitle) {
+        const workerUrl = getCleanWorkerUrl();
+        if (!workerUrl || !cleanTitle) return null;
+        try {
+          const resp = await fetch(`${workerUrl}?hltb=${encodeURIComponent(cleanTitle)}`);
+          if (!resp.ok) return null;
+          const data = await resp.json();
+          if (data && data.ok && (data.main || data.extra || data.completionist)) {
+            return { main: data.main, extra: data.extra, completionist: data.completionist, source: 'hltb' };
+          }
+        } catch {}
+        return null;
+      }
+
+      function estimateHltbFromPlaytime(hours) {
+        const b = Number(hours) || 0;
+        if (b <= 0) return { main: null, extra: null, completionist: null, source: 'none' };
+        return {
+          main: Math.max(1, Math.round(b)),
+          extra: Math.max(2, Math.round(b * 1.45)),
+          completionist: Math.max(3, Math.round(b * 2.15)),
+          source: 'estimated'
+        };
+      }
+
+      async function fetchCompleteMetadataFromRAWG(cleanTitle, rawgKey) {
+        if (!rawgKey || !cleanTitle) return null;
+        try {
+          const sResp = await fetch(`https://api.rawg.io/api/games?key=${encodeURIComponent(rawgKey)}&search=${encodeURIComponent(cleanTitle)}&page_size=1`);
+          if (!sResp.ok) return null;
+          const sJson = await sResp.json();
+          if (!sJson.results?.length) return null;
+
+          const hit = sJson.results[0];
+          const rawgId = hit.id;
+          const genres = Array.isArray(hit.genres) ? hit.genres.map((g) => g.name).filter(Boolean) : [];
+          const screenshots = Array.isArray(hit.short_screenshots) ? hit.short_screenshots.map((s) => s.image).filter(Boolean).slice(0, 8) : [];
+          const tags = Array.isArray(hit.tags) ? hit.tags.slice(0, 6).map((t) => t.name).filter(Boolean) : [];
+
+          let developers = [], publishers = [], description = '', website = '', redditUrl = '';
+          let achievementsCount = 0, additionsCount = 0;
+          let esrbRating = hit.esrb_rating?.name || '';
+          let playtime = hit.playtime || 0;
+
+          if (rawgId) {
+            const dResp = await fetch(`https://api.rawg.io/api/games/${rawgId}?key=${encodeURIComponent(rawgKey)}`);
+            if (dResp.ok) {
+              const dJson = await dResp.json();
+              developers = Array.isArray(dJson.developers) ? dJson.developers.map((d) => d.name).filter(Boolean) : [];
+              publishers = Array.isArray(dJson.publishers) ? dJson.publishers.map((p) => p.name).filter(Boolean) : [];
+              description = dJson.description_raw || '';
+              website = dJson.website || '';
+              redditUrl = dJson.reddit_url || '';
+              achievementsCount = dJson.parent_achievements_count || dJson.achievements_count || 0;
+              additionsCount = dJson.additions_count || 0;
+              esrbRating = dJson.esrb_rating?.name || esrbRating;
+              playtime = dJson.playtime || playtime;
+            }
+          }
+
+          return {
+            rawgId,
+            released: hit.released || '',
+            genres,
+            tags,
+            metacritic: typeof hit.metacritic === 'number' ? hit.metacritic : null,
+            rating: typeof hit.rating === 'number' ? hit.rating : null,
+            ratingsCount: hit.ratings_count || 0,
+            playtime,
+            esrbRating,
+            achievementsCount,
+            additionsCount,
+            website,
+            redditUrl,
+            screenshots,
+            backgroundImage: hit.background_image || null,
+            developers,
+            publishers,
+            description
+          };
+        } catch {
+          return null;
+        }
+      }
+
+      async function fetchGameAchievementsFromRAWG(game) {
+        const rawgKey = (localStorage.getItem(STORAGE_KEYS.RAWG) || '').trim();
+        if (!rawgKey || !game.rawgId) return [];
+        try {
+          const resp = await fetch(`https://api.rawg.io/api/games/${game.rawgId}/achievements?key=${encodeURIComponent(rawgKey)}&page_size=40`);
+          if (!resp.ok) return [];
+          const json = await resp.json();
+          if (!Array.isArray(json.results)) return [];
+          return json.results.map((a) => {
+            const pct = parseFloat(a.percent) || 50;
+            let tier = 'bronze';
+            if (pct <= 3.0) tier = 'platinum';
+            else if (pct <= 12.0) tier = 'gold';
+            else if (pct <= 30.0) tier = 'silver';
+            return {
+              id: String(a.id),
+              name: a.name || 'Trofeo',
+              description: a.description || '',
+              image: a.image || '',
+              percent: pct,
+              tier
+            };
+          });
+        } catch {
+          return [];
+        }
+      }
+
+      // Parchea en < 0.3 ms la tarjeta visible sin destruir el DOM ni bloquear clics
+      function patchCardInDOM(game) {
+        if (!game || !game._uid) return;
+        const nodes = document.querySelectorAll(`[data-card-uid="${game._uid}"]`);
+        nodes.forEach((node) => {
+          if (game.cover) {
+            const img = node.querySelector('.js-card-img');
+            if (img) {
+              img.src = game.cover;
+              img.style.opacity = '1';
+              const fb = node.querySelector('.cover-fallback-overlay');
+              if (fb) fb.classList.add('hidden');
+            }
+          }
+          if (typeof game.metacritic === 'number') {
+            const mcSlot = node.querySelector('.js-card-mc');
+            if (mcSlot) {
+              mcSlot.innerHTML = `<span class="badge-mc ${getMetacriticClass(game.metacritic)}">${game.metacritic}</span>`;
+            }
+          }
+        });
+      }
+
+      function parseTxtContent(text) {
+        const lines = text.split(/\r?\n/);
+        const out = [];
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) continue;
+          const m = line.match(REGEX_TXT_LINE);
+          if (!m) continue;
+          const title = m[1].trim();
+          const telegramUrl = m[2].trim();
+          if (!title || !telegramUrl) continue;
+          if (/^Emulador:/i.test(title) || /^Menu\s/i.test(title)) continue;
+          out.push({ title, telegramUrl });
+        }
+        return out;
+      }
+
+      function setProgressBar(current, total, text) {
+        floatingProgress.classList.add('active');
+        fpText.textContent = text;
+        fpCounter.textContent = `${current} / ${total}`;
+        fpFill.style.width = `${total > 0 ? Math.round((current / total) * 100) : 0}%`;
+      }
+
+      function hideProgressBar() {
+        floatingProgress.classList.remove('active');
+        fpFill.style.width = '0%';
+      }
+
+      async function processImportedEntries(platform, entries) {
+        const sgdbKey = (localStorage.getItem(STORAGE_KEYS.SGDB) || '').trim();
+        const rawgKey = (localStorage.getItem(STORAGE_KEYS.RAWG) || '').trim();
+
+        isProcessing = true;
+        cancelRequested = false;
+        btnImportTxt.disabled = true;
+        btnRedownloadCovers.disabled = true;
+
+        let updatedCached = 0;
+        const queue = [];
+        const initialBatch = [];
+
+        // 1. Inserción instantánea en memoria + IndexedDB para que TODAS las fichas se puedan abrir al instante
+        for (const item of entries) {
+          const uniqueKey = buildUniqueKey(platform, item.title);
+          const existing = gamesMap[uniqueKey];
+          if (existing && existing.metadataComplete && existing.cover) {
+            existing.telegramUrl = item.telegramUrl;
+            existing.updatedAt = Date.now();
+            initialBatch.push(existing);
+            updatedCached++;
+          } else {
+            const baseRecord = indexGameRecord({
+              ...(existing || {}),
+              key: uniqueKey,
+              title: item.title,
+              cleanTitle: normalizeTitleForSearch(item.title),
+              platform,
+              telegramUrl: item.telegramUrl,
+              status: existing?.status || 'none',
+              favorite: Boolean(existing?.favorite),
+              updatedAt: Date.now()
+            }, uniqueKey);
+            initialBatch.push(baseRecord);
+            if (sgdbKey || rawgKey) {
+              queue.push(baseRecord);
+            }
+          }
+        }
+
+        await idbPutBatch(initialBatch);
+        syncLocalStorageMirrorOnce();
+        settingsModal.classList.remove('open');
+        renderShell();
+
+        // 2. Enriquecimiento secuencial en segundo plano SIN destruir el DOM en cada paso
+        for (let i = 0; i < queue.length; i++) {
+          if (cancelRequested) {
+            showToast('Sincronización detenida. Todo el avance quedó guardado.', 'info');
+            break;
+          }
+          const rec = queue[i];
+          setProgressBar(i + 1, queue.length, `Descargando metadatos: ${rec.title}`);
+
+          const cleanTitle = rec.cleanTitle || normalizeTitleForSearch(rec.title);
+          if (sgdbKey) {
+            const sgdb = await fetchBestCoverFromSGDB(cleanTitle, sgdbKey);
+            if (sgdb.cover) {
+              rec.cover = sgdb.cover;
+              rec.coverSource = 'sgdb';
+            }
+            if (sgdb.sgdbGameId) rec.sgdbGameId = sgdb.sgdbGameId;
+          }
+
+          let rawg = null;
+          if (rawgKey) {
+            rawg = await fetchCompleteMetadataFromRAWG(cleanTitle, rawgKey);
+            if (!rec.cover && rawg?.backgroundImage) {
+              rec.cover = rawg.backgroundImage;
+              rec.coverSource = 'rawg';
+            }
+          }
+
+          if (rawg) {
+            rec.rawgId = rawg.rawgId;
+            rec.released = rawg.released || rec.released || '';
+            rec.genres = rawg.genres?.length ? rawg.genres : (rec.genres || []);
+            rec.tags = rawg.tags?.length ? rawg.tags : (rec.tags || []);
+            rec.metacritic = rawg.metacritic ?? rec.metacritic ?? null;
+            rec.rating = rawg.rating ?? rec.rating ?? null;
+            rec.ratingsCount = rawg.ratingsCount || rec.ratingsCount || 0;
+            rec.playtime = rawg.playtime || rec.playtime || 0;
+            rec.esrbRating = rawg.esrbRating || rec.esrbRating || '';
+            rec.achievementsCount = rawg.achievementsCount || rec.achievementsCount || 0;
+            rec.additionsCount = rawg.additionsCount || rec.additionsCount || 0;
+            rec.website = rawg.website || rec.website || '';
+            rec.redditUrl = rawg.redditUrl || rec.redditUrl || '';
+            rec.developers = rawg.developers?.length ? rawg.developers : (rec.developers || []);
+            rec.publishers = rawg.publishers?.length ? rawg.publishers : (rec.publishers || []);
+            rec.description = rawg.description || rec.description || '';
+            rec.backgroundImage = rawg.backgroundImage || rec.backgroundImage || null;
+            rec.screenshots = rawg.screenshots?.length ? rawg.screenshots : (rec.screenshots || []);
+          }
+
+          if (!rec.hltb || rec.hltb.source === 'none') {
+            const workerHltb = await fetchHltbViaWorker(cleanTitle);
+            rec.hltb = workerHltb || estimateHltbFromPlaytime(rec.playtime || 0);
+          }
+
+          rec.metadataComplete = Boolean(rec.cover || rawg);
+          rec.updatedAt = Date.now();
+
+          // Guardar solo en IndexedDB (1 ms asíncrono) y parchear tarjeta en vivo
+          await persistSingleGame(rec, false);
+          patchCardInDOM(rec);
+
+          // Si el usuario tiene abierta ahora mismo la ficha de este juego, refrescarla
+          if (currentModalUid === rec._uid && gameModal.classList.contains('open')) {
+            renderModalContents();
+          }
+
+          if (i < queue.length - 1) await sleep(API_DELAY_MS);
+        }
+
+        syncLocalStorageMirrorOnce();
+        hideProgressBar();
+        isProcessing = false;
+        btnImportTxt.disabled = false;
+        btnRedownloadCovers.disabled = false;
+        renderShell();
+        showToast(`Biblioteca lista: ${entries.length} juegos (${updatedCached} desde caché instantánea).`, 'success');
+      }
+
+      async function redownloadAllCovers() {
+        const sgdbKey = (localStorage.getItem(STORAGE_KEYS.SGDB) || '').trim();
+        if (!sgdbKey) {
+          showToast('Configura primero tu clave de SteamGridDB.', 'error');
+          return;
+        }
+        const list = Object.values(gamesMap);
+        if (!list.length) {
+          showToast('No hay juegos en la biblioteca.', 'info');
+          return;
+        }
+
+        isProcessing = true;
+        cancelRequested = false;
+        btnRedownloadCovers.disabled = true;
+        settingsModal.classList.remove('open');
+        let count = 0;
+
+        for (let i = 0; i < list.length; i++) {
+          if (cancelRequested) break;
+          const g = list[i];
+          setProgressBar(i + 1, list.length, `SteamGridDB: ${g.title}`);
+          const res = await fetchBestCoverFromSGDB(g.cleanTitle || normalizeTitleForSearch(g.title), sgdbKey);
+          if (res.cover) {
+            g.cover = res.cover;
+            g.coverSource = 'sgdb';
+            if (res.sgdbGameId) g.sgdbGameId = res.sgdbGameId;
+            await persistSingleGame(g, false);
+            patchCardInDOM(g);
+            count++;
+          }
+          if (i < list.length - 1) await sleep(API_DELAY_MS);
+        }
+
+        syncLocalStorageMirrorOnce();
+        hideProgressBar();
+        isProcessing = false;
+        btnRedownloadCovers.disabled = false;
+        renderShell();
+        showToast(`Portadas actualizadas: ${count} de ${list.length}.`, 'success');
+      }
+
+      // =========================================================================
+      // 8. APERTURA INFALIBLE DE LA FICHA DEL JUEGO (MODAL 3 PESTAÑAS)
+      // =========================================================================
+      function openGameModal(uidOrKey, initialTab = 'ficha') {
+        try {
+          const game = resolveGame(uidOrKey);
+          if (!game) {
+            showToast('No se encontró la referencia del juego seleccionado.', 'error');
+            return;
+          }
+          currentModalUid = game._uid;
+          activeModalTab = initialTab || 'ficha';
+          renderModalContents();
+          gameModal.classList.add('open');
+          document.body.style.overflow = 'hidden';
+        } catch (err) {
+          console.error('Error abriendo ficha:', err);
+          showToast('Error al renderizar la ficha del juego.', 'error');
+        }
+      }
+
+      function closeGameModal() {
+        gameModal.classList.remove('open');
+        if (!settingsModal.classList.contains('open')) {
+          document.body.style.overflow = '';
+        }
+        currentModalUid = null;
+      }
+
+      function openSettingsModal() {
+        settingsModal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeSettingsModal() {
+        settingsModal.classList.remove('open');
+        if (!gameModal.classList.contains('open')) {
+          document.body.style.overflow = '';
+        }
+      }
+
+      function renderModalContents() {
+        const game = resolveGame(currentModalUid);
+        if (!game) return;
+
+        const isPS = isPlayStationPlatform(game.platform);
+        const backdrop = getBackdropForGame(game);
+
+        const ytQuery = `${encodeURIComponent(game.title)}+${encodeURIComponent(game.platform)}+gameplay`;
+        const youtubeUrl = `https://www.youtube.com/results?search_query=${ytQuery}`;
+        const hltbUrl = `https://howlongtobeat.com/?q=${encodeURIComponent(game.title)}`;
+        const psnProfilesUrl = `https://psnprofiles.com/search/games?q=${encodeURIComponent(game.title)}`;
+        const trueTrophiesUrl = `https://www.truetrophies.com/searchresults.aspx?search=${encodeURIComponent(game.title)}`;
+        const retroAchUrl = `https://retroachievements.org/searchresults.php?s=${encodeURIComponent(game.title)}`;
+
+        const hltbMain = game.hltb?.main ? `${game.hltb.main} h` : '--';
+        const hltbExtra = game.hltb?.extra ? `${game.hltb.extra} h` : '--';
+        const hltbComp = game.hltb?.completionist ? `${game.hltb.completionist} h` : '--';
+
+        modalDynamicRoot.innerHTML = `
+          <div class="modal-banner">
+            <img src="${escapeHtml(backdrop)}" alt="" />
+            <div class="modal-banner-fade"></div>
+          </div>
+
+          <div class="modal-header-strip">
+            <div>
+              <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap; margin-bottom:0.3rem;">
+                <span class="tag tag-platform">${escapeHtml(game.platform)}</span>
+                ${typeof game.metacritic === 'number' ? `<span class="badge-mc ${getMetacriticClass(game.metacritic)}" style="font-size:0.8rem; padding:0.2rem 0.55rem;">Metacritic: ${game.metacritic}</span>` : ''}
+                ${game.rating ? `<span class="tag">⭐ ${game.rating}/5 (${game.ratingsCount || 0})</span>` : ''}
+                ${game.esrbRating ? `<span class="tag">🔞 ${escapeHtml(game.esrbRating)}</span>` : ''}
+              </div>
+              <h2 style="font-size:1.45rem; font-weight:800; line-height:1.2;">${escapeHtml(game.title)}</h2>
+            </div>
+
+            <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+              <button id="modalFavBtn" class="btn" type="button">${game.favorite ? '❤️ Favorito' : '🤍 Favorito'}</button>
+              <select id="modalStatusSelect" class="select" style="width:auto; font-weight:700;">
+                ${Object.entries(STATUS_LABELS).map(([val, lbl]) =>
+                  `<option value="${val}" ${(game.status || 'none') === val ? 'selected' : ''}>${lbl}</option>`
+                ).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="modal-tabs">
+            <button class="modal-tab-btn ${activeModalTab === 'ficha' ? 'active' : ''}" data-modal-tab="ficha" type="button">📋 Ficha Completa y HLTB</button>
+            <button class="modal-tab-btn ${activeModalTab === 'trophies' ? 'active' : ''}" data-modal-tab="trophies" type="button">🏆 ${isPS ? 'Trofeos PlayStation' : 'Logros'}</button>
+            <button class="modal-tab-btn ${activeModalTab === 'covers' ? 'active' : ''}" data-modal-tab="covers" type="button">🖼️ Elegir Portada (SteamGridDB)</button>
+          </div>
+
+          <!-- PESTAÑA 1: FICHA -->
+          <div class="modal-tab-panel ${activeModalTab === 'ficha' ? 'active' : ''}">
+            <div class="ficha-grid">
+              <div style="display:flex; flex-direction:column; gap:0.7rem;">
+                <div style="position:relative; width:100%; aspect-ratio:2/3; border-radius:10px; overflow:hidden;">
+                  ${renderCoverImgHtml(game, 'modal-cover')}
+                </div>
+                <button class="btn btn-sm" type="button" data-modal-tab="covers">🖼️ Cambiar Portada...</button>
+
+                <div style="display:flex; flex-direction:column; gap:0.45rem;">
+                  <a class="btn btn-telegram" href="${escapeHtml(game.telegramUrl)}" target="_blank" rel="noopener noreferrer">✈️ Abrir Backup en Telegram</a>
+                  <a class="btn btn-youtube" href="${escapeHtml(youtubeUrl)}" target="_blank" rel="noopener noreferrer">▶️ Gameplay en YouTube</a>
+                  <a class="btn btn-hltb" href="${escapeHtml(hltbUrl)}" target="_blank" rel="noopener noreferrer">⏱️ Ver en HowLongToBeat</a>
+                  ${isPS
+                    ? `<a class="btn btn-psn" href="${escapeHtml(psnProfilesUrl)}" target="_blank" rel="noopener noreferrer">🏆 Guía en PSNProfiles</a>`
+                    : `<a class="btn" href="${escapeHtml(retroAchUrl)}" target="_blank" rel="noopener noreferrer">🏅 RetroAchievements</a>`}
+                  ${game.website ? `<a class="btn btn-sm" href="${escapeHtml(game.website)}" target="_blank" rel="noopener noreferrer">🌐 Web Oficial</a>` : ''}
+                </div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:1.05rem; min-width:0;">
+                <div class="hltb-box">
+                  <div class="section-subtitle" style="margin-bottom:0;">
+                    <span>⏱️ Duración HowLongToBeat</span>
+                    <div style="display:flex; gap:0.35rem;">
+                      <button id="btnSyncHltbWorker" class="btn btn-sm" type="button">🔄 Auto HLTB</button>
+                      <button id="btnEditHltb" class="btn btn-sm" type="button">✏️ Editar</button>
+                    </div>
+                  </div>
+                  <div class="hltb-grid">
+                    <div class="hltb-stat"><div class="hltb-stat-lbl">Historia</div><div class="hltb-stat-val">${escapeHtml(hltbMain)}</div></div>
+                    <div class="hltb-stat"><div class="hltb-stat-lbl">Historia + Extras</div><div class="hltb-stat-val">${escapeHtml(hltbExtra)}</div></div>
+                    <div class="hltb-stat"><div class="hltb-stat-lbl">Completista 100%</div><div class="hltb-stat-val">${escapeHtml(hltbComp)}</div></div>
+                  </div>
+                  <div id="hltbEditRow" style="display:none; margin-top:0.7rem; gap:0.45rem; flex-wrap:wrap;">
+                    <input id="inHltbMain" class="input" type="number" step="0.5" min="0" placeholder="Historia (h)" value="${game.hltb?.main || ''}" style="width:115px;" />
+                    <input id="inHltbExtra" class="input" type="number" step="0.5" min="0" placeholder="Extras (h)" value="${game.hltb?.extra || ''}" style="width:115px;" />
+                    <input id="inHltbComp" class="input" type="number" step="0.5" min="0" placeholder="100% (h)" value="${game.hltb?.completionist || ''}" style="width:115px;" />
+                    <button id="btnSaveHltbManual" class="btn btn-primary btn-sm" type="button">Guardar</button>
+                  </div>
+                </div>
+
+                <div class="meta-grid">
+                  <div><div class="meta-item-label">Desarrollador</div><div class="meta-item-val">${escapeHtml(game.developers?.length ? game.developers.join(', ') : 'No especificado')}</div></div>
+                  <div><div class="meta-item-label">Editor</div><div class="meta-item-val">${escapeHtml(game.publishers?.length ? game.publishers.join(', ') : 'No especificado')}</div></div>
+                  <div><div class="meta-item-label">Lanzamiento</div><div class="meta-item-val">${escapeHtml(game.released || 'No especificada')}</div></div>
+                  <div><div class="meta-item-label">DLCs / Expansiones</div><div class="meta-item-val">${game.additionsCount ? `${game.additionsCount} registrados` : 'Estándar'}</div></div>
+                </div>
+
+                <div style="display:flex; flex-wrap:wrap; gap:0.4rem;">
+                  ${(Array.isArray(game.genres) && game.genres.length ? game.genres : ['Videojuego']).map((g) => `<span class="tag">${escapeHtml(g)}</span>`).join('')}
+                  ${(Array.isArray(game.tags) ? game.tags : []).map((t) => `<span class="tag" style="opacity:0.8;">#${escapeHtml(t)}</span>`).join('')}
+                </div>
+
+                <div>
+                  <div class="section-subtitle">Sinopsis</div>
+                  <div class="modal-synopsis">${escapeHtml(game.description || 'Sin sinopsis almacenada. Añade tu clave de RAWG.io o usa la pestaña de Portadas para re-sincronizar metadatos.')}</div>
+                </div>
+
+                <div>
+                  <div class="section-subtitle">
+                    <span>📝 Notas Personales del Backup</span>
+                    <button id="btnSaveUserNotes" class="btn btn-primary btn-sm" type="button">Guardar Nota</button>
+                  </div>
+                  <textarea id="inputUserNotes" class="textarea" placeholder="Versión, Update incluido, DLCs, idioma, contraseña...">${escapeHtml(game.userNotes || '')}</textarea>
+                </div>
+
+                ${Array.isArray(game.screenshots) && game.screenshots.length ? `
+                  <div>
+                    <div class="section-subtitle">Capturas (Clic para ampliar • Botón derecho para nueva pestaña)</div>
+                    <div class="screenshots-grid">
+                      ${game.screenshots.map((url, idx) => `
+                        <a class="screenshot-item" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" data-lightbox="${escapeHtml(url)}">
+                          <img src="${escapeHtml(url)}" alt="Captura ${idx + 1}" loading="lazy" />
+                        </a>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+
+          <!-- PESTAÑA 2: TROFEOS -->
+          <div class="modal-tab-panel ${activeModalTab === 'trophies' ? 'active' : ''}">
+            <div id="trophiesContainer"></div>
+          </div>
+
+          <!-- PESTAÑA 3: PORTADAS STEAMGRIDDB -->
+          <div class="modal-tab-panel ${activeModalTab === 'covers' ? 'active' : ''}">
+            <div style="display:flex; flex-direction:column; gap:1rem;">
+              <div class="settings-box">
+                <div class="section-subtitle">🔍 Galería Multi-Portada de SteamGridDB</div>
+                <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                  <input id="inputSgdbSearchQuery" class="input" type="text" value="${escapeHtml(game.cleanTitle || normalizeTitleForSearch(game.title))}" style="flex:1; min-width:200px;" />
+                  <select id="selectSgdbCoverType" class="select" style="width:auto;">
+                    <option value="static600">Verticales 600x900</option>
+                    <option value="animated">Animadas (WebP/APNG)</option>
+                    <option value="all">Todas</option>
+                  </select>
+                  <button id="btnSearchSgdbCovers" class="btn btn-primary" type="button">🖼️ Buscar Portadas</button>
+                </div>
+                <div id="sgdbGamesSelectWrap" style="display:none; margin-top:0.5rem;">
+                  <select id="selectSgdbMatchedGame" class="select"></select>
+                </div>
+                <div id="sgdbCoversStatus" style="font-size:0.82rem; color:var(--text-secondary);">Pulsa "Buscar Portadas" para elegir entre todas las carátulas disponibles.</div>
+                <div id="sgdbCoversGallery" class="sgdb-picker-grid"></div>
+              </div>
+
+              <div class="settings-box">
+                <div class="section-subtitle">🔗 URL Manual de Portada o Re-Sincronización RAWG</div>
+                <div class="field-row">
+                  <input id="inputCustomCoverUrl" class="input" type="url" placeholder="https://..." value="${escapeHtml(game.cover || '')}" />
+                  <button id="btnApplyCustomCover" class="btn btn-primary" type="button">Aplicar URL</button>
+                </div>
+                <div class="field-row">
+                  <input id="inputRematchRawgTitle" class="input" type="text" value="${escapeHtml(game.cleanTitle || normalizeTitleForSearch(game.title))}" placeholder="Nombre exacto en RAWG..." />
+                  <button id="btnRematchRawg" class="btn" type="button">🔄 Re-sincronizar RAWG</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        // Eventos internos del modal
+        modalDynamicRoot.querySelector('#modalFavBtn').addEventListener('click', async () => {
+          game.favorite = !game.favorite;
+          await persistSingleGame(game);
+          renderModalContents();
+          renderShell();
+        });
+
+        modalDynamicRoot.querySelector('#modalStatusSelect').addEventListener('change', async (e) => {
+          game.status = e.target.value;
+          await persistSingleGame(game);
+          renderShell();
+          showToast(`Estado: ${STATUS_LABELS[game.status]}`, 'success');
+        });
+
+        modalDynamicRoot.querySelectorAll('[data-modal-tab]').forEach((b) => {
+          b.addEventListener('click', () => {
+            activeModalTab = b.getAttribute('data-modal-tab');
+            renderModalContents();
+          });
+        });
+
+        const btnEditHltb = modalDynamicRoot.querySelector('#btnEditHltb');
+        const hltbEditRow = modalDynamicRoot.querySelector('#hltbEditRow');
+        if (btnEditHltb && hltbEditRow) {
+          btnEditHltb.addEventListener('click', () => {
+            hltbEditRow.style.display = hltbEditRow.style.display === 'none' ? 'flex' : 'none';
+          });
+        }
+
+        modalDynamicRoot.querySelector('#btnSaveHltbManual')?.addEventListener('click', async () => {
+          game.hltb = {
+            main: parseFloat(modalDynamicRoot.querySelector('#inHltbMain').value) || null,
+            extra: parseFloat(modalDynamicRoot.querySelector('#inHltbExtra').value) || null,
+            completionist: parseFloat(modalDynamicRoot.querySelector('#inHltbComp').value) || null,
+            source: 'manual'
+          };
+          await persistSingleGame(game);
+          renderModalContents();
+          renderShell();
+          showToast('Tiempos HLTB actualizados.', 'success');
+        });
+
+        modalDynamicRoot.querySelector('#btnSyncHltbWorker')?.addEventListener('click', async (ev) => {
+          if (!getCleanWorkerUrl()) {
+            showToast('Configura tu URL de Cloudflare Worker en Gestión y APIs para consulta directa.', 'info');
+            return;
+          }
+          const btn = ev.currentTarget;
+          btn.disabled = true;
+          const res = await fetchHltbViaWorker(game.cleanTitle || normalizeTitleForSearch(game.title));
+          btn.disabled = false;
+          if (res) {
+            game.hltb = res;
+            await persistSingleGame(game);
+            renderModalContents();
+            renderShell();
+            showToast('Tiempos HLTB sincronizados.', 'success');
+          } else {
+            showToast('Sin coincidencia directa en HLTB; puedes editarlos manualmente.', 'info');
+          }
+        });
+
+        modalDynamicRoot.querySelector('#btnSaveUserNotes')?.addEventListener('click', async () => {
+          game.userNotes = modalDynamicRoot.querySelector('#inputUserNotes').value;
+          await persistSingleGame(game);
+          showToast('Nota guardada.', 'success');
+        });
+
+        modalDynamicRoot.querySelectorAll('[data-lightbox]').forEach((el) => {
+          el.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            openLightbox(el.getAttribute('data-lightbox'));
+          });
+        });
+
+        if (activeModalTab === 'trophies') {
+          renderTrophiesTab(game, psnProfilesUrl, trueTrophiesUrl);
+        } else if (activeModalTab === 'covers') {
+          initSteamGridDBPickerTab(game);
+        }
+      }
+
+      async function renderTrophiesTab(game, psnProfilesUrl, trueTrophiesUrl) {
+        const container = modalDynamicRoot.querySelector('#trophiesContainer');
+        if (!container) return;
+        const isPS = isPlayStationPlatform(game.platform);
+
+        if (!Array.isArray(game.achievementsList) && game.rawgId && localStorage.getItem(STORAGE_KEYS.RAWG)) {
+          container.innerHTML = `<div style="padding:2rem; text-align:center; color:var(--text-secondary);">⏳ Descargando lista de ${isPS ? 'trofeos' : 'logros'}...</div>`;
+          game.achievementsList = await fetchGameAchievementsFromRAWG(game);
+          await persistSingleGame(game);
+        }
+
+        const list = Array.isArray(game.achievementsList) ? game.achievementsList : [];
+        const unlocked = new Set(game.unlockedTrophies || []);
+        const counts = { gold: 0, silver: 0, bronze: 0 };
+        list.forEach((a) => {
+          if (a.tier === 'platinum' || a.tier === 'gold') counts.gold++;
+          else if (a.tier === 'silver') counts.silver++;
+          else counts.bronze++;
+        });
+        const unlCount = list.filter((a) => unlocked.has(a.id)).length;
+        const pct = list.length ? Math.round((unlCount / list.length) * 100) : (game.status === 'platinum' ? 100 : 0);
+
+        container.innerHTML = `
+          <div class="trophy-cabinet">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.7rem;">
+              <div>
+                <h3 style="font-size:1.05rem; font-weight:800;">${isPS ? '🏆 Vitrina de Trofeos PlayStation' : '🏅 Logros del Juego'}</h3>
+                <p style="font-size:0.8rem; color:var(--text-secondary);">Progreso local: ${unlCount} / ${list.length || game.achievementsCount || 0} (${pct}%)</p>
+              </div>
+              <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                ${isPS ? `
+                  <a class="btn btn-psn btn-sm" href="${escapeHtml(psnProfilesUrl)}" target="_blank" rel="noopener noreferrer">PSNProfiles ↗</a>
+                  <a class="btn btn-sm" href="${escapeHtml(trueTrophiesUrl)}" target="_blank" rel="noopener noreferrer">TrueTrophies ↗</a>
+                ` : ''}
+                <button id="btnMarkPlatinum" class="btn btn-primary btn-sm" type="button">${game.status === 'platinum' ? '💎 Platino Activo' : '💎 Marcar 100% / Platino'}</button>
+              </div>
+            </div>
+            <div class="fp-track" style="margin-top:0.75rem; height:9px;"><div class="fp-fill" style="width:${pct}%;"></div></div>
+            ${isPS ? `
+              <div class="trophy-counts-row">
+                <div class="trophy-pill-box"><span>💎</span><div><div class="meta-item-label">Platino</div><div class="meta-item-val">${game.status === 'platinum' ? '1/1' : '0/1'}</div></div></div>
+                <div class="trophy-pill-box"><span>🥇</span><div><div class="meta-item-label">Oro</div><div class="meta-item-val">${counts.gold}</div></div></div>
+                <div class="trophy-pill-box"><span>🥈</span><div><div class="meta-item-label">Plata</div><div class="meta-item-val">${counts.silver}</div></div></div>
+                <div class="trophy-pill-box"><span>🥉</span><div><div class="meta-item-label">Bronce</div><div class="meta-item-val">${counts.bronze}</div></div></div>
+              </div>
+            ` : ''}
+          </div>
+          ${list.length ? `
+            <div class="trophy-list">
+              ${list.map((a) => `
+                <div class="trophy-row ${unlocked.has(a.id) ? 'unlocked' : ''}" data-ach-id="${escapeHtml(a.id)}">
+                  ${a.image ? `<img class="trophy-img" src="${escapeHtml(a.image)}" alt="" loading="lazy" />` : `<div class="trophy-img" style="display:grid;place-items:center;">🏆</div>`}
+                  <div style="min-width:0; flex:1;">
+                    <div style="font-size:0.82rem; font-weight:700; display:flex; justify-content:space-between; gap:0.35rem;">
+                      <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${unlocked.has(a.id) ? '✅ ' : ''}${escapeHtml(a.name)}</span>
+                      <span style="font-size:0.7rem; color:var(--accent-cyan);">${a.percent}%</span>
+                    </div>
+                    <div style="font-size:0.74rem; color:var(--text-secondary); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${escapeHtml(a.description)}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : `<div class="empty-state" style="padding:1.8rem;"><p style="font-size:0.84rem; color:var(--text-secondary);">Usa el enlace superior a PSNProfiles o configura tu clave RAWG para ver el desglose individual.</p></div>`}
+        `;
+
+        container.querySelector('#btnMarkPlatinum')?.addEventListener('click', async () => {
+          game.status = game.status === 'platinum' ? 'completed' : 'platinum';
+          if (game.status === 'platinum' && list.length) game.unlockedTrophies = list.map((x) => x.id);
+          await persistSingleGame(game);
+          renderModalContents();
+          renderShell();
+        });
+
+        container.querySelectorAll('[data-ach-id]').forEach((row) => {
+          row.addEventListener('click', async () => {
+            const id = row.getAttribute('data-ach-id');
+            const set = new Set(game.unlockedTrophies || []);
+            if (set.has(id)) set.delete(id); else set.add(id);
+            game.unlockedTrophies = Array.from(set);
+            if (list.length && set.size === list.length) game.status = 'platinum';
+            await persistSingleGame(game);
+            renderTrophiesTab(game, psnProfilesUrl, trueTrophiesUrl);
+            renderShell();
+          });
+        });
+      }
+
+      function initSteamGridDBPickerTab(game) {
+        const inputQ = modalDynamicRoot.querySelector('#inputSgdbSearchQuery');
+        const selectType = modalDynamicRoot.querySelector('#selectSgdbCoverType');
+        const btnSearch = modalDynamicRoot.querySelector('#btnSearchSgdbCovers');
+        const gamesWrap = modalDynamicRoot.querySelector('#sgdbGamesSelectWrap');
+        const selectGame = modalDynamicRoot.querySelector('#selectSgdbMatchedGame');
+        const statusEl = modalDynamicRoot.querySelector('#sgdbCoversStatus');
+        const galleryEl = modalDynamicRoot.querySelector('#sgdbCoversGallery');
+
+        async function loadGrids(sgdbId) {
+          const sgdbKey = (localStorage.getItem(STORAGE_KEYS.SGDB) || '').trim();
+          statusEl.textContent = '⏳ Cargando portadas...';
+          galleryEl.innerHTML = '';
+          const grids = await fetchSteamGridDBCoversList(sgdbId, sgdbKey, selectType.value);
+          if (!grids.length) {
+            statusEl.textContent = 'Sin portadas para este filtro; prueba cambiando a "Todas".';
+            return;
+          }
+          statusEl.textContent = `${grids.length} portadas encontradas. Haz clic en una para aplicarla:`;
+          grids.forEach((grid) => {
+            const div = document.createElement('div');
+            div.className = `sgdb-cover-option ${game.cover === grid.url ? 'active-cover' : ''}`;
+            div.innerHTML = `
+              <img src="${escapeHtml(grid.thumb || grid.url)}" alt="Portada" loading="lazy" />
+              <div class="sgdb-cover-meta">${grid.width}x${grid.height} • ${escapeHtml(grid.author?.name || 'SGDB')}</div>
+            `;
+            div.addEventListener('click', async () => {
+              game.cover = grid.url;
+              game.coverSource = 'sgdb';
+              game.sgdbGameId = Number(sgdbId);
+              await persistSingleGame(game);
+              patchCardInDOM(game);
+              renderShell();
+              galleryEl.querySelectorAll('.sgdb-cover-option').forEach((x) => x.classList.remove('active-cover'));
+              div.classList.add('active-cover');
+              showToast('Portada aplicada.', 'success');
+            });
+            galleryEl.appendChild(div);
+          });
+        }
+
+        async function searchSgdb() {
+          const sgdbKey = (localStorage.getItem(STORAGE_KEYS.SGDB) || '').trim();
+          if (!sgdbKey) {
+            statusEl.textContent = '⚠️ Configura primero tu clave de SteamGridDB en Gestión y APIs.';
+            return;
+          }
+          const q = inputQ.value.trim();
+          if (!q) return;
+          statusEl.textContent = `⏳ Buscando "${q}"...`;
+          galleryEl.innerHTML = '';
+          const matches = await searchSteamGridDBGames(q, sgdbKey);
+          if (!matches.length) {
+            gamesWrap.style.display = 'none';
+            statusEl.textContent = 'Sin resultados (si los proxies públicos fallan, conecta tu Cloudflare Worker).';
+            return;
+          }
+          gamesWrap.style.display = 'block';
+          selectGame.innerHTML = matches.slice(0, 12).map((m) =>
+            `<option value="${m.id}" ${game.sgdbGameId === m.id ? 'selected' : ''}>${escapeHtml(m.name)}</option>`
+          ).join('');
+          await loadGrids(selectGame.value || matches[0].id);
+        }
+
+        btnSearch.addEventListener('click', searchSgdb);
+        selectGame.addEventListener('change', () => loadGrids(selectGame.value));
+        selectType.addEventListener('change', () => { if (selectGame.value) loadGrids(selectGame.value); });
+
+        modalDynamicRoot.querySelector('#btnApplyCustomCover')?.addEventListener('click', async () => {
+          const url = modalDynamicRoot.querySelector('#inputCustomCoverUrl').value.trim();
+          if (!url) return;
+          game.cover = url;
+          game.coverSource = 'manual';
+          await persistSingleGame(game);
+          renderShell();
+          showToast('URL de portada guardada.', 'success');
+        });
+
+        modalDynamicRoot.querySelector('#btnRematchRawg')?.addEventListener('click', async () => {
+          const rawgKey = (localStorage.getItem(STORAGE_KEYS.RAWG) || '').trim();
+          if (!rawgKey) { showToast('Guarda primero tu clave de RAWG.io.', 'error'); return; }
+          const q = modalDynamicRoot.querySelector('#inputRematchRawgTitle').value.trim();
+          if (!q) return;
+          showToast(`Buscando "${q}" en RAWG...`, 'info');
+          const rawg = await fetchCompleteMetadataFromRAWG(q, rawgKey);
+          if (!rawg) { showToast('Sin resultados en RAWG.', 'error'); return; }
+          Object.assign(game, {
+            cleanTitle: q,
+            rawgId: rawg.rawgId,
+            released: rawg.released,
+            genres: rawg.genres,
+            tags: rawg.tags,
+            metacritic: rawg.metacritic,
+            rating: rawg.rating,
+            ratingsCount: rawg.ratingsCount,
+            playtime: rawg.playtime,
+            esrbRating: rawg.esrbRating,
+            achievementsCount: rawg.achievementsCount,
+            additionsCount: rawg.additionsCount,
+            website: rawg.website,
+            redditUrl: rawg.redditUrl,
+            developers: rawg.developers,
+            publishers: rawg.publishers,
+            description: rawg.description,
+            screenshots: rawg.screenshots,
+            backgroundImage: rawg.backgroundImage,
+            achievementsList: null
+          });
+          if (!game.hltb || game.hltb.source !== 'manual') {
+            game.hltb = estimateHltbFromPlaytime(rawg.playtime);
+          }
+          await persistSingleGame(game);
+          activeModalTab = 'ficha';
+          renderModalContents();
+          renderShell();
+          showToast('Ficha sincronizada con RAWG.', 'success');
+        });
+
+        if ((localStorage.getItem(STORAGE_KEYS.SGDB) || '').trim()) {
+          searchSgdb();
+        }
+      }
+
+      // =========================================================================
+      // 9. DELEGACIÓN GLOBAL DE EVENTOS (1 SOLO LISTENER • RESPUESTA INSTANTÁNEA)
+      // =========================================================================
+      function openLightbox(url) {
+        if (!url) return;
+        lightboxImg.src = url;
+        lightboxOverlay.classList.add('open');
+      }
+
+      lightboxOverlay.addEventListener('click', () => {
+        lightboxOverlay.classList.remove('open');
+        lightboxImg.src = '';
+      });
+
+      appRoot.addEventListener('click', async (e) => {
+        // 1. Dejar pasar enlaces externos directos (ej. botón Telegram)
+        if (e.target.closest('a[href]')) return;
+
+        // 2. Botón Favorito rápido sin abrir modal
+        const favBtn = e.target.closest('[data-fav-uid]');
+        if (favBtn) {
+          e.stopPropagation();
+          const g = resolveGame(favBtn.getAttribute('data-fav-uid'));
+          if (g) {
+            g.favorite = !g.favorite;
+            await persistSingleGame(g);
+            renderShell();
+          }
+          return;
+        }
+
+        // 3. Lightbox desde inspector
+        const lb = e.target.closest('[data-lightbox]');
+        if (lb) {
+          e.preventDefault();
+          openLightbox(lb.getAttribute('data-lightbox'));
+          return;
+        }
+
+        // 4. Abrir Ficha Detallada del Juego (INFALIBLE EN LOS 6 DISEÑOS)
+        const openTrigger = e.target.closest('[data-open-game]');
+        if (openTrigger) {
+          const uid = openTrigger.getAttribute('data-open-game');
+          const tab = openTrigger.getAttribute('data-open-tab') || 'ficha';
+          openGameModal(uid, tab);
+          return;
+        }
+
+        // 5. Selección en lista de GamesList Desktop (Playnite)
+        const deskRow = e.target.closest('[data-select-desktop]');
+        if (deskRow) {
+          const uid = deskRow.getAttribute('data-select-desktop');
+          if (selectedDesktopUid === uid) {
+            openGameModal(uid, 'ficha');
+          } else {
+            selectedDesktopUid = uid;
+            renderShell();
+          }
+          return;
+        }
+
+        // 6. Enfoque en Dock de GamesList OS (Consola)
+        const osTile = e.target.closest('[data-focus-os]');
+        if (osTile) {
+          const idx = Number(osTile.getAttribute('data-focus-os'));
+          const games = getFilteredAndSortedGames();
+          if (consoleFocusedIndex === idx && games[idx]) {
+            openGameModal(games[idx]._uid, 'ficha');
+          } else {
+            consoleFocusedIndex = idx;
+            renderShell();
+          }
+          return;
+        }
+
+        // 7. Filtros de Plataforma, Estado, Letra y Vistas
+        const platBtn = e.target.closest('[data-set-platform]');
+        if (platBtn) {
+          activePlatform = platBtn.getAttribute('data-set-platform');
+          visibleLimit = PAGE_CHUNK;
+          renderShell();
+          return;
+        }
+
+        const stBtn = e.target.closest('[data-set-status]');
+        if (stBtn) {
+          const next = stBtn.getAttribute('data-set-status');
+          activeStatusFilter = activeStatusFilter === next ? 'ALL' : next;
+          visibleLimit = PAGE_CHUNK;
+          renderShell();
+          return;
+        }
+
+        if (e.target.closest('[data-reset-filters]')) {
+          activePlatform = 'ALL';
+          activeStatusFilter = 'ALL';
+          activeAlphaFilter = 'ALL';
+          visibleLimit = PAGE_CHUNK;
+          renderShell();
+          return;
+        }
+
+        const alphaBtn = e.target.closest('[data-set-alpha]');
+        if (alphaBtn) {
+          const ltr = alphaBtn.getAttribute('data-set-alpha');
+          activeAlphaFilter = activeAlphaFilter === ltr ? 'ALL' : ltr;
+          visibleLimit = PAGE_CHUNK;
+          renderShell();
+          return;
+        }
+
+        const studioViewBtn = e.target.closest('[data-studio-view]');
+        if (studioViewBtn) {
+          studioViewMode = studioViewBtn.getAttribute('data-studio-view');
+          localStorage.setItem(STORAGE_KEYS.STUDIO_VIEW, studioViewMode);
+          renderShell();
+          return;
+        }
+
+        // 8. Acciones Globales
+        const actionBtn = e.target.closest('[data-action]');
+        if (actionBtn) {
+          const act = actionBtn.getAttribute('data-action');
+          if (act === 'open-settings') {
+            openSettingsModal();
+          } else if (act === 'toggle-theme') {
+            const curr = htmlEl.getAttribute('data-theme') || 'dark';
+            applyTheme(curr === 'dark' ? 'light' : 'dark');
+          } else if (act === 'random') {
+            const pool = getFilteredAndSortedGames();
+            if (!pool.length) {
+              showToast('No hay juegos en la vista actual.', 'info');
+            } else {
+              const pick = pool[Math.floor(Math.random() * pool.length)];
+              openGameModal(pick._uid, 'ficha');
+            }
+          } else if (act === 'reload') {
+            await initStorageAndMigrate();
+            activePlatform = 'ALL';
+            activeStatusFilter = 'ALL';
+            activeAlphaFilter = 'ALL';
+            searchQuery = '';
+            visibleLimit = PAGE_CHUNK;
+            renderShell();
+            showToast('Biblioteca sincronizada y filtros reiniciados.', 'info');
+          } else if (act === 'load-more') {
+            visibleLimit += PAGE_CHUNK;
+            renderShell();
+          } else if (act === 'next-ott-hero') {
+            const games = getFilteredAndSortedGames();
+            if (games.length > 1) {
+              const others = games.filter((g) => g._uid !== featuredOttUid);
+              featuredOttUid = others[Math.floor(Math.random() * others.length)]._uid;
+              renderShell();
+            }
+          }
+        }
+      });
+
+      // Delegación de cambios en selects y buscador con Debounce (110 ms)
+      appRoot.addEventListener('change', (e) => {
+        const t = e.target;
+        if (t.classList.contains('js-layout-switcher')) {
+          switchLayout(t.value);
+        } else if (t.classList.contains('js-sort-select')) {
+          sortBy = t.value;
+          visibleLimit = PAGE_CHUNK;
+          renderShell();
+        } else if (t.classList.contains('js-status-select')) {
+          activeStatusFilter = t.value;
+          visibleLimit = PAGE_CHUNK;
+          renderShell();
+        } else if (t.classList.contains('js-platform-select')) {
+          activePlatform = t.value;
+          visibleLimit = PAGE_CHUNK;
+          renderShell();
+        }
+      });
+
+      appRoot.addEventListener('input', (e) => {
+        if (e.target.classList.contains('js-global-search')) {
+          searchQuery = e.target.value || '';
+          visibleLimit = PAGE_CHUNK;
+          clearTimeout(searchDebounceTimer);
+          searchDebounceTimer = setTimeout(() => renderShell(true), 110);
+        }
+      });
+
+      // =========================================================================
+      // 10. EVENTOS DE MODALES, GESTIÓN Y GAMEPAD BAJO DEMANDA (0% CPU EN REPOSO)
+      // =========================================================================
+      btnCloseModal.addEventListener('click', closeGameModal);
+      gameModal.addEventListener('click', (e) => { if (e.target === gameModal) closeGameModal(); });
+
+      btnCloseSettings.addEventListener('click', closeSettingsModal);
+      settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) closeSettingsModal(); });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (lightboxOverlay.classList.contains('open')) {
+            lightboxOverlay.classList.remove('open');
+          } else if (gameModal.classList.contains('open')) {
+            closeGameModal();
+          } else if (settingsModal.classList.contains('open')) {
+            closeSettingsModal();
+          }
+          return;
+        }
+
+        if (activeLayout === 'console' && !gameModal.classList.contains('open') && !settingsModal.classList.contains('open')) {
+          const tag = document.activeElement?.tagName;
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+          const games = getFilteredAndSortedGames();
+          if (!games.length) return;
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            consoleFocusedIndex = (consoleFocusedIndex + 1) % games.length;
+            renderShell();
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            consoleFocusedIndex = (consoleFocusedIndex - 1 + games.length) % games.length;
+            renderShell();
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            openGameModal(games[consoleFocusedIndex]._uid, 'ficha');
+          }
+        }
+      });
+
+      // Gamepad Loop SOLO se activa si realmente se conecta un mando físico
+      let gamepadLoopActive = false;
+      let lastPadStep = 0;
+      function pollGamepadLoop(ts) {
+        if (!gamepadLoopActive) return;
+        if (activeLayout === 'console' && !gameModal.classList.contains('open') && ts - lastPadStep > 190) {
+          const gp = navigator.getGamepads ? navigator.getGamepads()[0] : null;
+          if (gp) {
+            const games = getFilteredAndSortedGames();
+            if (games.length) {
+              if (gp.buttons[15]?.pressed || gp.axes[0] > 0.6) {
+                consoleFocusedIndex = (consoleFocusedIndex + 1) % games.length;
+                lastPadStep = ts;
+                renderShell();
+              } else if (gp.buttons[14]?.pressed || gp.axes[0] < -0.6) {
+                consoleFocusedIndex = (consoleFocusedIndex - 1 + games.length) % games.length;
+                lastPadStep = ts;
+                renderShell();
+              } else if (gp.buttons[0]?.pressed) {
+                lastPadStep = ts + 260;
+                openGameModal(games[consoleFocusedIndex]._uid, 'ficha');
+              }
+            }
+          }
+        }
+        requestAnimationFrame(pollGamepadLoop);
+      }
+      window.addEventListener('gamepadconnected', () => {
+        if (!gamepadLoopActive) {
+          gamepadLoopActive = true;
+          requestAnimationFrame(pollGamepadLoop);
+        }
+      });
+
+      // Controles del Centro de Gestión
+      btnSaveSgdb.addEventListener('click', () => {
+        const v = inputSgdbKey.value.trim();
+        localStorage.setItem(STORAGE_KEYS.SGDB, v);
+        showToast(v ? 'Clave de SteamGridDB guardada.' : 'Clave eliminada.', 'success');
+      });
+
+      btnSaveRawg.addEventListener('click', () => {
+        const v = inputRawgKey.value.trim();
+        localStorage.setItem(STORAGE_KEYS.RAWG, v);
+        showToast(v ? 'Clave de RAWG.io guardada.' : 'Clave eliminada.', 'success');
+      });
+
+      btnSaveWorker.addEventListener('click', () => {
+        const v = inputWorkerUrl.value.trim().replace(/\/+$/, '');
+        inputWorkerUrl.value = v;
+        localStorage.setItem(STORAGE_KEYS.WORKER, v);
+        showToast(v ? 'Micro-Proxy Cloudflare guardado.' : 'Micro-Proxy desactivado.', 'success');
+      });
+
+      btnTestWorker.addEventListener('click', async () => {
+        const v = inputWorkerUrl.value.trim().replace(/\/+$/, '');
+        if (!v) { showToast('Pega primero la URL del Worker.', 'error'); return; }
+        try {
+          const r = await fetch(`${v}?ping=1`);
+          const d = await r.json();
+          if (d && d.ok) {
+            localStorage.setItem(STORAGE_KEYS.WORKER, v);
+            showToast('✅ Cloudflare Worker operativo al 100%.', 'success');
+          } else {
+            showToast('Respuesta inesperada del Worker.', 'error');
+          }
+        } catch {
+          showToast('No se pudo conectar al Worker.', 'error');
+        }
+      });
+
+      btnToggleKeysVisibility.addEventListener('click', () => {
+        const t = inputSgdbKey.type === 'password' ? 'text' : 'password';
+        inputSgdbKey.type = t;
+        inputRawgKey.type = t;
+      });
+
+      btnRedownloadCovers.addEventListener('click', () => {
+        if (!isProcessing) redownloadAllCovers();
+      });
+
+      btnImportTxt.addEventListener('click', () => {
+        if (isProcessing) return;
+        const file = inputTxtFile.files?.[0];
+        if (!file) { showToast('Selecciona primero un archivo .TXT.', 'error'); return; }
+        const platform = selectPlatform.value;
+        const reader = new FileReader();
+        reader.addEventListener('load', async (ev) => {
+          const entries = parseTxtContent(String(ev.target?.result || ''));
+          if (!entries.length) {
+            showToast('No se detectaron enlaces [Título](https://t.me/...).', 'error');
+            return;
+          }
+          inputTxtFile.value = '';
+          await processImportedEntries(platform, entries);
+        });
+        reader.readAsText(file, 'UTF-8');
+      });
+
+      btnExportJson.addEventListener('click', () => {
+        const count = Object.keys(gamesMap).length;
+        if (!count) { showToast('Biblioteca vacía.', 'info'); return; }
+        const cleanExport = {};
+        for (const [k, v] of Object.entries(gamesMap)) {
+          const copy = { ...v };
+          delete copy._search;
+          delete copy._uid;
+          cleanExport[k] = copy;
+        }
+        const blob = new Blob([JSON.stringify(cleanExport, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `gameslist-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`Exportados ${count} juegos a JSON.`, 'success');
+      });
+
+      btnImportJsonTrigger.addEventListener('click', () => inputJsonFile.click());
+
+      inputJsonFile.addEventListener('change', () => {
+        const file = inputJsonFile.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.addEventListener('load', async (ev) => {
+          try {
+            const parsed = JSON.parse(String(ev.target?.result || '{}'));
+            const batch = [];
+            if (Array.isArray(parsed)) {
+              parsed.forEach((item) => {
+                const rec = indexGameRecord(item);
+                if (rec) batch.push(rec);
+              });
+            } else if (parsed && typeof parsed === 'object') {
+              Object.entries(parsed).forEach(([k, val]) => {
+                const rec = indexGameRecord(val, k);
+                if (rec) batch.push(rec);
+              });
+            }
+            if (batch.length) {
+              await idbPutBatch(batch);
+              syncLocalStorageMirrorOnce();
+              closeSettingsModal();
+              renderShell();
+              showToast(`Restaurados ${batch.length} juegos con éxito.`, 'success');
+            } else {
+              showToast('No se encontraron juegos válidos en el JSON.', 'error');
+            }
+          } catch {
+            showToast('Archivo JSON inválido.', 'error');
+          }
+          inputJsonFile.value = '';
+        });
+        reader.readAsText(file, 'UTF-8');
+      });
+
+      btnClearGames.addEventListener('click', async () => {
+        if (isProcessing) return;
+        const count = Object.keys(gamesMap).length;
+        if (!count) { showToast('La biblioteca ya está vacía.', 'info'); return; }
+        if (!window.confirm(`¿Eliminar los ${count} juegos guardados? Tus claves API y Worker se conservarán.`)) return;
+        localStorage.removeItem(STORAGE_KEYS.DATA);
+        localStorage.removeItem(LEGACY_KEYS.DATA);
+        await idbClearStore();
+        gamesMap = {};
+        gamesByUid.clear();
+        activePlatform = 'ALL';
+        activeStatusFilter = 'ALL';
+        activeAlphaFilter = 'ALL';
+        searchQuery = '';
+        renderShell();
+        showToast('Biblioteca vaciada. Claves API intactas.', 'success');
+      });
+
+      btnCancelProcess.addEventListener('click', () => { cancelRequested = true; });
+
+      // Registro PWA relativo (funciona en /GamesList/ o en cualquier nombre de repositorio)
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      // Inicialización
+      initStorageAndMigrate().then(() => renderShell());
+    });
+  </script>
+</body>
+</html>

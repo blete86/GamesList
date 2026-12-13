@@ -1,0 +1,10 @@
+# Excluir índices privados de Telegram y backups JSON locales
+*.txt
+*.json
+!manifest.json
+
+# Archivos del sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
