@@ -1539,11 +1539,14 @@
   <div id="settingsModal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Gestión y APIs de GamesList">
     <div class="modal-card" style="max-width: 880px;">
       <button id="btnCloseSettings" class="modal-close" type="button" aria-label="Cerrar gestión">&times;</button>
-      <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-subtle); background: var(--bg-elevated);">
-        <h2 style="font-size: 1.15rem; font-weight: 800;">⚙️ Centro de Gestión Local — GamesList</h2>
-        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.15rem;">
-          Privacidad 100% Client-Side: tus claves, enlaces de Telegram y copias locales nunca salen de tu navegador.
-        </p>
+      <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-subtle); background: var(--bg-elevated); display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; padding-right:3.5rem;">
+        <div>
+          <h2 style="font-size: 1.15rem; font-weight: 800;">⚙️ Centro de Gestión Local — GamesList</h2>
+          <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.15rem;">
+            Almacenamiento 100% aislado e independiente por proyecto en tu navegador.
+          </p>
+        </div>
+        <span id="scopeBadgeInfo" class="tag tag-platform" style="font-family:'JetBrains Mono',monospace; font-size:0.71rem;">Contenedor aislado</span>
       </div>
 
       <div class="settings-grid">
@@ -1587,6 +1590,7 @@
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:auto; padding-top:0.4rem;">
             <button id="btnToggleKeysVisibility" class="btn btn-sm" type="button">👁️ Mostrar/Ocultar</button>
             <button id="btnRedownloadCovers" class="btn btn-sm" type="button">🖼️ Re-descargar Carátulas</button>
+            <button id="btnClearApis" class="btn btn-danger btn-sm" type="button">🗑️ Borrar APIs y Proxy</button>
           </div>
         </div>
 
@@ -1622,6 +1626,17 @@
           </div>
         </div>
       </div>
+
+      <!-- Zona inferior de Restablecimiento Completo de la Web -->
+      <div style="margin: 0 1.5rem 1.4rem; padding: 0.95rem 1.15rem; border-radius: 12px; border: 1px solid rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.07); display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+        <div>
+          <div style="font-size: 0.86rem; font-weight: 800; color: var(--danger);">⚠️ Reset Completo de Fábrica (Solo GamesList)</div>
+          <p style="font-size: 0.76rem; color: var(--text-secondary); margin-top: 0.12rem;">
+            Elimina todos los juegos, carátulas, claves API, URL del proxy, caché local y ajustes de diseño de esta web sin afectar a otros repositorios de tu GitHub Pages.
+          </p>
+        </div>
+        <button id="btnFullReset" class="btn btn-danger" type="button">💣 Reset Completo de la Web</button>
+      </div>
     </div>
   </div>
 
@@ -1644,29 +1659,41 @@
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       // =========================================================================
-      // 1. CONSTANTES, MIGRACIÓN COMPATIBLE Y ESTADO DE ALTO RENDIMIENTO
+      // 1. CONSTANTES DE ALMACENAMIENTO 100% AISLADO POR PROYECTO / RUTA
       // =========================================================================
+      const REPO_SCOPE = (() => {
+        const cleanPath = (window.location.pathname || '/')
+          .replace(/\/index\.html$/i, '')
+          .replace(/^\/+|\/+$/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]/g, '_');
+        return cleanPath || 'root';
+      })();
+
+      const STORAGE_PREFIX = `gl_isolated__${REPO_SCOPE}__`;
+
       const STORAGE_KEYS = {
-        DATA: 'gameslist_v1_data',
-        RAWG: 'gameslist_rawg',
-        SGDB: 'gameslist_sgdb',
-        WORKER: 'gameslist_worker_url',
-        THEME: 'gameslist_theme',
-        LAYOUT: 'gameslist_layout',
-        STUDIO_VIEW: 'gameslist_studio_view'
+        DATA: `${STORAGE_PREFIX}data`,
+        RAWG: `${STORAGE_PREFIX}rawg`,
+        SGDB: `${STORAGE_PREFIX}sgdb`,
+        WORKER: `${STORAGE_PREFIX}worker_url`,
+        THEME: `${STORAGE_PREFIX}theme`,
+        LAYOUT: `${STORAGE_PREFIX}layout`,
+        STUDIO_VIEW: `${STORAGE_PREFIX}studio_view`
       };
 
-      const LEGACY_KEYS = {
-        DATA: 'telegames_v3_data',
-        RAWG: 'telegames_rawg',
-        SGDB: 'telegames_sgdb',
-        WORKER: 'telegames_worker_url',
-        THEME: 'telegames_theme',
-        LAYOUT: 'telegames_layout'
-      };
+      // Claves antiguas exclusivas de la primera versión de GamesList (para limpieza en reset, jamás toca otros proyectos)
+      const OLD_GAMESLIST_ONLY_KEYS = [
+        'gameslist_v1_data',
+        'gameslist_rawg',
+        'gameslist_sgdb',
+        'gameslist_worker_url',
+        'gameslist_theme',
+        'gameslist_layout',
+        'gameslist_studio_view'
+      ];
 
-      const IDB_NAME = 'GamesListDB';
-      const LEGACY_IDB_NAME = 'TeleGamesDB';
+      const IDB_NAME = `GamesListIsolatedDB__${REPO_SCOPE}`;
       const IDB_STORE = 'games';
       const API_DELAY_MS = 350;
       const PAGE_CHUNK = 60; // Paginación progresiva virtualizada para respuesta en <8 ms
@@ -1743,8 +1770,10 @@
       const btnSaveRawg = document.getElementById('btnSaveRawg');
       const btnSaveWorker = document.getElementById('btnSaveWorker');
       const btnTestWorker = document.getElementById('btnTestWorker');
+      const scopeBadgeInfo = document.getElementById('scopeBadgeInfo');
       const btnToggleKeysVisibility = document.getElementById('btnToggleKeysVisibility');
       const btnRedownloadCovers = document.getElementById('btnRedownloadCovers');
+      const btnClearApis = document.getElementById('btnClearApis');
 
       const selectPlatform = document.getElementById('selectPlatform');
       const inputTxtFile = document.getElementById('inputTxtFile');
@@ -1753,6 +1782,7 @@
       const btnImportJsonTrigger = document.getElementById('btnImportJsonTrigger');
       const inputJsonFile = document.getElementById('inputJsonFile');
       const btnClearGames = document.getElementById('btnClearGames');
+      const btnFullReset = document.getElementById('btnFullReset');
 
       const gameModal = document.getElementById('gameModal');
       const btnCloseModal = document.getElementById('btnCloseModal');
@@ -1905,12 +1935,23 @@
         return indexed;
       }
 
-      async function initStorageAndMigrate() {
-        // Migrar ajustes previos de TeleGames si aún no existen en GamesList
-        for (const field of ['RAWG', 'SGDB', 'WORKER', 'THEME', 'LAYOUT']) {
-          if (!localStorage.getItem(STORAGE_KEYS[field]) && localStorage.getItem(LEGACY_KEYS[field])) {
-            localStorage.setItem(STORAGE_KEYS[field], localStorage.getItem(LEGACY_KEYS[field]));
+      function deleteIdbByName(dbName) {
+        return new Promise((resolve) => {
+          if (!window.indexedDB) { resolve(); return; }
+          try {
+            const req = indexedDB.deleteDatabase(dbName);
+            req.onsuccess = () => resolve();
+            req.onerror = () => resolve();
+            req.onblocked = () => resolve();
+          } catch {
+            resolve();
           }
+        });
+      }
+
+      async function initIsolatedStorage() {
+        if (scopeBadgeInfo) {
+          scopeBadgeInfo.textContent = ` Scope: /${REPO_SCOPE}`;
         }
 
         const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || 'dark';
@@ -1930,29 +1971,27 @@
         gamesByUid.clear();
         uidCounter = 1;
 
+        if (idbInstance) {
+          try { idbInstance.close(); } catch {}
+          idbInstance = null;
+        }
+
         idbInstance = await openIdb(IDB_NAME);
         let records = await idbReadAll(idbInstance);
 
-        // Si GamesListDB está vacía, comprobar TeleGamesDB anterior o localStorage
+        // Respaldo únicamente desde el espejo local aislado de este mismo contenedor
         if (records.length === 0) {
-          const legacyDb = await openIdb(LEGACY_IDB_NAME);
-          const legacyRecords = await idbReadAll(legacyDb);
-          if (legacyRecords.length > 0) {
-            records = legacyRecords;
-            await idbPutBatch(records);
-          } else {
-            const rawLS = localStorage.getItem(STORAGE_KEYS.DATA) || localStorage.getItem(LEGACY_KEYS.DATA);
-            if (rawLS) {
-              try {
-                const parsed = JSON.parse(rawLS);
-                if (Array.isArray(parsed)) {
-                  records = parsed;
-                } else if (parsed && typeof parsed === 'object') {
-                  records = Object.entries(parsed).map(([k, v]) => ({ ...v, key: v.key || k }));
-                }
-                if (records.length > 0) await idbPutBatch(records);
-              } catch {}
-            }
+          const rawLS = localStorage.getItem(STORAGE_KEYS.DATA);
+          if (rawLS) {
+            try {
+              const parsed = JSON.parse(rawLS);
+              if (Array.isArray(parsed)) {
+                records = parsed;
+              } else if (parsed && typeof parsed === 'object') {
+                records = Object.entries(parsed).map(([k, v]) => ({ ...v, key: v.key || k }));
+              }
+              if (records.length > 0) await idbPutBatch(records);
+            } catch {}
           }
         }
 
@@ -3972,7 +4011,7 @@
               openGameModal(pick._uid, 'ficha');
             }
           } else if (act === 'reload') {
-            await initStorageAndMigrate();
+            await initIsolatedStorage();
             activePlatform = 'ALL';
             activeStatusFilter = 'ALL';
             activeAlphaFilter = 'ALL';
@@ -4223,22 +4262,128 @@
         reader.readAsText(file, 'UTF-8');
       });
 
+      // Borrar únicamente las claves API (SteamGridDB, RAWG) y la URL del Micro-Proxy
+      btnClearApis.addEventListener('click', () => {
+        const hasAny = Boolean(
+          localStorage.getItem(STORAGE_KEYS.SGDB) ||
+          localStorage.getItem(STORAGE_KEYS.RAWG) ||
+          localStorage.getItem(STORAGE_KEYS.WORKER) ||
+          inputSgdbKey.value.trim() ||
+          inputRawgKey.value.trim() ||
+          inputWorkerUrl.value.trim()
+        );
+        if (!hasAny) {
+          showToast('No hay claves API ni Micro-Proxy guardados.', 'info');
+          return;
+        }
+        if (!window.confirm('¿Seguro que deseas borrar las claves API (SteamGridDB y RAWG) y la URL del Micro-Proxy? Tus juegos guardados se mantendrán intactos.')) {
+          return;
+        }
+
+        localStorage.removeItem(STORAGE_KEYS.SGDB);
+        localStorage.removeItem(STORAGE_KEYS.RAWG);
+        localStorage.removeItem(STORAGE_KEYS.WORKER);
+
+        inputSgdbKey.value = '';
+        inputRawgKey.value = '';
+        inputWorkerUrl.value = '';
+        inputSgdbKey.type = 'password';
+        inputRawgKey.type = 'password';
+
+        showToast('Claves API y Micro-Proxy eliminados correctamente.', 'success');
+      });
+
+      // Borrar únicamente los juegos de GamesList conservando las claves API y el proxy
       btnClearGames.addEventListener('click', async () => {
         if (isProcessing) return;
         const count = Object.keys(gamesMap).length;
         if (!count) { showToast('La biblioteca ya está vacía.', 'info'); return; }
-        if (!window.confirm(`¿Eliminar los ${count} juegos guardados? Tus claves API y Worker se conservarán.`)) return;
+        if (!window.confirm(`¿Eliminar los ${count} juegos guardados en GamesList? Tus claves API y Worker se conservarán.`)) return;
         localStorage.removeItem(STORAGE_KEYS.DATA);
-        localStorage.removeItem(LEGACY_KEYS.DATA);
         await idbClearStore();
         gamesMap = {};
         gamesByUid.clear();
+        selectedDesktopUid = null;
+        featuredOttUid = null;
+        consoleFocusedIndex = 0;
         activePlatform = 'ALL';
         activeStatusFilter = 'ALL';
         activeAlphaFilter = 'ALL';
         searchQuery = '';
         renderShell();
         showToast('Biblioteca vaciada. Claves API intactas.', 'success');
+      });
+
+      // Reset Completo de Fábrica de GamesList (aislado: jamás toca datos de otros proyectos u otros repositorios)
+      btnFullReset.addEventListener('click', async () => {
+        const confirmed = window.confirm(
+          '⚠️ RESET COMPLETO DE GAMESLIST\n\nSe borrarán permanentemente:\n• Todos los juegos, carátulas, notas y trofeos\n• Las claves API de SteamGridDB y RAWG\n• La URL del Micro-Proxy Cloudflare\n• El diseño activo, tema y caché local de GamesList\n\n(Otros proyectos en tu GitHub Pages en el mismo dominio NO se verán afectados).\n\n¿Deseas restablecer la web de fábrica?'
+        );
+        if (!confirmed) return;
+
+        if (isProcessing) {
+          cancelRequested = true;
+          isProcessing = false;
+          hideProgressBar();
+        }
+
+        // 1. Limpiar todas las claves localStorage aisladas de este repositorio + restos huérfanos de GamesList v1
+        Object.values(STORAGE_KEYS).forEach((k) => localStorage.removeItem(k));
+        OLD_GAMESLIST_ONLY_KEYS.forEach((k) => localStorage.removeItem(k));
+
+        // 2. Vaciar y eliminar IndexedDB de este contenedor (y cualquier base previa propia de GamesList sin afectar a otros repositorios)
+        await idbClearStore();
+        if (idbInstance) {
+          try { idbInstance.close(); } catch {}
+          idbInstance = null;
+        }
+        await deleteIdbByName(IDB_NAME);
+        await deleteIdbByName('GamesListDB');
+
+        // 3. Limpiar cachés PWA propias de GamesList si existen
+        if ('caches' in window) {
+          try {
+            const cacheNames = await caches.keys();
+            await Promise.all(
+              cacheNames
+                .filter((n) => n.startsWith('gameslist-pwa-'))
+                .map((n) => caches.delete(n))
+            );
+          } catch {}
+        }
+
+        // 4. Restablecer todo el estado en memoria y reabrir almacén limpio
+        gamesMap = {};
+        gamesByUid.clear();
+        uidCounter = 1;
+        selectedDesktopUid = null;
+        featuredOttUid = null;
+        consoleFocusedIndex = 0;
+        currentModalUid = null;
+        activePlatform = 'ALL';
+        activeStatusFilter = 'ALL';
+        activeAlphaFilter = 'ALL';
+        searchQuery = '';
+        sortBy = 'title-asc';
+        visibleLimit = PAGE_CHUNK;
+        studioViewMode = 'cards';
+        activeLayout = 'studio';
+
+        inputSgdbKey.value = '';
+        inputRawgKey.value = '';
+        inputWorkerUrl.value = '';
+        inputTxtFile.value = '';
+        inputSgdbKey.type = 'password';
+        inputRawgKey.type = 'password';
+
+        htmlEl.setAttribute('data-theme', 'dark');
+        htmlEl.setAttribute('data-layout', 'studio');
+
+        idbInstance = await openIdb(IDB_NAME);
+        closeSettingsModal();
+        closeGameModal();
+        renderShell();
+        showToast('GamesList se ha restablecido de fábrica por completo.', 'success');
       });
 
       btnCancelProcess.addEventListener('click', () => { cancelRequested = true; });
@@ -4248,8 +4393,8 @@
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
 
-      // Inicialización
-      initStorageAndMigrate().then(() => renderShell());
+      // Inicialización 100% aislada
+      initIsolatedStorage().then(() => renderShell());
     });
   </script>
 </body>

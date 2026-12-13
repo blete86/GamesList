@@ -1,32 +1,29 @@
 # 🗂️ GamesList
 
-Aplicación web **100% Client-Side** e instalable como **PWA** para gestionar tu biblioteca personal de videojuegos alojados en Telegram con **privacidad total**, alto rendimiento y **6 arquitecturas completas de interfaz**.
+Aplicación web **100% Client-Side** e instalable como **PWA** para gestionar tu biblioteca personal de videojuegos alojados en Telegram con **privacidad total**, **aislamiento completo de almacenamiento por repositorio** y **6 arquitecturas profundas de interfaz**.
 
-## 🌐 Compatible con `GamesList` o cualquier nombre de repositorio
+## 🔒 Aislamiento Total respecto a otros repositorios en GitHub Pages
 
-Toda la aplicación utiliza rutas dinámicas relativas (`./`) y alcance automático de *Service Worker* (`self.registration.scope`). Puedes llamarle al repositorio **`GamesList`** (ej. `https://tu-usuario.github.io/GamesList/`), renombrarlo en el futuro o alojarlo en un dominio propio sin tocar una sola línea de código.
+Aunque varios repositorios compartan el dominio `https://<tu-usuario>.github.io/`, **GamesList** aísla dinámicamente tanto su base de datos `IndexedDB` (`GamesListIsolatedDB__<ruta>`) como todas sus claves en `localStorage` (`gl_isolated__<ruta>__*`) según la ruta del repositorio.
+- **100% independiente:** No lee, no migra ni modifica datos de otros proyectos anteriores (como `TeleGames`) ni de otros repositorios que alojes en tu cuenta.
 
-> **Migración automática:** Si ya tenías juegos o claves guardadas de versiones anteriores (*TeleGames*), `GamesList` migra automáticamente tus claves API, URL del Worker y toda tu base de datos IndexedDB/`localStorage` al abrirla.
+## 🛠️ Controles de Gestión y Restablecimiento
+
+Dentro del **⚙️ Centro de Gestión Local**:
+1. **🗑️ Borrar APIs y Proxy:** Elimina únicamente tus claves guardadas de SteamGridDB, RAWG.io y la URL del Micro-Proxy Cloudflare Worker manteniendo intacta tu biblioteca de juegos.
+2. **🗑️ Borrar Todos los Juegos:** Vacía únicamente la biblioteca de videojuegos manteniendo intactas tus claves API, el Micro-Proxy y tu diseño elegido.
+3. **💣 Reset Completo de la Web:** Restablece **GamesList** de fábrica (borra todos los juegos, carátulas, notas, trofeos, claves API, Micro-Proxy, caché PWA y preferencias de diseño/tema) sin afectar a ningún otro repositorio alojado en tu GitHub Pages.
 
 ## 🎨 6 Arquitecturas Profundas de Diseño
 
-Cada arquitectura transforma **el logotipo vectorial, el nombre/identidad de marca, la tipografía, la posición y estructura de los menús/botones y la disposición visual**:
-
-1. **💼 GamesList Studio (Moderno y Profesional — Por defecto):** Barra lateral izquierda ejecutiva estilo SaaS moderno (*Linear / Notion*), cabecera superior de comandos, tarjetas KPI de métricas y conmutador entre **Tarjetas Editoriales** y **Tabla Ejecutiva de Datos**.
-2. **⚡ GAMESLIST // NEON (Cyber Arcade):** Visor superior de telemetría con esquinas biseladas + **Dock flotante inferior** estilo HUD con todos los botones de acción.
-3. **🖥️ GamesList Desktop (Estilo Playnite):** Cinta superior (*Ribbon*) de aplicación nativa de escritorio + ventana dividida en **3 paneles a pantalla completa** (*Árbol Explorador | Lista Compacta | Inspector Integrado*).
-4. **🎬 GAMESLIST+ (Streaming OTT):** Cabecera transparente de cine flotando sobre una cartelera gigante *Hero Billboard* a sangre completa + carruseles horizontales por categoría y consola.
-5. **🍿 gameslist MEDIA (Plex / Jellyfin Server):** Rail izquierdo de servidor multimedia, muro de pósters con indicador dorado de pendiente y **scrubber alfabético vertical `A–Z`** en el borde derecho.
-6. **🎮 GamesList OS (Consola de Salón PS5 / Switch):** Interfaz de TV a pantalla completa con reloj digital, *dock* horizontal animado compatible con teclado/mando USB-Bluetooth y **barra inferior de botones de mando (`✕ △ ○ □`)**.
-
-## ⚡ Optimizaciones de Rendimiento y Apertura Instantánea de Fichas
-
-- **Renderizado Virtualizado por Bloques (`IntersectionObserver`):** Carga instantánea en `< 8 ms` incluso con bibliotecas de miles de títulos.
-- **Delegación Global de Eventos con `UID` O(1):** Las fichas detalladas se abren siempre al primer clic sin verse afectadas por caracteres especiales en los títulos ni por descargas en segundo plano.
-- **Importación No Bloqueante:** Al importar un `.txt`, todos los juegos aparecen y son clicables al instante mientras las portadas y metadatos se actualizan tarjeta por tarjeta en vivo sin reconstruir la página ni congelar el navegador.
+1. **💼 GamesList Studio (Moderno y Profesional — Por defecto):** Barra lateral ejecutiva, cabecera de comandos, tarjetas KPI y conmutador entre **Tarjetas** y **Tabla Ejecutiva**.
+2. **⚡ GAMESLIST // NEON (Cyber Arcade):** Visor HUD biselado superior + **Dock flotante inferior** con controles rápidos.
+3. **🖥️ GamesList Desktop (Estilo Playnite):** Cinta *Ribbon* nativa + **3 paneles fijos a 100vh** (*Explorador | Lista Compacta | Inspector*).
+4. **🎬 GAMESLIST+ (Streaming OTT):** Cabecera transparente sobre *Hero Billboard* cinematográfico + carruseles horizontales.
+5. **🍿 gameslist MEDIA (Plex / Jellyfin Server):** Rail izquierdo multimedia, muro de pósters y **scrubber alfabético `A–Z`** a la derecha.
+6. **🎮 GamesList OS (Consola de Salón PS5 / Switch):** Dashboard TV con reloj digital, *dock* horizontal compatible con mando USB/Bluetooth y barra inferior de botones (`✕ △ ○ □`).
 
 ## 🚀 Despliegue en GitHub Pages
 
-1. Crea un repositorio en GitHub llamado **`GamesList`** (o el nombre que prefieras).
-2. Sube todos los archivos de este ZIP a la rama `main` (incluyendo `.github` y `.gitignore`).
-3. En GitHub ve a **Settings → Pages → Build and deployment → Source** y elige **GitHub Actions**.
+1. Sube todos los archivos de este ZIP a la rama `main` de tu repositorio **`GamesList`** (incluyendo `.github` y `.gitignore`).
+2. En **Settings → Pages → Build and deployment → Source**, elige **GitHub Actions**.
