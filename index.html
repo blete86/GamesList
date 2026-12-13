@@ -16,6 +16,7 @@
        1. TOKENS BASE (MODO OSCURO Y CLARO)
        ========================================================================= */
     :root[data-theme="dark"] {
+      color-scheme: dark;
       --bg-base: #0b0f19;
       --bg-surface: #111827;
       --bg-elevated: #1a2234;
@@ -43,6 +44,7 @@
     }
 
     :root[data-theme="light"] {
+      color-scheme: light;
       --bg-base: #f3f5f9;
       --bg-surface: #ffffff;
       --bg-elevated: #f8fafc;
@@ -175,10 +177,30 @@
       padding: 0.5rem 0.78rem;
       border-radius: 8px;
       border: 1px solid var(--border-subtle);
-      background: var(--bg-base);
+      background-color: var(--bg-base);
       color: var(--text-primary);
       outline: none;
       transition: border-color 0.15s ease;
+    }
+
+    /* Blindaje nativo para desplegables (<select> / <option>) en Windows, macOS y Linux */
+    select.select option,
+    select option,
+    select optgroup {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* En cabeceras oscuras forzadas (GamesList OS y GAMESLIST+), garantizar popup oscuro legible incluso si el modo global es claro */
+    .os-shell select,
+    .ott-header select {
+      color-scheme: dark;
+    }
+    .os-shell select option,
+    .ott-header select option {
+      background-color: #111827;
+      color: #f8fafc;
     }
     .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
     .textarea { resize: vertical; min-height: 72px; }
@@ -1950,6 +1972,340 @@
       .dur-lane-label { border-right: none; border-bottom: 1px solid var(--border-subtle); flex-direction: row; align-items: center; justify-content: space-between; }
     }
 
+
+    /* =========================================================================
+       11. MENÚ DESPLEGABLE PERSONALIZADO DE INTERFAZ (ADAPTADO A CADA TEMA)
+       ========================================================================= */
+    .gl-layout-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.44rem 0.78rem;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      text-align: left;
+      user-select: none;
+    }
+    .gl-layout-trigger:hover {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+    }
+    .gl-layout-trigger[aria-expanded="true"] {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .gl-lt-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .gl-lt-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .gl-lt-chevron {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      opacity: 0.78;
+      transition: transform 0.2s ease;
+    }
+    .gl-layout-trigger[aria-expanded="true"] .gl-lt-chevron {
+      transform: rotate(180deg);
+      opacity: 1;
+    }
+
+    /* Variaciones profundas del botón Trigger según el tema activo */
+    :root[data-layout="neon"] .gl-layout-trigger {
+      font-family: 'JetBrains Mono', monospace;
+      border-color: rgba(34, 211, 238, 0.45);
+      background: rgba(14, 17, 32, 0.92);
+      color: #e2e8f0;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.22);
+    }
+    :root[data-layout="neon"] .gl-layout-trigger:hover,
+    :root[data-layout="neon"] .gl-layout-trigger[aria-expanded="true"] {
+      border-color: #22d3ee;
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.42);
+    }
+
+    :root[data-layout="playnite"] .gl-layout-trigger {
+      border-radius: 5px;
+      background: var(--bg-base);
+      border-color: var(--border-strong);
+    }
+
+    :root[data-layout="gameflix"] .gl-layout-trigger {
+      background: rgba(15, 15, 20, 0.86);
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.26);
+      border-radius: 6px;
+    }
+    :root[data-layout="gameflix"] .gl-layout-trigger:hover,
+    :root[data-layout="gameflix"] .gl-layout-trigger[aria-expanded="true"] {
+      border-color: #e50914;
+      background: rgba(25, 25, 30, 0.96);
+    }
+
+    :root[data-layout="plex"] .gl-layout-trigger {
+      border-radius: 7px;
+      border-color: rgba(229, 160, 13, 0.35);
+    }
+    :root[data-layout="plex"] .gl-layout-trigger:hover,
+    :root[data-layout="plex"] .gl-layout-trigger[aria-expanded="true"] {
+      border-color: #e5a00d;
+    }
+
+    :root[data-layout="console"] .gl-layout-trigger {
+      font-family: 'Orbitron', sans-serif;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #f8fafc;
+      border: 1.5px solid rgba(34, 211, 238, 0.38);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    :root[data-layout="console"] .gl-layout-trigger:hover,
+    :root[data-layout="console"] .gl-layout-trigger[aria-expanded="true"] {
+      border-color: #22d3ee;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.45);
+    }
+
+    /* Portal flotante del Menú Desplegable */
+    .gl-layout-menu {
+      position: fixed;
+      z-index: 9920;
+      width: 292px;
+      max-width: calc(100vw - 1.2rem);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 0.42rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
+      display: none;
+      flex-direction: column;
+      gap: 0.22rem;
+      animation: glMenuFade 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .gl-layout-menu.open {
+      display: flex;
+    }
+    @keyframes glMenuFade {
+      from { opacity: 0; transform: translateY(4px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .gl-lm-header {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 0.35rem 0.6rem 0.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .gl-lm-option {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      padding: 0.48rem 0.6rem;
+      border-radius: 9px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.13s ease;
+    }
+    .gl-lm-option:hover,
+    .gl-lm-option:focus-visible {
+      background: var(--bg-hover);
+      outline: none;
+    }
+    .gl-lm-option.active {
+      background: var(--accent-soft);
+      border-color: rgba(99, 102, 241, 0.38);
+    }
+
+    .gl-lm-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 0.98rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+    .gl-lm-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .gl-lm-title {
+      font-size: 0.81rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.22;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gl-lm-sub {
+      font-size: 0.69rem;
+      color: var(--text-secondary);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gl-lm-check {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--accent);
+      opacity: 0;
+      flex-shrink: 0;
+    }
+    .gl-lm-option.active .gl-lm-check {
+      opacity: 1;
+    }
+
+    /* Transformación profunda del Menú Desplegable según cada uno de los 6 temas */
+    /* 1. Studio Pro */
+    :root[data-layout="studio"] .gl-layout-menu {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      border-radius: 13px;
+    }
+
+    /* 2. Cyber Arcade NEON */
+    :root[data-layout="neon"] .gl-layout-menu {
+      background: rgba(10, 13, 26, 0.96);
+      border: 1px solid #22d3ee;
+      border-radius: 4px;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.28), 0 18px 45px rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(14px);
+    }
+    :root[data-layout="neon"] .gl-lm-header {
+      font-family: 'JetBrains Mono', monospace;
+      color: #22d3ee;
+    }
+    :root[data-layout="neon"] .gl-lm-option {
+      border-radius: 4px;
+      color: #f8fafc;
+    }
+    :root[data-layout="neon"] .gl-lm-option:hover {
+      background: rgba(34, 211, 238, 0.13);
+      border-color: rgba(34, 211, 238, 0.35);
+    }
+    :root[data-layout="neon"] .gl-lm-option.active {
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.28), rgba(6, 182, 212, 0.22));
+      border-color: #c084fc;
+    }
+    :root[data-layout="neon"] .gl-lm-title { color: #f8fafc; font-family: 'Orbitron', sans-serif; font-size: 0.75rem; }
+    :root[data-layout="neon"] .gl-lm-sub   { color: #94a3b8; font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; }
+    :root[data-layout="neon"] .gl-lm-icon  { background: rgba(22, 27, 49, 0.9); border-color: rgba(139, 92, 246, 0.4); }
+    :root[data-layout="neon"] .gl-lm-check { color: #22d3ee; }
+
+    /* 3. Desktop Playnite */
+    :root[data-layout="playnite"] .gl-layout-menu {
+      border-radius: 6px;
+      padding: 0.3rem;
+      border-color: rgba(56, 189, 248, 0.45);
+      font-family: 'Segoe UI', 'Inter', sans-serif;
+    }
+    :root[data-layout="playnite"] .gl-lm-option {
+      border-radius: 4px;
+      padding: 0.4rem 0.55rem;
+    }
+    :root[data-layout="playnite"] .gl-lm-option.active {
+      background: rgba(14, 165, 233, 0.2);
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+
+    /* 4. GAMESLIST+ (Streaming OTT) */
+    :root[data-layout="gameflix"] .gl-layout-menu {
+      background: rgba(16, 16, 18, 0.97);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-top: 3px solid #e50914;
+      border-radius: 8px;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.92);
+    }
+    :root[data-layout="gameflix"] .gl-lm-header { color: #a3a3a3; }
+    :root[data-layout="gameflix"] .gl-lm-option { border-radius: 5px; }
+    :root[data-layout="gameflix"] .gl-lm-option:hover { background: rgba(255, 255, 255, 0.1); }
+    :root[data-layout="gameflix"] .gl-lm-option.active {
+      background: rgba(229, 9, 20, 0.2);
+      border-color: rgba(229, 9, 20, 0.55);
+    }
+    :root[data-layout="gameflix"] .gl-lm-title { color: #ffffff; }
+    :root[data-layout="gameflix"] .gl-lm-sub   { color: #a3a3a3; }
+    :root[data-layout="gameflix"] .gl-lm-icon  { background: #262626; border-color: rgba(255, 255, 255, 0.12); }
+    :root[data-layout="gameflix"] .gl-lm-check { color: #e50914; }
+
+    /* 5. gameslist MEDIA (Plex / Jellyfin) */
+    :root[data-layout="plex"] .gl-layout-menu {
+      border-radius: 10px;
+      border-color: rgba(229, 160, 13, 0.45);
+    }
+    :root[data-layout="plex"] .gl-lm-option.active {
+      background: rgba(229, 160, 13, 0.15);
+      border-color: rgba(229, 160, 13, 0.5);
+    }
+    :root[data-layout="plex"] .gl-lm-check { color: #e5a00d; }
+
+    /* 6. GamesList OS (Consola TV PS5 / Switch) */
+    :root[data-layout="console"] .gl-layout-menu {
+      background: rgba(11, 16, 30, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 2px solid rgba(34, 211, 238, 0.55);
+      border-radius: 18px;
+      padding: 0.55rem;
+      box-shadow: 0 0 34px rgba(34, 211, 238, 0.28), 0 24px 60px rgba(0, 0, 0, 0.9);
+    }
+    :root[data-layout="console"] .gl-lm-header {
+      font-family: 'Orbitron', sans-serif;
+      color: #22d3ee;
+    }
+    :root[data-layout="console"] .gl-lm-option {
+      border-radius: 12px;
+      color: #f8fafc;
+    }
+    :root[data-layout="console"] .gl-lm-option:hover,
+    :root[data-layout="console"] .gl-lm-option:focus-visible {
+      background: rgba(34, 211, 238, 0.16);
+      border-color: rgba(34, 211, 238, 0.45);
+    }
+    :root[data-layout="console"] .gl-lm-option.active {
+      background: rgba(34, 211, 238, 0.22);
+      border-color: #22d3ee;
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.25);
+    }
+    :root[data-layout="console"] .gl-lm-title { color: #ffffff; font-family: 'Orbitron', sans-serif; font-size: 0.76rem; }
+    :root[data-layout="console"] .gl-lm-sub   { color: #cbd5e1; }
+    :root[data-layout="console"] .gl-lm-icon  { background: rgba(15, 23, 42, 0.9); border-color: rgba(255, 255, 255, 0.16); }
+    :root[data-layout="console"] .gl-lm-check { color: #22d3ee; }
+
   </style>
 </head>
 <body>
@@ -2107,6 +2463,9 @@
     </div>
   </div>
 
+  <!-- MENÚ DESPLEGABLE PERSONALIZADO DE ARQUITECTURA VISUAL -->
+  <div id="customLayoutMenu" class="gl-layout-menu" role="listbox" aria-label="Seleccionar diseño de interfaz"></div>
+
   <!-- NOTIFICACIONES -->
   <div id="toastContainer" class="toast-container"></div>
   <script>
@@ -2153,12 +2512,12 @@
       const REGEX_TXT_LINE = /^\[(.*?)\]\s*\((https:\/\/t\.me\/.*?)\)/;
 
       const LAYOUT_OPTIONS = [
-        { id: 'studio',   label: '💼 GamesList Studio (Moderno Pro)' },
-        { id: 'neon',     label: '⚡ GAMESLIST // NEON (Arcade)' },
-        { id: 'playnite', label: '🖥️ GamesList Desktop (Playnite)' },
-        { id: 'gameflix', label: '🎬 GAMESLIST+ (Streaming OTT)' },
-        { id: 'plex',     label: '🍿 gameslist MEDIA (Plex/Jellyfin)' },
-        { id: 'console',  label: '🎮 GamesList OS (Consola TV)' }
+        { id: 'studio',   icon: '💼', title: 'GamesList Studio',   sub: 'Moderno & Profesional',   accent: '#6366f1', label: '💼 GamesList Studio' },
+        { id: 'neon',     icon: '⚡', title: 'GAMESLIST // NEON',  sub: 'Cyber Arcade & Dock HUD', accent: '#22d3ee', label: '⚡ GAMESLIST // NEON' },
+        { id: 'playnite', icon: '🖥️', title: 'GamesList Desktop',  sub: 'Lanzador 3 Paneles',      accent: '#38bdf8', label: '🖥️ GamesList Desktop' },
+        { id: 'gameflix', icon: '🎬', title: 'GAMESLIST+',         sub: 'Streaming OTT & Cine',    accent: '#e50914', label: '🎬 GAMESLIST+' },
+        { id: 'plex',     icon: '🍿', title: 'gameslist MEDIA',    sub: 'Servidor Plex / Jellyfin',accent: '#e5a00d', label: '🍿 gameslist MEDIA' },
+        { id: 'console',  icon: '🎮', title: 'GamesList OS',       sub: 'Consola TV & Mando',      accent: '#06b6d4', label: '🎮 GamesList OS' }
       ];
 
       const STATUS_LABELS = {
@@ -2291,6 +2650,7 @@
       const btnPinCancel = document.getElementById('btnPinCancel');
       const btnPinAccept = document.getElementById('btnPinAccept');
 
+      const customLayoutMenu = document.getElementById('customLayoutMenu');
       const toastContainer = document.getElementById('toastContainer');
 
       // =========================================================================
@@ -2717,8 +3077,74 @@
         if (rerender) renderShell();
       }
 
+      function closeCustomLayoutMenu() {
+        if (!customLayoutMenu) return;
+        customLayoutMenu.classList.remove('open');
+        document.querySelectorAll('.gl-layout-trigger[aria-expanded="true"]').forEach((b) => {
+          b.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      function openCustomLayoutMenu(triggerBtn) {
+        if (!customLayoutMenu || !triggerBtn) return;
+        const isAlreadyOpen = customLayoutMenu.classList.contains('open') && triggerBtn.getAttribute('aria-expanded') === 'true';
+        if (isAlreadyOpen) {
+          closeCustomLayoutMenu();
+          return;
+        }
+
+        closeCustomLayoutMenu();
+
+        customLayoutMenu.innerHTML = `
+          <div class="gl-lm-header">
+            <span>🎨 Diseño de Interfaz</span>
+            <span>6 temas</span>
+          </div>
+          ${LAYOUT_OPTIONS.map((o) => `
+            <button type="button" class="gl-lm-option ${o.id === activeLayout ? 'active' : ''}" role="option" aria-selected="${o.id === activeLayout ? 'true' : 'false'}" data-pick-layout="${o.id}">
+              <span class="gl-lm-icon" style="box-shadow: inset 0 0 0 1px ${o.accent}33;">${o.icon}</span>
+              <span class="gl-lm-info">
+                <span class="gl-lm-title">${escapeHtml(o.title)}</span>
+                <span class="gl-lm-sub">${escapeHtml(o.sub)}</span>
+              </span>
+              <span class="gl-lm-check">✓</span>
+            </button>
+          `).join('')}
+        `;
+
+        triggerBtn.setAttribute('aria-expanded', 'true');
+        customLayoutMenu.classList.add('open');
+
+        // Posicionamiento inteligente para no salirse nunca de la ventana ni cortarse con contenedores
+        const rect = triggerBtn.getBoundingClientRect();
+        const menuWidth = customLayoutMenu.offsetWidth || 292;
+        const menuHeight = customLayoutMenu.offsetHeight || 310;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+
+        let left = rect.left;
+        if (left + menuWidth > vw - 10) {
+          left = Math.max(10, rect.right - menuWidth);
+        }
+        if (left < 10) left = 10;
+
+        // Si el botón está abajo (dock NEON o pie de sidebar Studio/Plex) o no cabe debajo, abrir hacia arriba
+        const spaceBelow = vh - rect.bottom;
+        const openUpwards = spaceBelow < menuHeight + 16 && rect.top > spaceBelow;
+
+        customLayoutMenu.style.left = `${Math.round(left)}px`;
+        if (openUpwards) {
+          customLayoutMenu.style.top = 'auto';
+          customLayoutMenu.style.bottom = `${Math.max(10, Math.round(vh - rect.top + 8))}px`;
+        } else {
+          customLayoutMenu.style.bottom = 'auto';
+          customLayoutMenu.style.top = `${Math.max(10, Math.round(rect.bottom + 8))}px`;
+        }
+      }
+
       function switchLayout(newLayout) {
         if (!LAYOUT_OPTIONS.some((o) => o.id === newLayout)) return;
+        closeCustomLayoutMenu();
         activeLayout = newLayout;
         visibleLimit = PAGE_CHUNK;
         localStorage.setItem(STORAGE_KEYS.LAYOUT, activeLayout);
@@ -2728,16 +3154,25 @@
 
       function switchSection(sec) {
         if (!['catalog', 'durations', 'tracker'].includes(sec)) return;
+        closeCustomLayoutMenu();
         activeSection = sec;
         localStorage.setItem(STORAGE_KEYS.SECTION, activeSection);
         renderShell();
       }
 
       function buildLayoutSelectHtml(extraStyle = '') {
-        const opts = LAYOUT_OPTIONS.map((o) =>
-          `<option value="${o.id}" ${o.id === activeLayout ? 'selected' : ''}>${escapeHtml(o.label)}</option>`
-        ).join('');
-        return `<select class="select js-layout-switcher" aria-label="Cambiar arquitectura de diseño" style="width:auto; font-weight:700; ${extraStyle}">${opts}</select>`;
+        const current = LAYOUT_OPTIONS.find((o) => o.id === activeLayout) || LAYOUT_OPTIONS[0];
+        return `
+          <button type="button" class="gl-layout-trigger" data-action="toggle-layout-menu" aria-haspopup="listbox" aria-expanded="false" title="Cambiar diseño de interfaz" style="${extraStyle}">
+            <span class="gl-lt-left">
+              <span>${current.icon}</span>
+              <span class="gl-lt-text">${escapeHtml(current.title)}</span>
+            </span>
+            <svg class="gl-lt-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+        `;
       }
 
       function buildSectionTabsHtml(extraStyle = '') {
@@ -3804,7 +4239,7 @@
 
               <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
                 <input class="input js-global-search" type="search" value="${escapeHtml(searchQuery)}" placeholder="Buscar título, VR, género..." style="width:190px; background:rgba(0,0,0,0.68); color:#fff; border-color:rgba(255,255,255,0.25); padding:0.34rem 0.7rem;" />
-                ${buildLayoutSelectHtml('background:rgba(0,0,0,0.68); color:#fff; border-color:rgba(255,255,255,0.25); padding:0.34rem 0.55rem; font-size:0.76rem;')}
+                ${buildLayoutSelectHtml('background-color:rgba(15,15,20,0.85); color:#f8fafc; border-color:rgba(255,255,255,0.25); padding:0.34rem 0.55rem; font-size:0.76rem;')}
                 <button class="btn btn-sm" type="button" data-action="smart-sync" style="background:rgba(0,0,0,0.68); color:#fff;" title="Actualizar datos faltantes">🔄</button>
                 <button class="btn btn-sm btn-primary" type="button" data-action="open-settings">⚙️ Configuración</button>
                 <button class="btn btn-sm" type="button" data-action="toggle-theme" style="background:rgba(0,0,0,0.68); color:#fff;">${isDark ? '☀️' : '🌙'}</button>
@@ -3992,7 +4427,7 @@
 
               <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
                 <input class="input js-global-search" type="search" value="${escapeHtml(searchQuery)}" placeholder="🔍 Buscar juego..." style="width:185px; border-radius:999px; background:rgba(255,255,255,0.1); color:#fff; border-color:rgba(255,255,255,0.2); padding:0.32rem 0.8rem;" />
-                ${buildLayoutSelectHtml('border-radius:999px; background:rgba(255,255,255,0.1); color:#fff; border-color:rgba(255,255,255,0.2); font-size:0.76rem; padding:0.32rem 0.65rem;')}
+                ${buildLayoutSelectHtml('border-radius:999px; background-color:rgba(15,23,42,0.82); color:#f8fafc; border-color:rgba(255,255,255,0.2); font-size:0.76rem; padding:0.32rem 0.65rem;')}
                 <span style="font-family:'Orbitron',sans-serif; font-size:0.92rem; font-weight:700; padding-left:0.35rem;">${timeNow}</span>
               </div>
             </header>
@@ -5450,11 +5885,30 @@
         lightboxImg.src = '';
       });
 
-      // Cerrar desplegable de autocompletado al hacer clic fuera
+      // Clic en una opción del menú desplegable personalizado de interfaz
+      customLayoutMenu.addEventListener('click', (e) => {
+        const opt = e.target.closest('[data-pick-layout]');
+        if (opt) {
+          switchLayout(opt.getAttribute('data-pick-layout'));
+        }
+      });
+
+      // Cerrar desplegables personalizados al hacer clic fuera o redimensionar
       document.addEventListener('click', (e) => {
         const drop = document.getElementById('discoverDropdown');
         if (drop && drop.classList.contains('open') && !e.target.closest('.ac-wrapper')) {
           drop.classList.remove('open');
+        }
+        if (customLayoutMenu && customLayoutMenu.classList.contains('open')) {
+          if (!e.target.closest('#customLayoutMenu') && !e.target.closest('[data-action="toggle-layout-menu"]')) {
+            closeCustomLayoutMenu();
+          }
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (customLayoutMenu && customLayoutMenu.classList.contains('open')) {
+          closeCustomLayoutMenu();
         }
       });
 
@@ -5653,7 +6107,10 @@
         const actionBtn = e.target.closest('[data-action]');
         if (actionBtn) {
           const act = actionBtn.getAttribute('data-action');
-          if (act === 'open-settings') {
+          if (act === 'toggle-layout-menu') {
+            openCustomLayoutMenu(actionBtn);
+          } else if (act === 'open-settings') {
+            closeCustomLayoutMenu();
             openSettingsModal();
           } else if (act === 'toggle-theme') {
             const curr = htmlEl.getAttribute('data-theme') || 'dark';
@@ -5748,6 +6205,10 @@
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+          if (customLayoutMenu && customLayoutMenu.classList.contains('open')) {
+            closeCustomLayoutMenu();
+            return;
+          }
           if (pinSecurityModal.classList.contains('open')) {
             closePinModal();
           } else if (lightboxOverlay.classList.contains('open')) {

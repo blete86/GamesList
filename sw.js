@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gameslist-pwa-v5';
+const CACHE_NAME = 'gameslist-pwa-v7';
 
 self.addEventListener('install', (event) => {
   const scopeUrl = self.registration.scope;
