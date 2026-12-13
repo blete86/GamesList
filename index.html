@@ -2,12 +2,17 @@
 <html lang="es" data-theme="dark" data-layout="studio">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>GamesList — Biblioteca Personal de Videojuegos</title>
   <meta name="description" content="GamesList: Gestor 100% Client-Side de biblioteca personal de videojuegos en Telegram con 6 arquitecturas de diseño profundas, IndexedDB, HLTB y Trofeos." />
-  <meta name="theme-color" content="#0b0f19" />
+  <meta id="metaThemeColor" name="theme-color" content="#0b0f19" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GamesList" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -2306,11 +2311,869 @@
     :root[data-layout="console"] .gl-lm-icon  { background: rgba(15, 23, 42, 0.9); border-color: rgba(255, 255, 255, 0.16); }
     :root[data-layout="console"] .gl-lm-check { color: #22d3ee; }
 
+
+    /* =========================================================================
+       12. OPTIMIZACIÓN MÓVIL PROFUNDA (APP NATIVA, BOTTOM BAR, DRAWER, BOTTOM SHEET)
+       ========================================================================= */
+    .mobile-only-btn,
+    .mobile-bottom-nav,
+    .mobile-drawer-backdrop,
+    .mobile-nav-drawer,
+    .mf-mobile-bar,
+    .desktop-mobile-backbar,
+    .mobile-ficha-sticky-cta {
+      display: none;
+    }
+
+    .mf-selects-grid {
+      display: contents;
+    }
+
+    /* Breakpoint Tablet intermedio (769px a 1024px) */
+    @media (min-width: 769px) and (max-width: 1024px) {
+      .studio-shell { grid-template-columns: 220px 1fr; }
+      .desktop-panes { grid-template-columns: 170px 250px 1fr; }
+      .media-shell { grid-template-columns: 200px 1fr 30px; }
+    }
+
+    /* Breakpoint Móvil (< 768px): Experiencia de App Nativa */
+    @media (max-width: 768px) {
+      :root {
+        --mob-nav-h: 62px;
+        --mob-safe-b: env(safe-area-inset-bottom, 0px);
+      }
+
+      body {
+        padding-bottom: calc(var(--mob-nav-h) + var(--mob-safe-b));
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      /* 1. Anti-Zoom iOS Safari (16px mínimo en controles de formulario) y áreas táctiles */
+      .input, .select, .textarea,
+      .pin-input-box,
+      #discoverAutocompleteInput {
+        font-size: 16px !important;
+      }
+
+      .btn {
+        min-height: 40px;
+      }
+      .btn-sm {
+        min-height: 36px;
+      }
+
+      .mobile-only-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-elevated);
+        color: var(--text-primary);
+        font-size: 1.15rem;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      /* Ocultar navegación de secciones de escritorio duplicada en móvil (ya va en Bottom Tab Bar) */
+      .section-nav-pills {
+        display: none !important;
+      }
+
+      /* 2. Bottom Tab Bar Nativa Fija */
+      .mobile-bottom-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 9100;
+        height: calc(var(--mob-nav-h) + var(--mob-safe-b));
+        padding-bottom: var(--mob-safe-b);
+        background: var(--bg-surface);
+        border-top: 1px solid var(--border-strong);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        align-items: center;
+        box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.45);
+      }
+      :root[data-theme="dark"] .mobile-bottom-nav {
+        background: rgba(15, 21, 35, 0.94);
+      }
+      :root[data-layout="gameflix"][data-theme="dark"] .mobile-bottom-nav {
+        background: rgba(18, 18, 18, 0.96);
+      }
+      :root[data-layout="neon"][data-theme="dark"] .mobile-bottom-nav {
+        background: rgba(9, 12, 24, 0.95);
+        border-top-color: rgba(34, 211, 238, 0.35);
+      }
+
+      .mob-tab-btn {
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        font-family: inherit;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.16rem;
+        height: 100%;
+        cursor: pointer;
+        padding: 0.25rem 0.15rem;
+        position: relative;
+      }
+      .mob-tab-ico {
+        font-size: 1.18rem;
+        line-height: 1;
+        transition: transform 0.15s ease;
+      }
+      .mob-tab-lbl {
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+      }
+      .mob-tab-btn.active {
+        color: var(--accent-hover);
+      }
+      :root[data-layout="neon"] .mob-tab-btn.active,
+      :root[data-layout="console"] .mob-tab-btn.active {
+        color: #22d3ee;
+      }
+      :root[data-layout="gameflix"] .mob-tab-btn.active {
+        color: #e50914;
+      }
+      :root[data-layout="plex"] .mob-tab-btn.active {
+        color: #e5a00d;
+      }
+      .mob-tab-btn.active .mob-tab-ico {
+        transform: translateY(-2px) scale(1.08);
+      }
+      .mob-tab-btn.active::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 24%;
+        right: 24%;
+        height: 2.5px;
+        border-radius: 0 0 4px 4px;
+        background: currentColor;
+      }
+
+      /* Ajuste de barra flotante de progreso para no chocar con Bottom Bar */
+      .floating-progress {
+        bottom: calc(var(--mob-nav-h) + var(--mob-safe-b) + 0.6rem);
+        width: calc(100vw - 1.2rem);
+        padding: 0.65rem 0.85rem;
+      }
+
+      /* 3. Cajón Lateral Deslizable (Off-Canvas Drawer) */
+      .mobile-drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 9400;
+        background: rgba(3, 6, 14, 0.72);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.22s ease;
+        display: block;
+      }
+      .mobile-drawer-backdrop.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .mobile-nav-drawer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 9450;
+        width: min(315px, 86vw);
+        background: var(--bg-surface);
+        border-right: 1px solid var(--border-strong);
+        display: flex;
+        flex-direction: column;
+        transform: translateX(-104%);
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        box-shadow: 16px 0 45px rgba(0, 0, 0, 0.75);
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: calc(0.8rem + var(--mob-safe-b));
+        overflow-y: auto;
+      }
+      .mobile-nav-drawer.open {
+        transform: translateX(0);
+      }
+      .mob-drawer-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 1rem 0.85rem;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .mob-drawer-sec {
+        font-size: 0.68rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--text-muted);
+        padding: 0.85rem 1rem 0.35rem;
+      }
+      .mob-drawer-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: calc(100% - 1rem);
+        margin: 0.1rem 0.5rem;
+        padding: 0.58rem 0.7rem;
+        border-radius: 9px;
+        border: none;
+        background: transparent;
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 0.86rem;
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
+      }
+      .mob-drawer-item.active {
+        background: var(--accent-soft);
+        color: var(--accent-hover);
+        font-weight: 800;
+      }
+      .mob-drawer-layouts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.4rem;
+        padding: 0.2rem 0.85rem;
+      }
+      .mob-layout-chip {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.5rem 0.55rem;
+        border-radius: 9px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-elevated);
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 0.75rem;
+        font-weight: 700;
+        cursor: pointer;
+        text-align: left;
+      }
+      .mob-layout-chip.active {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      /* 4. Multifiltro Plegable Inteligente en Móvil */
+      .multifilter-strip {
+        padding: 0.55rem 0.7rem !important;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.55rem;
+      }
+      .mf-mobile-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.42rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 0.1rem;
+      }
+      .mf-mobile-bar::-webkit-scrollbar { display: none; }
+
+      .mf-toggle-drawer-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.42rem 0.75rem;
+        border-radius: 999px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-elevated);
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 0.78rem;
+        font-weight: 800;
+        white-space: nowrap;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .mf-toggle-drawer-btn.has-filters {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        color: var(--accent-hover);
+      }
+      .mf-quick-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.4rem 0.7rem;
+        border-radius: 999px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-base);
+        color: var(--text-secondary);
+        font-family: inherit;
+        font-size: 0.76rem;
+        font-weight: 700;
+        white-space: nowrap;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .mf-quick-chip.active {
+        background: var(--accent);
+        color: #fff;
+        border-color: transparent;
+      }
+      .mf-desktop-vr-btn,
+      .mf-desktop-clear-btn {
+        display: none !important;
+      }
+      .mf-selects-grid {
+        display: none;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+        padding-top: 0.45rem;
+        border-top: 1px solid var(--border-subtle);
+      }
+      .mf-selects-grid.mob-open {
+        display: grid;
+      }
+      .mf-item {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.2rem;
+      }
+      .multifilter-strip .select {
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+
+      /* 5. Fichas, Configuración y Menú de Interfaz en Formato Bottom Sheet */
+      .modal-overlay {
+        align-items: flex-end;
+        padding: 0;
+      }
+      .modal-card {
+        max-width: 100% !important;
+        width: 100%;
+        max-height: 93dvh;
+        border-radius: 22px 22px 0 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        animation: mobSheetUp 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+      }
+      .modal-card::before {
+        content: '';
+        display: block;
+        width: 42px;
+        height: 4.5px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.45);
+        margin: 0.55rem auto 0.2rem;
+      }
+      @keyframes mobSheetUp {
+        from { transform: translateY(100%); }
+        to   { transform: translateY(0); }
+      }
+      .modal-close {
+        top: 0.7rem;
+        right: 0.75rem;
+        width: 42px;
+        height: 42px;
+        font-size: 1.35rem;
+      }
+      .modal-banner {
+        height: 125px;
+      }
+      .modal-header-strip {
+        margin-top: -54px;
+        padding: 0 1rem 0.8rem;
+      }
+      .modal-tabs {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        padding: 0.55rem 0.9rem;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      .modal-tabs::-webkit-scrollbar { display: none; }
+      .modal-tab-btn {
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding: 0.5rem 0.85rem;
+      }
+      .modal-tab-panel {
+        padding: 1rem;
+      }
+      .ficha-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      .modal-cover {
+        max-width: 175px;
+        margin: 0 auto;
+      }
+      .hltb-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.4rem;
+      }
+      .hltb-stat { padding: 0.45rem 0.3rem; }
+      .hltb-stat-val { font-size: 0.95rem; }
+      .settings-grid {
+        grid-template-columns: 1fr;
+        padding: 1rem;
+        gap: 0.9rem;
+      }
+
+      /* Barra inferior fija (Sticky CTA) en la Ficha Móvil para uso a una mano */
+      .mobile-ficha-sticky-cta {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        position: sticky;
+        bottom: 0;
+        z-index: 22;
+        background: var(--bg-surface);
+        border-top: 1px solid var(--border-strong);
+        padding: 0.7rem 1rem calc(0.7rem + var(--mob-safe-b));
+        box-shadow: 0 -10px 24px rgba(0, 0, 0, 0.45);
+      }
+
+      /* Menú personalizado de interfaz como Bottom Sheet táctil en móvil */
+      .gl-layout-menu.open {
+        left: 0.6rem !important;
+        right: 0.6rem !important;
+        bottom: calc(var(--mob-nav-h) + var(--mob-safe-b) + 0.5rem) !important;
+        top: auto !important;
+        width: auto !important;
+        max-width: none !important;
+        border-radius: 18px !important;
+        clip-path: none !important;
+        padding: 0.6rem;
+      }
+      .gl-lm-option {
+        padding: 0.62rem 0.7rem;
+      }
+
+      /* 6. Adaptación Móvil Profunda de los 6 Temas */
+      /* Tema 1: Studio Pro */
+      .studio-shell { grid-template-columns: 1fr; min-height: auto; }
+      .studio-sidebar { display: none !important; }
+      .studio-topbar {
+        padding: 0.65rem 0.85rem;
+        gap: 0.5rem;
+      }
+      .studio-search-box { max-width: none; min-width: 0; }
+      .studio-content {
+        padding: 0.85rem 0.85rem 1.5rem;
+        gap: 0.9rem;
+      }
+      .studio-kpi-row {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 0.65rem;
+        padding-bottom: 0.2rem;
+        scrollbar-width: none;
+      }
+      .studio-kpi-row::-webkit-scrollbar { display: none; }
+      .studio-kpi-card {
+        flex: 0 0 155px;
+        scroll-snap-align: start;
+        padding: 0.75rem 0.85rem;
+      }
+      .studio-kpi-val { font-size: 1.2rem; }
+      .studio-cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+      }
+      .studio-card-body { padding: 0.62rem 0.68rem; }
+      .studio-card-title { font-size: 0.84rem; }
+      /* Ocultar columnas secundarias de la tabla en móvil */
+      .studio-table th:nth-child(3),
+      .studio-table td:nth-child(3),
+      .studio-table th:nth-child(4),
+      .studio-table td:nth-child(4),
+      .studio-table th:nth-child(5),
+      .studio-table td:nth-child(5),
+      .studio-table th:nth-child(6),
+      .studio-table td:nth-child(6) {
+        display: none;
+      }
+      .studio-table th, .studio-table td { padding: 0.55rem 0.65rem; }
+
+      /* Tema 2: Cyber Arcade NEON */
+      .neon-shell {
+        padding: 0.75rem 0.8rem 1.5rem;
+      }
+      .neon-visor {
+        padding: 0.75rem 0.85rem;
+        gap: 0.6rem;
+        clip-path: none;
+        border-radius: 12px;
+      }
+      .neon-title { font-size: 1.02rem; }
+      .neon-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+      }
+      .neon-bottom-dock {
+        display: none !important;
+      }
+
+      /* Tema 3: Desktop (Playnite) — Navegación Lista -> Inspector Pantalla Completa */
+      .desktop-shell {
+        height: auto;
+        min-height: calc(100dvh - var(--mob-nav-h) - var(--mob-safe-b));
+        overflow: visible;
+      }
+      .desktop-ribbon {
+        height: auto;
+        padding: 0.55rem 0.75rem;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+      }
+      .desktop-tree {
+        display: none !important;
+      }
+      .desktop-panes {
+        display: block;
+      }
+      .desktop-list {
+        max-height: none !important;
+        border-right: none;
+        border-bottom: none;
+        padding: 0.45rem 0.6rem 1.5rem;
+      }
+      .desktop-list-row {
+        padding: 0.55rem 0.6rem;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .desktop-list-thumb {
+        width: 38px;
+        height: 52px;
+      }
+      .desktop-inspector {
+        display: none;
+      }
+      .desktop-panes.mob-inspector-open .desktop-list {
+        display: none;
+      }
+      .desktop-panes.mob-inspector-open .desktop-inspector {
+        display: block;
+      }
+      .desktop-mobile-backbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.6rem 0.85rem;
+        background: var(--bg-surface);
+        border-bottom: 1px solid var(--border-subtle);
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+      .desktop-hero { height: 155px; }
+      .desktop-inspector-body {
+        grid-template-columns: 1fr;
+        margin-top: -75px;
+        padding: 0 1rem 1.5rem;
+        gap: 0.9rem;
+      }
+      .desktop-inspector-cover {
+        width: 132px;
+      }
+
+      /* Tema 4: GAMESLIST+ (Streaming OTT) */
+      .ott-shell { padding-bottom: 1.5rem; }
+      .ott-header {
+        padding: 0.65rem 0.9rem;
+        background: rgba(12, 12, 14, 0.92);
+        gap: 0.55rem;
+      }
+      .ott-wordmark { font-size: 1.55rem; }
+      .ott-nav-links { display: none; }
+      .ott-billboard {
+        margin-top: 0;
+        min-height: 330px;
+        padding: 1.5rem 1rem 1.35rem;
+      }
+      .ott-rows-wrap {
+        padding: 0.5rem 0.9rem;
+        gap: 1.25rem;
+      }
+      .ott-carousel {
+        scroll-snap-type: x proximity;
+        -webkit-overflow-scrolling: touch;
+        gap: 0.65rem;
+      }
+      .ott-poster {
+        flex: 0 0 132px;
+        scroll-snap-align: start;
+      }
+
+      /* Tema 5: gameslist MEDIA (Plex / Jellyfin) */
+      .media-shell {
+        display: flex;
+        flex-direction: column;
+        min-height: auto;
+      }
+      .media-rail {
+        display: none !important;
+      }
+      .media-topbar {
+        padding: 0.6rem 0.85rem;
+        gap: 0.5rem;
+      }
+      .media-alpha-scrubber {
+        order: -1;
+        height: auto;
+        position: static;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        border-left: none;
+        border-bottom: 1px solid var(--border-subtle);
+        padding: 0.35rem 0.65rem;
+        gap: 0.2rem;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      .media-alpha-scrubber::-webkit-scrollbar { display: none; }
+      .media-alpha-btn {
+        flex: 0 0 28px;
+        height: 28px;
+        font-size: 0.72rem;
+      }
+      .media-wall {
+        padding: 0.85rem 0.8rem 1.5rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.8rem;
+      }
+
+      /* Tema 6: GamesList OS (Consola TV) */
+      .os-shell {
+        min-height: calc(100dvh - var(--mob-nav-h) - var(--mob-safe-b));
+      }
+      .os-topbar {
+        padding: 0.75rem 0.9rem 0.35rem;
+        gap: 0.5rem;
+      }
+      .os-dock-zone {
+        padding: 0.25rem 0.85rem;
+      }
+      .os-dock {
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        padding: 0.6rem 1rem;
+        gap: 0.75rem;
+      }
+      .os-tile {
+        flex: 0 0 98px;
+        height: 140px;
+        scroll-snap-align: center;
+      }
+      .os-tile.focused {
+        flex: 0 0 124px;
+        height: 176px;
+      }
+      .os-spotlight {
+        padding: 0.35rem 1rem 0.8rem;
+      }
+      .os-bottom-prompts {
+        padding: 0.6rem 0.85rem;
+        gap: 0.45rem;
+      }
+      .os-prompt-btn {
+        font-size: 0.75rem;
+        padding: 0.42rem 0.7rem;
+      }
+
+      /* Secciones Duraciones y Mi Lista en Móvil */
+      .dur-header-card,
+      .discover-hero-box {
+        padding: 0.95rem 1rem;
+      }
+      .dur-metric-group {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .dur-metric-pill {
+        padding: 0.4rem 0.25rem;
+        font-size: 0.71rem;
+        text-align: center;
+      }
+      .dur-game-tile {
+        width: 72px;
+      }
+      .tracker-quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+      }
+
+      /* Toasts arriba centrados en móvil para no tapar botones */
+      .toast-container {
+        top: calc(0.6rem + env(safe-area-inset-top, 0px));
+        left: 0.75rem;
+        right: 0.75rem;
+        align-items: center;
+      }
+      .toast {
+        width: 100%;
+        max-width: 400px;
+      }
+    }
+
+
+    /* =========================================================================
+       13. GESTOS TÁCTILES NATIVOS (SWIPE DOWN BOTTOM SHEET, SWIPE LATERAL JUEGOS Y LIGHTBOX)
+       ========================================================================= */
+    .ficha-nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 0.16rem 0.28rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+    .ficha-nav-arrow {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .ficha-nav-arrow:hover:not(:disabled) {
+      background: var(--accent);
+      color: #fff;
+    }
+    .ficha-nav-arrow:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .ficha-nav-pos {
+      padding: 0 0.35rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.71rem;
+      white-space: nowrap;
+    }
+
+    /* Animaciones suaves al cambiar de juego con Swipe lateral */
+    @keyframes fichaSlideNext {
+      from { opacity: 0.35; transform: translateX(34px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes fichaSlidePrev {
+      from { opacity: 0.35; transform: translateX(-34px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .ficha-anim-next {
+      animation: fichaSlideNext 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ficha-anim-prev {
+      animation: fichaSlidePrev 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Indicador flotante de gesto lateral en Ficha */
+    .swipe-edge-indicator {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%) scale(0.9);
+      z-index: 9700;
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 0.48rem 0.85rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      max-width: 210px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .swipe-edge-indicator.left  { left: 0.75rem; }
+    .swipe-edge-indicator.right { right: 0.75rem; }
+    .swipe-edge-indicator.visible {
+      opacity: 1;
+      transform: translateY(-50%) scale(1);
+    }
+
+    /* Controles táctiles en Lightbox */
+    .lightbox-hud {
+      position: fixed;
+      bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9850;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: rgba(11, 15, 25, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 0.38rem 0.75rem;
+      border-radius: 999px;
+      color: #f8fafc;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 768px) {
+      .modal-card {
+        touch-action: pan-y;
+        will-change: transform;
+      }
+      .ficha-nav-arrow {
+        width: 34px;
+        height: 34px;
+      }
+    }
+
   </style>
 </head>
 <body>
   <!-- CONTENEDOR RAÍZ DE LAS 6 ARQUITECTURAS DE DISEÑO -->
   <div id="appRoot"></div>
+
+  <!-- CAJÓN LATERAL MÓVIL (OFF-CANVAS DRAWER) -->
+  <div id="mobileDrawerBackdrop" class="mobile-drawer-backdrop" aria-hidden="true"></div>
+  <aside id="mobileNavDrawer" class="mobile-nav-drawer" aria-label="Menú de navegación móvil"></aside>
+
+  <!-- BARRA DE NAVEGACIÓN INFERIOR MÓVIL TIPO APP NATIVA -->
+  <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Navegación principal móvil"></nav>
 
   <!-- BARRA FLOTANTE NO BLOQUEANTE DE SINCRONIZACIÓN ÁGIL -->
   <div id="floatingProgress" class="floating-progress" aria-live="polite">
@@ -2440,9 +3303,17 @@
     </div>
   </div>
 
-  <!-- VISOR LIGHTBOX DE CAPTURAS -->
+  <!-- INDICADOR FLOTANTE DE SWIPE LATERAL ENTRE JUEGOS -->
+  <div id="swipeEdgeIndicator" class="swipe-edge-indicator" aria-hidden="true"></div>
+
+  <!-- VISOR LIGHTBOX DE CAPTURAS CON SOPORTE TÁCTIL SWIPE -->
   <div id="lightboxOverlay" class="lightbox-overlay" role="dialog" aria-label="Captura ampliada">
     <img id="lightboxImg" class="lightbox-img" src="" alt="Captura ampliada" />
+    <div id="lightboxHud" class="lightbox-hud" style="display:none;">
+      <button id="btnLbPrev" class="ficha-nav-arrow" type="button" style="color:#fff;" aria-label="Captura anterior">‹</button>
+      <span id="lightboxCounter">1 / 1</span>
+      <button id="btnLbNext" class="ficha-nav-arrow" type="button" style="color:#fff;" aria-label="Siguiente captura">›</button>
+    </div>
   </div>
 
   <!-- VENTANA EMERGENTE PEQUEÑA DE SEGURIDAD (PIN ALEATORIO DE 4 CIFRAS PARA BORRADOS Y RESET) -->
@@ -2577,6 +3448,11 @@
       let visibleLimit = PAGE_CHUNK;
       let infiniteObserver = null;
 
+      // Estados móviles
+      let mobileFiltersExpanded = false;
+      let mobileDrawerOpen = false;
+      let mobileDesktopInspectorOpen = false;
+
       // Estados por diseño
       let selectedDesktopUid = null;
       let featuredOttUid = null;
@@ -2604,6 +3480,10 @@
       // =========================================================================
       const htmlEl = document.documentElement;
       const appRoot = document.getElementById('appRoot');
+      const metaThemeColor = document.getElementById('metaThemeColor');
+      const mobileBottomNav = document.getElementById('mobileBottomNav');
+      const mobileNavDrawer = document.getElementById('mobileNavDrawer');
+      const mobileDrawerBackdrop = document.getElementById('mobileDrawerBackdrop');
 
       const floatingProgress = document.getElementById('floatingProgress');
       const fpText = document.getElementById('fpText');
@@ -2638,8 +3518,15 @@
       const btnCloseModal = document.getElementById('btnCloseModal');
       const modalDynamicRoot = document.getElementById('modalDynamicRoot');
 
+      const swipeEdgeIndicator = document.getElementById('swipeEdgeIndicator');
       const lightboxOverlay = document.getElementById('lightboxOverlay');
       const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxHud = document.getElementById('lightboxHud');
+      const lightboxCounter = document.getElementById('lightboxCounter');
+      const btnLbPrev = document.getElementById('btnLbPrev');
+      const btnLbNext = document.getElementById('btnLbNext');
+      let currentLightboxList = [];
+      let currentLightboxIndex = 0;
 
       const pinSecurityModal = document.getElementById('pinSecurityModal');
       const pinDialogTitle = document.getElementById('pinDialogTitle');
@@ -3071,9 +3958,131 @@
         return parts.join(separator);
       }
 
+      function syncPwaThemeColorMeta() {
+        if (!metaThemeColor) return;
+        const theme = htmlEl.getAttribute('data-theme') || 'dark';
+        if (theme === 'light') {
+          metaThemeColor.setAttribute('content', '#f3f5f9');
+          return;
+        }
+        const darkColorsByLayout = {
+          studio: '#0b0f19',
+          neon: '#06070d',
+          playnite: '#141923',
+          gameflix: '#141414',
+          plex: '#121519',
+          console: '#070a12'
+        };
+        metaThemeColor.setAttribute('content', darkColorsByLayout[activeLayout] || '#0b0f19');
+      }
+
+      function toggleMobileDrawer(forceState) {
+        mobileDrawerOpen = typeof forceState === 'boolean' ? forceState : !mobileDrawerOpen;
+        if (mobileNavDrawer && mobileDrawerBackdrop) {
+          mobileNavDrawer.classList.toggle('open', mobileDrawerOpen);
+          mobileDrawerBackdrop.classList.toggle('open', mobileDrawerOpen);
+        }
+      }
+
+      function renderMobileChrome(facets, isDark) {
+        if (mobileBottomNav) {
+          mobileBottomNav.innerHTML = `
+            <button type="button" class="mob-tab-btn ${activeSection === 'catalog' && !mobileDrawerOpen ? 'active' : ''}" data-mob-section="catalog">
+              <span class="mob-tab-ico">📚</span>
+              <span class="mob-tab-lbl">Catálogo</span>
+            </button>
+            <button type="button" class="mob-tab-btn ${activeSection === 'durations' && !mobileDrawerOpen ? 'active' : ''}" data-mob-section="durations">
+              <span class="mob-tab-ico">⏱️</span>
+              <span class="mob-tab-lbl">Duraciones</span>
+            </button>
+            <button type="button" class="mob-tab-btn ${activeSection === 'tracker' && !mobileDrawerOpen ? 'active' : ''}" data-mob-section="tracker">
+              <span class="mob-tab-ico">🌟</span>
+              <span class="mob-tab-lbl">Mi Lista</span>
+            </button>
+            <button type="button" class="mob-tab-btn ${mobileDrawerOpen ? 'active' : ''}" data-mob-action="toggle-drawer">
+              <span class="mob-tab-ico">☰</span>
+              <span class="mob-tab-lbl">Menú</span>
+            </button>
+            <button type="button" class="mob-tab-btn" data-mob-action="open-settings">
+              <span class="mob-tab-ico">⚙️</span>
+              <span class="mob-tab-lbl">Config</span>
+            </button>
+          `;
+        }
+
+        if (mobileNavDrawer) {
+          const allGames = Object.values(gamesMap);
+          const favCount = allGames.filter((g) => g.favorite).length;
+          const wantCount = allGames.filter((g) => g.status === 'want' || g.status === 'backlog').length;
+          const playingCount = allGames.filter((g) => g.status === 'playing').length;
+          const doneCount = allGames.filter((g) => g.status === 'completed' || g.status === 'platinum').length;
+
+          mobileNavDrawer.innerHTML = `
+            <div class="mob-drawer-head">
+              <div style="display:flex; align-items:center; gap:0.55rem;">
+                <span style="font-size:1.25rem;">🎮</span>
+                <div>
+                  <div style="font-size:0.98rem; font-weight:800; line-height:1.1;">GamesList</div>
+                  <div style="font-size:0.68rem; color:var(--text-muted);">${facets.total} juegos en local</div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-sm" data-mob-action="close-drawer" style="width:36px; height:36px; padding:0;">✕</button>
+            </div>
+
+            <div class="mob-drawer-sec">🎨 Diseño de Interfaz</div>
+            <div class="mob-drawer-layouts">
+              ${LAYOUT_OPTIONS.map((o) => `
+                <button type="button" class="mob-layout-chip ${o.id === activeLayout ? 'active' : ''}" data-mob-layout="${o.id}">
+                  <span>${o.icon}</span>
+                  <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(o.title.replace(/^GamesList\s*/i, '') || 'Studio')}</span>
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="mob-drawer-sec">⚡ Acciones Rápidas</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.4rem; padding:0.15rem 0.85rem;">
+              <button type="button" class="btn btn-sm" data-mob-action="smart-sync">🔄 Sync</button>
+              <button type="button" class="btn btn-sm" data-mob-action="random">🎲 Azar</button>
+              <button type="button" class="btn btn-sm" data-mob-action="toggle-theme">${isDark ? '☀️ Claro' : '🌙 Oscuro'}</button>
+            </div>
+
+            <div class="mob-drawer-sec">📌 Estados y Colección</div>
+            <button type="button" class="mob-drawer-item ${activePlatform === 'ALL' && activeStatusFilter === 'ALL' ? 'active' : ''}" data-mob-reset="1">
+              <span>📚 Todo el Catálogo</span>
+              <span class="studio-nav-count">${facets.total}</span>
+            </button>
+            <button type="button" class="mob-drawer-item ${activeStatusFilter === 'FAV' ? 'active' : ''}" data-mob-status="FAV">
+              <span>❤️ Favoritos</span>
+              <span class="studio-nav-count">${favCount}</span>
+            </button>
+            <button type="button" class="mob-drawer-item ${activeStatusFilter === 'want' ? 'active' : ''}" data-mob-status="want">
+              <span>🎯 Quiero Jugar</span>
+              <span class="studio-nav-count">${wantCount}</span>
+            </button>
+            <button type="button" class="mob-drawer-item ${activeStatusFilter === 'playing' ? 'active' : ''}" data-mob-status="playing">
+              <span>🎮 Jugando</span>
+              <span class="studio-nav-count">${playingCount}</span>
+            </button>
+            <button type="button" class="mob-drawer-item ${activeStatusFilter === 'completed' ? 'active' : ''}" data-mob-status="completed">
+              <span>✅ Ya Jugados</span>
+              <span class="studio-nav-count">${doneCount}</span>
+            </button>
+
+            <div class="mob-drawer-sec">🕹️ Consolas / Plataformas</div>
+            ${Object.keys(facets.counts).sort().map((p) => `
+              <button type="button" class="mob-drawer-item ${activePlatform === p ? 'active' : ''}" data-mob-platform="${escapeHtml(p)}">
+                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${/vr/i.test(p) ? '🥽 ' : ''}${escapeHtml(p)}</span>
+                <span class="studio-nav-count">${facets.counts[p]}</span>
+              </button>
+            `).join('') || '<div style="padding:0.4rem 1rem; font-size:0.78rem; color:var(--text-muted);">Importa un .TXT en Config</div>'}
+          `;
+        }
+      }
+
       function applyTheme(theme, rerender = true) {
         htmlEl.setAttribute('data-theme', theme);
         localStorage.setItem(STORAGE_KEYS.THEME, theme);
+        syncPwaThemeColorMeta();
         if (rerender) renderShell();
       }
 
@@ -3146,9 +4155,11 @@
         if (!LAYOUT_OPTIONS.some((o) => o.id === newLayout)) return;
         closeCustomLayoutMenu();
         activeLayout = newLayout;
+        mobileDesktopInspectorOpen = false;
         visibleLimit = PAGE_CHUNK;
         localStorage.setItem(STORAGE_KEYS.LAYOUT, activeLayout);
         htmlEl.setAttribute('data-layout', activeLayout);
+        syncPwaThemeColorMeta();
         renderShell();
       }
 
@@ -3254,48 +4265,75 @@
           `<option value="${t.id}" ${activeType === t.id ? 'selected' : ''}>${escapeHtml(t.label)}</option>`
         ).join('');
 
-        const hasActiveAdv = activePlatform !== 'ALL' || activeGenre !== 'ALL' || activeType !== 'ALL' || activeVrFilter !== 'ALL' || activeOwnershipFilter !== 'ALL' || activeStatusFilter !== 'ALL' || searchQuery.trim() !== '';
+        const activeFilterCount =
+          (activePlatform !== 'ALL' ? 1 : 0) +
+          (activeGenre !== 'ALL' ? 1 : 0) +
+          (activeType !== 'ALL' ? 1 : 0) +
+          (activeVrFilter !== 'ALL' ? 1 : 0) +
+          (activeOwnershipFilter !== 'ALL' ? 1 : 0) +
+          (activeStatusFilter !== 'ALL' ? 1 : 0);
+
+        const hasActiveAdv = activeFilterCount > 0 || searchQuery.trim() !== '';
+
+        const mobileQuickPlats = Object.keys(facets.counts).sort().map((p) =>
+          `<button type="button" class="mf-quick-chip ${activePlatform === p ? 'active' : ''}" data-chip-platform="${escapeHtml(p)}">${/vr/i.test(p) ? '🥽 ' : ''}${escapeHtml(p)} (${facets.counts[p]})</button>`
+        ).join('');
 
         return `
           <div class="multifilter-strip" style="${compact ? 'padding:0.55rem 0.8rem;' : ''}">
-            <div class="mf-item">
-              <span class="mf-lbl">Plataforma</span>
-              <select class="select js-platform-select">${platOpts}</select>
+            <!-- Tira móvil compacta con botón plegable Filtros (N) y chips táctiles -->
+            <div class="mf-mobile-bar">
+              <button type="button" class="mf-toggle-drawer-btn ${activeFilterCount > 0 ? 'has-filters' : ''}" data-action="toggle-mobile-filters" aria-expanded="${mobileFiltersExpanded ? 'true' : 'false'}">
+                <span>🌪️ Filtros${activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
+                <span style="font-size:0.68rem;">${mobileFiltersExpanded ? '▲' : '▼'}</span>
+              </button>
+              ${hasActiveAdv ? `<button type="button" class="mf-quick-chip" data-reset-filters="1" style="color:var(--danger); border-color:rgba(239,68,68,0.4);">✕ Limpiar</button>` : ''}
+              <button type="button" class="mf-quick-chip ${activeVrFilter === 'VR_ONLY' ? 'active' : ''}" data-action="toggle-vr-quick">🥽 VR (${facets.vrCount})</button>
+              <button type="button" class="mf-quick-chip ${activePlatform === 'ALL' ? 'active' : ''}" data-chip-platform="ALL">Todas (${facets.total})</button>
+              ${mobileQuickPlats}
             </div>
 
-            <div class="mf-item">
-              <span class="mf-lbl">Tipo</span>
-              <select class="select js-type-select">${typeOpts}</select>
+            <!-- Selectores completos (Siempre visibles en PC, bandeja plegable en móvil) -->
+            <div class="mf-selects-grid ${mobileFiltersExpanded ? 'mob-open' : ''}">
+              <div class="mf-item">
+                <span class="mf-lbl">Plataforma</span>
+                <select class="select js-platform-select">${platOpts}</select>
+              </div>
+
+              <div class="mf-item">
+                <span class="mf-lbl">Tipo</span>
+                <select class="select js-type-select">${typeOpts}</select>
+              </div>
+
+              <div class="mf-item">
+                <span class="mf-lbl">Género</span>
+                <select class="select js-genre-select">${genreOpts}</select>
+              </div>
+
+              <div class="mf-item">
+                <span class="mf-lbl">VR</span>
+                <select class="select js-vr-select">
+                  <option value="ALL" ${activeVrFilter === 'ALL' ? 'selected' : ''}>Todos</option>
+                  <option value="VR_ONLY" ${activeVrFilter === 'VR_ONLY' ? 'selected' : ''}>🥽 Solo VR (${facets.vrCount})</option>
+                  <option value="NON_VR" ${activeVrFilter === 'NON_VR' ? 'selected' : ''}>📺 Sin VR</option>
+                </select>
+              </div>
+
+              <div class="mf-item">
+                <span class="mf-lbl">Colección</span>
+                <select class="select js-ownership-select">
+                  <option value="ALL" ${activeOwnershipFilter === 'ALL' ? 'selected' : ''}>Todos</option>
+                  <option value="OWNED" ${activeOwnershipFilter === 'OWNED' ? 'selected' : ''}>✅ Lo tengo (${facets.ownedCount})</option>
+                  <option value="UNOWNED" ${activeOwnershipFilter === 'UNOWNED' ? 'selected' : ''}>🛒 No lo tengo (${facets.unownedCount})</option>
+                </select>
+              </div>
             </div>
 
-            <div class="mf-item">
-              <span class="mf-lbl">Género</span>
-              <select class="select js-genre-select">${genreOpts}</select>
-            </div>
-
-            <div class="mf-item">
-              <span class="mf-lbl">VR</span>
-              <select class="select js-vr-select">
-                <option value="ALL" ${activeVrFilter === 'ALL' ? 'selected' : ''}>Todos</option>
-                <option value="VR_ONLY" ${activeVrFilter === 'VR_ONLY' ? 'selected' : ''}>🥽 Solo VR (${facets.vrCount})</option>
-                <option value="NON_VR" ${activeVrFilter === 'NON_VR' ? 'selected' : ''}>📺 Sin VR</option>
-              </select>
-            </div>
-
-            <div class="mf-item">
-              <span class="mf-lbl">Colección</span>
-              <select class="select js-ownership-select">
-                <option value="ALL" ${activeOwnershipFilter === 'ALL' ? 'selected' : ''}>Todos</option>
-                <option value="OWNED" ${activeOwnershipFilter === 'OWNED' ? 'selected' : ''}>✅ Lo tengo (${facets.ownedCount})</option>
-                <option value="UNOWNED" ${activeOwnershipFilter === 'UNOWNED' ? 'selected' : ''}>🛒 No lo tengo (${facets.unownedCount})</option>
-              </select>
-            </div>
-
-            <button type="button" class="vr-pill-toggle ${activeVrFilter === 'VR_ONLY' ? 'active' : ''}" data-action="toggle-vr-quick" title="Filtro rápido Realidad Virtual">
+            <button type="button" class="vr-pill-toggle mf-desktop-vr-btn ${activeVrFilter === 'VR_ONLY' ? 'active' : ''}" data-action="toggle-vr-quick" title="Filtro rápido Realidad Virtual">
               🥽 VR ${facets.vrCount ? `(${facets.vrCount})` : ''}
             </button>
 
-            ${hasActiveAdv ? `<button type="button" class="btn btn-sm" data-reset-filters="1" style="margin-left:auto;">✕ Limpiar filtros</button>` : ''}
+            ${hasActiveAdv ? `<button type="button" class="btn btn-sm mf-desktop-clear-btn" data-reset-filters="1" style="margin-left:auto;">✕ Limpiar filtros</button>` : ''}
           </div>
         `;
       }
@@ -3661,6 +4699,8 @@
           renderStudioProShell(games, facets, isDark);
         }
 
+        renderMobileChrome(facets, isDark);
+        syncPwaThemeColorMeta();
         setupInfiniteScrollSentinel();
         bindDiscoverAutocompleteIfPresent();
 
@@ -3884,6 +4924,7 @@
 
             <div class="studio-main">
               <header class="studio-topbar">
+                <button type="button" class="mobile-only-btn" data-action="open-mobile-drawer" aria-label="Abrir menú">☰</button>
                 <div class="studio-search-box">
                   <span class="studio-search-ico">🔍</span>
                   <input class="input js-global-search" type="search" value="${escapeHtml(searchQuery)}" placeholder="Buscar título, género, VR, estudio..." />
@@ -3964,6 +5005,7 @@
           <div class="neon-shell">
             <header class="neon-visor">
               <div class="neon-brand">
+                <button type="button" class="mobile-only-btn" data-action="open-mobile-drawer" aria-label="Abrir menú" style="border-color:#22d3ee; color:#22d3ee;">☰</button>
                 <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
                   <polygon points="20,2 37,11 37,29 20,38 3,29 3,11" stroke="#22d3ee" stroke-width="2.4" fill="rgba(139,92,246,0.18)"/>
                   <path d="M13 20h6M16 17v6" stroke="#f8fafc" stroke-width="2.4" stroke-linecap="round"/>
@@ -4020,6 +5062,10 @@
           mainDesktopBody = `<div style="flex:1; overflow-y:auto; padding:1.2rem;">${buildTrackerAndDiscoverHtml(facets)}</div>`;
         } else {
           const inspectorHtml = !activeGame ? buildEmptyStateHtml(facets.total > 0) : `
+            <div class="desktop-mobile-backbar">
+              <button type="button" class="btn btn-sm" data-action="desktop-mobile-back">← Volver a la lista</button>
+              <button type="button" class="btn btn-sm btn-primary" data-open-game="${activeGame._uid}" data-open-tab="ficha">📋 Ficha Completa</button>
+            </div>
             <div class="desktop-hero">
               <img src="${escapeHtml(getBackdropForGame(activeGame))}" alt="" />
               <div class="desktop-hero-fade"></div>
@@ -4072,7 +5118,7 @@
             <div style="padding:0.45rem 0.85rem; border-bottom:1px solid var(--border-subtle); background:var(--bg-surface);">
               ${buildMultifilterBarHtml(facets, true)}
             </div>
-            <div class="desktop-panes">
+            <div class="desktop-panes ${mobileDesktopInspectorOpen && activeGame ? 'mob-inspector-open' : ''}">
               <aside class="desktop-tree">
                 <div style="font-size:0.68rem; font-weight:700; color:var(--text-muted); padding:0.3rem 0.55rem; text-transform:uppercase;">Explorador</div>
                 <button type="button" class="desktop-tree-btn ${activePlatform === 'ALL' && activeStatusFilter === 'ALL' ? 'active' : ''}" data-reset-filters="1">
@@ -4114,6 +5160,7 @@
           <div class="desktop-shell">
             <header class="desktop-ribbon">
               <div class="desktop-menu-left">
+                <button type="button" class="mobile-only-btn" data-action="open-mobile-drawer" aria-label="Abrir menú">☰</button>
                 <div class="desktop-app-title">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2">
                     <rect x="2" y="3" width="20" height="18" rx="3"></rect>
@@ -4225,7 +5272,8 @@
         appRoot.innerHTML = `
           <div class="ott-shell">
             <header class="ott-header">
-              <div style="display:flex; align-items:center; gap:1.3rem; flex-wrap:wrap;">
+              <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+                <button type="button" class="mobile-only-btn" data-action="open-mobile-drawer" aria-label="Abrir menú" style="background:rgba(0,0,0,0.7); color:#fff; border-color:rgba(255,255,255,0.25);">☰</button>
                 <div class="ott-wordmark">
                   <svg width="26" height="26" viewBox="0 0 24 24" fill="#e50914"><polygon points="5,3 20,12 5,21"/></svg>
                   <span>GAMESLIST+</span>
@@ -4331,6 +5379,7 @@
 
             <div class="media-center">
               <header class="media-topbar">
+                <button type="button" class="mobile-only-btn" data-action="open-mobile-drawer" aria-label="Abrir menú">☰</button>
                 <input class="input js-global-search" type="search" value="${escapeHtml(searchQuery)}" placeholder="Buscar en el servidor multimedia..." style="max-width:340px;" />
                 ${buildSectionTabsHtml()}
                 <div style="display:flex; align-items:center; gap:0.5rem;">
@@ -4413,7 +5462,8 @@
             <div class="os-vignette"></div>
 
             <header class="os-topbar">
-              <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+              <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+                <button type="button" class="mobile-only-btn" data-action="open-mobile-drawer" aria-label="Abrir menú" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(34,211,238,0.4); border-radius:999px;">☰</button>
                 <div style="display:flex; align-items:center; gap:0.55rem; font-family:'Orbitron',sans-serif; font-weight:800; font-size:1.05rem;">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2">
                     <rect x="2" y="6" width="20" height="12" rx="6"/>
@@ -5303,6 +6353,61 @@
       // =========================================================================
       // 12. MODAL DE FICHA DETALLADA (CON POSESIÓN, VR, LANZAMIENTO Y ELIMINAR CON PIN)
       // =========================================================================
+      function getCurrentNavigableGames() {
+        let list = [];
+        if (activeSection === 'tracker') {
+          const all = Object.values(gamesMap);
+          list = all.filter((g) => {
+            if (trackerSubTab === 'FAV') return g.favorite;
+            if (trackerSubTab === 'want') return g.status === 'want' || g.status === 'backlog';
+            if (trackerSubTab === 'playing') return g.status === 'playing';
+            if (trackerSubTab === 'played') return g.status === 'completed' || g.status === 'platinum';
+            if (trackerSubTab === 'unowned') return !g.owned;
+            if (trackerSubTab === 'upcoming') return g.isUpcoming;
+            return g.favorite || (g.status && g.status !== 'none') || !g.owned || g.isUpcoming;
+          });
+          list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0) || a.title.localeCompare(b.title));
+        } else if (activeSection === 'durations') {
+          list = getFilteredAndSortedGames().slice().sort((a, b) => {
+            const ha = Number(a.hltb?.[durationMetric]) || 99999;
+            const hb = Number(b.hltb?.[durationMetric]) || 99999;
+            return ha - hb || a.title.localeCompare(b.title);
+          });
+        } else {
+          list = getFilteredAndSortedGames();
+        }
+
+        if (currentModalUid && !list.some((g) => g._uid === currentModalUid)) {
+          const fallback = Object.values(gamesMap).sort((a, b) => a.title.localeCompare(b.title));
+          return fallback;
+        }
+        return list;
+      }
+
+      function navigateModalRelative(step) {
+        if (!currentModalUid || !gameModal.classList.contains('open')) return false;
+        const list = getCurrentNavigableGames();
+        if (list.length <= 1) return false;
+        const idx = list.findIndex((g) => g._uid === currentModalUid);
+        if (idx === -1) return false;
+
+        const nextIdx = (idx + step + list.length) % list.length;
+        const targetGame = list[nextIdx];
+        if (!targetGame) return false;
+
+        currentModalUid = targetGame._uid;
+        if (activeLayout === 'playnite') selectedDesktopUid = targetGame._uid;
+
+        const modalCard = gameModal.querySelector('.modal-card');
+        if (modalCard) {
+          modalCard.scrollTop = 0;
+          modalCard.style.transform = '';
+        }
+
+        renderModalContents(step > 0 ? 'next' : 'prev');
+        return true;
+      }
+
       function openGameModal(uidOrKey, initialTab = 'ficha') {
         try {
           const game = resolveGame(uidOrKey);
@@ -5321,7 +6426,18 @@
         }
       }
 
+      function resetModalCardTransform(overlayEl) {
+        if (!overlayEl) return;
+        overlayEl.style.backgroundColor = '';
+        const card = overlayEl.querySelector('.modal-card');
+        if (card) {
+          card.style.transition = '';
+          card.style.transform = '';
+        }
+      }
+
       function closeGameModal() {
+        resetModalCardTransform(gameModal);
         gameModal.classList.remove('open');
         if (!settingsModal.classList.contains('open')) {
           document.body.style.overflow = '';
@@ -5330,18 +6446,20 @@
       }
 
       function openSettingsModal() {
+        resetModalCardTransform(settingsModal);
         settingsModal.classList.add('open');
         document.body.style.overflow = 'hidden';
       }
 
       function closeSettingsModal() {
+        resetModalCardTransform(settingsModal);
         settingsModal.classList.remove('open');
         if (!gameModal.classList.contains('open')) {
           document.body.style.overflow = '';
         }
       }
 
-      function renderModalContents() {
+      function renderModalContents(slideDir = '') {
         const game = resolveGame(currentModalUid);
         if (!game) return;
 
@@ -5358,6 +6476,13 @@
         const hltbMain = game.hltb?.main ? `${game.hltb.main} h` : '--';
         const hltbExtra = game.hltb?.extra ? `${game.hltb.extra} h` : '--';
         const hltbComp = game.hltb?.completionist ? `${game.hltb.completionist} h` : '--';
+
+        const navList = getCurrentNavigableGames();
+        const navIdx = navList.findIndex((g) => g._uid === game._uid);
+        const navTotal = navList.length;
+        const canNavigateSiblings = navTotal > 1 && navIdx !== -1;
+
+        modalDynamicRoot.className = slideDir === 'next' ? 'ficha-anim-next' : (slideDir === 'prev' ? 'ficha-anim-prev' : '');
 
         modalDynamicRoot.innerHTML = `
           <div class="modal-banner">
@@ -5379,6 +6504,13 @@
             </div>
 
             <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap;">
+              ${canNavigateSiblings ? `
+                <div class="ficha-nav-pill" title="Desliza a izquierda/derecha o usa las flechas para cambiar de juego">
+                  <button type="button" class="ficha-nav-arrow js-ficha-prev" aria-label="Juego anterior">‹</button>
+                  <span class="ficha-nav-pos">${navIdx + 1}/${navTotal}</span>
+                  <button type="button" class="ficha-nav-arrow js-ficha-next" aria-label="Siguiente juego">›</button>
+                </div>
+              ` : ''}
               <button id="modalOwnedBtn" class="btn btn-sm" type="button" title="Alternar posesión">${game.owned ? '✅ Lo tengo' : '🛒 No lo tengo'}</button>
               <button id="modalVrToggleBtn" class="btn btn-sm" type="button" title="Marcar/Desmarcar como VR">${game.isVR ? '🥽 Es VR' : '📺 Estándar'}</button>
               <button id="modalFavBtn" class="btn btn-sm" type="button">${game.favorite ? '❤️ Favorito' : '🤍 Favorito'}</button>
@@ -5525,9 +6657,26 @@
               </div>
             </div>
           </div>
+
+          <!-- BARRA INFERIOR FIJA EN MÓVIL PARA ACCIÓN A UNA MANO + NAVEGACIÓN RÁPIDA -->
+          <div class="mobile-ficha-sticky-cta">
+            ${canNavigateSiblings ? `<button type="button" class="btn js-ficha-prev" style="width:42px; padding:0; font-size:1.15rem;" aria-label="Juego anterior">‹</button>` : ''}
+            ${game.telegramUrl
+              ? `<a class="btn btn-telegram" style="flex:1; font-weight:800;" href="${escapeHtml(game.telegramUrl)}" target="_blank" rel="noopener noreferrer">✈️ Abrir en Telegram</a>`
+              : `<button type="button" id="mobStickyOwnedBtn" class="btn btn-primary" style="flex:1; font-weight:800;">${game.owned ? '✅ En mi colección' : '🛒 Marcar que lo tengo'}</button>`}
+            <button type="button" id="mobStickyFavBtn" class="btn" style="width:42px; padding:0; font-size:1.08rem;" aria-label="Favorito">${game.favorite ? '❤️' : '🤍'}</button>
+            ${canNavigateSiblings ? `<button type="button" class="btn js-ficha-next" style="width:42px; padding:0; font-size:1.15rem;" aria-label="Siguiente juego">›</button>` : ''}
+          </div>
         `;
 
         // Eventos internos del modal
+        modalDynamicRoot.querySelectorAll('.js-ficha-prev').forEach((b) => {
+          b.addEventListener('click', () => navigateModalRelative(-1));
+        });
+        modalDynamicRoot.querySelectorAll('.js-ficha-next').forEach((b) => {
+          b.addEventListener('click', () => navigateModalRelative(1));
+        });
+
         modalDynamicRoot.querySelector('#modalOwnedBtn').addEventListener('click', async () => {
           game.owned = !game.owned;
           game.updatedAt = Date.now();
@@ -5544,6 +6693,23 @@
           renderModalContents();
           renderShell();
           showToast(game.isVR ? 'Marcado como compatible con 🥽 VR' : 'Marcado como juego estándar (Sin VR)', 'info');
+        });
+
+        modalDynamicRoot.querySelector('#mobStickyOwnedBtn')?.addEventListener('click', async () => {
+          game.owned = !game.owned;
+          game.updatedAt = Date.now();
+          await persistSingleGame(game);
+          renderModalContents();
+          renderShell();
+          showToast(game.owned ? 'Marcado como: ✅ Lo tengo' : 'Marcado como: 🛒 No lo tengo', 'success');
+        });
+
+        modalDynamicRoot.querySelector('#mobStickyFavBtn')?.addEventListener('click', async () => {
+          game.favorite = !game.favorite;
+          game.updatedAt = Date.now();
+          await persistSingleGame(game);
+          renderModalContents();
+          renderShell();
         });
 
         modalDynamicRoot.querySelector('#modalFavBtn').addEventListener('click', async () => {
@@ -5874,15 +7040,48 @@
       // =========================================================================
       // 13. DELEGACIÓN GLOBAL DE EVENTOS Y BORRADOS PROTEGIDOS CON PIN 4 CIFRAS
       // =========================================================================
+      function renderLightboxFrame() {
+        if (!currentLightboxList.length) return;
+        lightboxImg.src = currentLightboxList[currentLightboxIndex];
+        if (currentLightboxList.length > 1 && lightboxHud && lightboxCounter) {
+          lightboxHud.style.display = 'flex';
+          lightboxCounter.textContent = `${currentLightboxIndex + 1} / ${currentLightboxList.length}`;
+        } else if (lightboxHud) {
+          lightboxHud.style.display = 'none';
+        }
+      }
+
+      function stepLightbox(delta) {
+        if (currentLightboxList.length <= 1) return;
+        currentLightboxIndex = (currentLightboxIndex + delta + currentLightboxList.length) % currentLightboxList.length;
+        renderLightboxFrame();
+      }
+
+      function closeLightbox() {
+        lightboxOverlay.classList.remove('open');
+        lightboxImg.style.transform = '';
+        lightboxImg.src = '';
+        currentLightboxList = [];
+      }
+
       function openLightbox(url) {
         if (!url) return;
-        lightboxImg.src = url;
+        const activeGame = resolveGame(currentModalUid) || resolveGame(selectedDesktopUid);
+        const shots = Array.isArray(activeGame?.screenshots) && activeGame.screenshots.includes(url)
+          ? activeGame.screenshots
+          : [url];
+        currentLightboxList = shots;
+        currentLightboxIndex = Math.max(0, shots.indexOf(url));
+        renderLightboxFrame();
         lightboxOverlay.classList.add('open');
       }
 
-      lightboxOverlay.addEventListener('click', () => {
-        lightboxOverlay.classList.remove('open');
-        lightboxImg.src = '';
+      btnLbPrev?.addEventListener('click', (e) => { e.stopPropagation(); stepLightbox(-1); });
+      btnLbNext?.addEventListener('click', (e) => { e.stopPropagation(); stepLightbox(1); });
+
+      lightboxOverlay.addEventListener('click', (e) => {
+        if (e.target.closest('#lightboxHud')) return;
+        closeLightbox();
       });
 
       // Clic en una opción del menú desplegable personalizado de interfaz
@@ -6038,8 +7237,24 @@
         const deskRow = e.target.closest('[data-select-desktop]');
         if (deskRow) {
           const uid = deskRow.getAttribute('data-select-desktop');
-          if (selectedDesktopUid === uid) openGameModal(uid, 'ficha');
-          else { selectedDesktopUid = uid; renderShell(); }
+          const isMobileViewport = window.innerWidth <= 768;
+          if (isMobileViewport) {
+            selectedDesktopUid = uid;
+            mobileDesktopInspectorOpen = true;
+            renderShell();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            if (selectedDesktopUid === uid) openGameModal(uid, 'ficha');
+            else { selectedDesktopUid = uid; renderShell(); }
+          }
+          return;
+        }
+
+        const chipPlat = e.target.closest('[data-chip-platform]');
+        if (chipPlat) {
+          activePlatform = chipPlat.getAttribute('data-chip-platform');
+          visibleLimit = PAGE_CHUNK;
+          renderShell();
           return;
         }
 
@@ -6109,6 +7324,14 @@
           const act = actionBtn.getAttribute('data-action');
           if (act === 'toggle-layout-menu') {
             openCustomLayoutMenu(actionBtn);
+          } else if (act === 'open-mobile-drawer') {
+            toggleMobileDrawer(true);
+          } else if (act === 'toggle-mobile-filters') {
+            mobileFiltersExpanded = !mobileFiltersExpanded;
+            renderShell();
+          } else if (act === 'desktop-mobile-back') {
+            mobileDesktopInspectorOpen = false;
+            renderShell();
           } else if (act === 'open-settings') {
             closeCustomLayoutMenu();
             openSettingsModal();
@@ -6197,6 +7420,107 @@
       // =========================================================================
       // 14. MODALES, TECLADO, GAMEPAD Y BORRADOS CON PIN DE 4 CIFRAS ALEATORIO
       // =========================================================================
+
+      // Eventos de Barra Inferior Móvil (Bottom Tab Bar) y Cajón Deslizable (Off-Canvas Drawer)
+      mobileDrawerBackdrop?.addEventListener('click', () => {
+        toggleMobileDrawer(false);
+        renderMobileChrome(getAvailableFacets(), (htmlEl.getAttribute('data-theme') || 'dark') === 'dark');
+      });
+
+      mobileBottomNav?.addEventListener('click', (e) => {
+        const secBtn = e.target.closest('[data-mob-section]');
+        if (secBtn) {
+          toggleMobileDrawer(false);
+          mobileDesktopInspectorOpen = false;
+          switchSection(secBtn.getAttribute('data-mob-section'));
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        const actBtn = e.target.closest('[data-mob-action]');
+        if (actBtn) {
+          const act = actBtn.getAttribute('data-mob-action');
+          if (act === 'toggle-drawer') {
+            toggleMobileDrawer();
+            renderMobileChrome(getAvailableFacets(), (htmlEl.getAttribute('data-theme') || 'dark') === 'dark');
+          } else if (act === 'open-settings') {
+            toggleMobileDrawer(false);
+            openSettingsModal();
+          }
+        }
+      });
+
+      mobileNavDrawer?.addEventListener('click', async (e) => {
+        const layBtn = e.target.closest('[data-mob-layout]');
+        if (layBtn) {
+          toggleMobileDrawer(false);
+          switchLayout(layBtn.getAttribute('data-mob-layout'));
+          return;
+        }
+
+        const platBtn = e.target.closest('[data-mob-platform]');
+        if (platBtn) {
+          activePlatform = platBtn.getAttribute('data-mob-platform');
+          activeSection = 'catalog';
+          mobileDesktopInspectorOpen = false;
+          visibleLimit = PAGE_CHUNK;
+          toggleMobileDrawer(false);
+          renderShell();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+
+        const stBtn = e.target.closest('[data-mob-status]');
+        if (stBtn) {
+          const next = stBtn.getAttribute('data-mob-status');
+          activeStatusFilter = activeStatusFilter === next ? 'ALL' : next;
+          activeSection = 'catalog';
+          mobileDesktopInspectorOpen = false;
+          visibleLimit = PAGE_CHUNK;
+          toggleMobileDrawer(false);
+          renderShell();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+
+        if (e.target.closest('[data-mob-reset]')) {
+          activePlatform = 'ALL';
+          activeGenre = 'ALL';
+          activeType = 'ALL';
+          activeVrFilter = 'ALL';
+          activeOwnershipFilter = 'ALL';
+          activeStatusFilter = 'ALL';
+          activeAlphaFilter = 'ALL';
+          searchQuery = '';
+          activeSection = 'catalog';
+          mobileDesktopInspectorOpen = false;
+          visibleLimit = PAGE_CHUNK;
+          toggleMobileDrawer(false);
+          renderShell();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+
+        const actBtn = e.target.closest('[data-mob-action]');
+        if (actBtn) {
+          const act = actBtn.getAttribute('data-mob-action');
+          if (act === 'close-drawer') {
+            toggleMobileDrawer(false);
+            renderMobileChrome(getAvailableFacets(), (htmlEl.getAttribute('data-theme') || 'dark') === 'dark');
+          } else if (act === 'toggle-theme') {
+            const curr = htmlEl.getAttribute('data-theme') || 'dark';
+            applyTheme(curr === 'dark' ? 'light' : 'dark');
+          } else if (act === 'smart-sync') {
+            toggleMobileDrawer(false);
+            await runAgileSmartSync();
+          } else if (act === 'random') {
+            toggleMobileDrawer(false);
+            const pool = getFilteredAndSortedGames();
+            if (!pool.length) showToast('No hay juegos en la vista actual.', 'info');
+            else openGameModal(pool[Math.floor(Math.random() * pool.length)]._uid, 'ficha');
+          }
+        }
+      });
+
       btnCloseModal.addEventListener('click', closeGameModal);
       gameModal.addEventListener('click', (e) => { if (e.target === gameModal) closeGameModal(); });
 
@@ -6209,16 +7533,33 @@
             closeCustomLayoutMenu();
             return;
           }
+          if (mobileDrawerOpen) {
+            toggleMobileDrawer(false);
+            return;
+          }
           if (pinSecurityModal.classList.contains('open')) {
             closePinModal();
           } else if (lightboxOverlay.classList.contains('open')) {
-            lightboxOverlay.classList.remove('open');
+            closeLightbox();
           } else if (gameModal.classList.contains('open')) {
             closeGameModal();
           } else if (settingsModal.classList.contains('open')) {
             closeSettingsModal();
           }
           return;
+        }
+
+        if (lightboxOverlay.classList.contains('open')) {
+          if (e.key === 'ArrowRight') { e.preventDefault(); stepLightbox(1); return; }
+          if (e.key === 'ArrowLeft')  { e.preventDefault(); stepLightbox(-1); return; }
+        }
+
+        if (gameModal.classList.contains('open') && !pinSecurityModal.classList.contains('open')) {
+          const activeTag = document.activeElement?.tagName;
+          if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && activeTag !== 'SELECT') {
+            if (e.key === 'ArrowRight') { e.preventDefault(); navigateModalRelative(1); return; }
+            if (e.key === 'ArrowLeft')  { e.preventDefault(); navigateModalRelative(-1); return; }
+          }
         }
 
         if (activeLayout === 'console' && activeSection === 'catalog' && !gameModal.classList.contains('open') && !settingsModal.classList.contains('open') && !pinSecurityModal.classList.contains('open')) {
@@ -6540,6 +7881,243 @@
       });
 
       btnCancelProcess.addEventListener('click', () => { cancelRequested = true; });
+
+
+      // =========================================================================
+      // 15. MOTOR DE GESTOS TÁCTILES NATIVOS (MÓVIL & TABLET)
+      //     - Swipe hacia abajo para cerrar fichas / configuración (Bottom Sheet)
+      //     - Swipe lateral (izquierda/derecha) para pasar al siguiente/anterior juego
+      //     - Swipe en cajón lateral (abrir desde borde / cerrar deslizando) y Lightbox
+      // =========================================================================
+      function hideSwipeEdgeIndicator() {
+        if (!swipeEdgeIndicator) return;
+        swipeEdgeIndicator.classList.remove('visible', 'left', 'right');
+      }
+
+      function showSwipeEdgeIndicator(side, labelText) {
+        if (!swipeEdgeIndicator) return;
+        swipeEdgeIndicator.className = `swipe-edge-indicator ${side} visible`;
+        swipeEdgeIndicator.textContent = labelText;
+      }
+
+      function hasHorizontalScrollableAncestor(el, stopAt) {
+        let node = el;
+        while (node && node !== stopAt && node !== document.body) {
+          if (node.tagName === 'INPUT' || node.tagName === 'TEXTAREA' || node.tagName === 'SELECT') {
+            return true;
+          }
+          if (node.scrollWidth > node.clientWidth + 6) {
+            const style = window.getComputedStyle(node);
+            if (style.overflowX === 'auto' || style.overflowX === 'scroll') {
+              return true;
+            }
+          }
+          node = node.parentElement;
+        }
+        return false;
+      }
+
+      // A) Gestos en Modales (gameModal: Swipe-Down + Swipe-Lateral | settingsModal: Swipe-Down)
+      function attachBottomSheetAndFichaGestures(overlayEl, onCloseFn, allowHorizontalGameSwipe = false) {
+        if (!overlayEl) return;
+        const card = overlayEl.querySelector('.modal-card');
+        if (!card) return;
+
+        let startX = 0;
+        let startY = 0;
+        let startTime = 0;
+        let startScrollTop = 0;
+        let startedOnHeaderHandle = false;
+        let blockedHorizontal = false;
+        let gestureAxis = null; // 'y' | 'x' | 'ignore'
+        let currentDx = 0;
+        let currentDy = 0;
+
+        card.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1 || pinSecurityModal.classList.contains('open') || lightboxOverlay.classList.contains('open')) {
+            gestureAxis = 'ignore';
+            return;
+          }
+          const t = e.touches[0];
+          startX = t.clientX;
+          startY = t.clientY;
+          startTime = performance.now();
+          startScrollTop = card.scrollTop;
+          currentDx = 0;
+          currentDy = 0;
+          gestureAxis = null;
+
+          // Detectar si tocó la zona superior del Bottom Sheet (tirador, banner o cabecera)
+          const rect = card.getBoundingClientRect();
+          startedOnHeaderHandle = (t.clientY - rect.top < 88) || Boolean(e.target.closest('.modal-banner, .modal-header-strip'));
+          blockedHorizontal = !allowHorizontalGameSwipe || hasHorizontalScrollableAncestor(e.target, card);
+        }, { passive: true });
+
+        card.addEventListener('touchmove', (e) => {
+          if (gestureAxis === 'ignore' || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          const dx = t.clientX - startX;
+          const dy = t.clientY - startY;
+
+          if (!gestureAxis) {
+            if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+
+            // Prioridad 1: Swipe horizontal entre juegos
+            if (!blockedHorizontal && Math.abs(dx) > 16 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+              const navList = getCurrentNavigableGames();
+              if (navList.length > 1) {
+                gestureAxis = 'x';
+                card.style.transition = 'none';
+              } else {
+                gestureAxis = 'ignore';
+                return;
+              }
+            } else if (
+              window.innerWidth <= 768 &&
+              dy > 12 &&
+              dy > Math.abs(dx) * 1.25 &&
+              (startScrollTop <= 2 || startedOnHeaderHandle)
+            ) {
+              // Prioridad 2: Swipe hacia abajo para cerrar Bottom Sheet en móvil
+              gestureAxis = 'y';
+              card.style.transition = 'none';
+            } else {
+              gestureAxis = 'ignore';
+              return;
+            }
+          }
+
+          if (gestureAxis === 'y') {
+            if (dy <= 0) {
+              currentDy = 0;
+              card.style.transform = '';
+              return;
+            }
+            if (e.cancelable) e.preventDefault();
+            currentDy = dy;
+            // Resistencia elástica suave
+            const dampedY = dy < 160 ? dy : 160 + (dy - 160) * 0.45;
+            card.style.transform = `translateY(${Math.round(dampedY)}px)`;
+          } else if (gestureAxis === 'x') {
+            if (e.cancelable) e.preventDefault();
+            currentDx = dx;
+            const dampedX = Math.max(-95, Math.min(95, dx * 0.42));
+            card.style.transform = `translateX(${Math.round(dampedX)}px)`;
+
+            const navList = getCurrentNavigableGames();
+            const currIdx = navList.findIndex((g) => g._uid === currentModalUid);
+            if (navList.length > 1 && currIdx !== -1 && Math.abs(dx) > 42) {
+              if (dx < 0) {
+                const nextG = navList[(currIdx + 1) % navList.length];
+                showSwipeEdgeIndicator('right', `${nextG.title} ›`);
+              } else {
+                const prevG = navList[(currIdx - 1 + navList.length) % navList.length];
+                showSwipeEdgeIndicator('left', `‹ ${prevG.title}`);
+              }
+            } else {
+              hideSwipeEdgeIndicator();
+            }
+          }
+        }, { passive: false });
+
+        function finishModalTouch() {
+          hideSwipeEdgeIndicator();
+          if (!gestureAxis || gestureAxis === 'ignore') {
+            gestureAxis = null;
+            return;
+          }
+          const elapsed = Math.max(1, performance.now() - startTime);
+
+          if (gestureAxis === 'y') {
+            const vy = currentDy / elapsed; // px/ms
+            const shouldDismiss = currentDy > 105 || (currentDy > 45 && vy > 0.58);
+            if (shouldDismiss) {
+              card.style.transition = 'transform 0.18s ease-in';
+              card.style.transform = 'translateY(105%)';
+              setTimeout(() => {
+                onCloseFn();
+              }, 175);
+            } else {
+              card.style.transition = 'transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1)';
+              card.style.transform = '';
+            }
+          } else if (gestureAxis === 'x') {
+            const vx = Math.abs(currentDx) / elapsed;
+            const shouldSwitch = Math.abs(currentDx) >= 68 || (Math.abs(currentDx) >= 38 && vx > 0.52);
+            card.style.transition = 'transform 0.16s ease-out';
+            card.style.transform = '';
+            if (shouldSwitch) {
+              navigateModalRelative(currentDx < 0 ? 1 : -1);
+            }
+          }
+
+          gestureAxis = null;
+          currentDx = 0;
+          currentDy = 0;
+        }
+
+        card.addEventListener('touchend', finishModalTouch, { passive: true });
+        card.addEventListener('touchcancel', finishModalTouch, { passive: true });
+      }
+
+      attachBottomSheetAndFichaGestures(gameModal, closeGameModal, true);
+      attachBottomSheetAndFichaGestures(settingsModal, closeSettingsModal, false);
+
+      // B) Gestos en Visor Lightbox (Swipe abajo para cerrar, Swipe izquierda/derecha para pasar capturas)
+      (() => {
+        let lbStartX = 0;
+        let lbStartY = 0;
+        lightboxOverlay?.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
+          lbStartX = e.touches[0].clientX;
+          lbStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        lightboxOverlay?.addEventListener('touchend', (e) => {
+          if (!lightboxOverlay.classList.contains('open') || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - lbStartX;
+          const dy = e.changedTouches[0].clientY - lbStartY;
+          if (Math.abs(dy) > 75 && Math.abs(dy) > Math.abs(dx) * 1.3 && dy > 0) {
+            closeLightbox();
+          } else if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+            stepLightbox(dx < 0 ? 1 : -1);
+          }
+        }, { passive: true });
+      })();
+
+      // C) Gestos en Cajón Lateral Móvil (Swipe izquierda para cerrarlo / Swipe desde borde izquierdo para abrirlo)
+      (() => {
+        let drStartX = 0;
+        let drStartY = 0;
+        let edgeCandidate = false;
+
+        document.addEventListener('touchstart', (e) => {
+          if (window.innerWidth > 768 || e.touches.length !== 1) {
+            edgeCandidate = false;
+            return;
+          }
+          drStartX = e.touches[0].clientX;
+          drStartY = e.touches[0].clientY;
+          const anyModalOpen = gameModal.classList.contains('open') || settingsModal.classList.contains('open') || lightboxOverlay.classList.contains('open') || pinSecurityModal.classList.contains('open');
+          edgeCandidate = !anyModalOpen && ((!mobileDrawerOpen && drStartX <= 22) || mobileDrawerOpen);
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+          if (!edgeCandidate || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - drStartX;
+          const dy = e.changedTouches[0].clientY - drStartY;
+          if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            if (!mobileDrawerOpen && dx > 60) {
+              toggleMobileDrawer(true);
+              renderMobileChrome(getAvailableFacets(), (htmlEl.getAttribute('data-theme') || 'dark') === 'dark');
+            } else if (mobileDrawerOpen && dx < -60) {
+              toggleMobileDrawer(false);
+              renderMobileChrome(getAvailableFacets(), (htmlEl.getAttribute('data-theme') || 'dark') === 'dark');
+            }
+          }
+          edgeCandidate = false;
+        }, { passive: true });
+      })();
 
       // Registro PWA relativo
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

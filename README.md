@@ -17,3 +17,16 @@ Aplicación web **100% Client-Side** e instalable como **PWA** para gestionar tu
    - Todo borrado o restablecimiento (*Borrar Todos los Juegos*, *Borrar APIs y Proxy*, *Reset Completo de la Web* y *Eliminar ficha individual*) abre una ventana emergente compacta que exige introducir un código aleatorio de 4 dígitos.
 6. **Tarjetas limpias y Botón `⚙️ Configuración` / `⚙️ Config`:**
    - Eliminada la palabra *Backup* de todas las tarjetas de juegos y unificado el botón de acceso a ajustes como **Configuración** / **Config**.
+
+## 📱 Optimización Móvil Tipo App Nativa (v3.3)
+
+- **Bottom Tab Bar + Cajón Lateral (*Off-Canvas Drawer*):** Navegación fija al pulgar con soporte `safe-area-inset-bottom` y cajón lateral deslizable (`☰`) para consolas, estados y cambio de interfaz sin apilar menús sobre el catálogo.
+- **Multifiltro Plegable:** Chips horizontales táctiles de acceso rápido y bandeja desplegable **`🌪️ Filtros (N)`** bajo demanda.
+- **Modales en *Bottom Sheet* (`93dvh`):** Fichas de juegos con cabecera/pestañas fijas y botón principal **✈️ Abrir en Telegram** anclado en la base para uso a una mano.
+- **Adaptación Táctil de los 6 Temas y Anti-Zoom iOS:** Flujo Lista → Inspector con botón `← Volver` en *Desktop*, centrado magnético `scroll-snap` en *GamesList OS* y *GAMESLIST+*, inputs a `16px` sin zoom forzado en iPhone y PWA a pantalla completa (`viewport-fit=cover`).
+
+## 👆 Gestos Táctiles Nativos (v3.4)
+
+- **Swipe hacia abajo en *Bottom Sheet*:** Desliza hacia abajo desde la cabecera o con la ficha arriba del todo para cerrar suavemente cualquier ficha o el panel de Configuración con respuesta elástica.
+- **Swipe lateral (`←` / `→`) entre juegos:** Desliza a izquierda o derecha dentro de cualquier ficha para pasar al siguiente o anterior juego de tu lista activa sin salir del modal (incluye indicador flotante del título entrante, píldora `N / Total` y soporte con flechas del teclado en PC).
+- **Gestos en Cajón Lateral y Capturas:** Desliza desde el borde izquierdo de la pantalla para abrir el menú móvil (`☰`), hacia la izquierda para cerrarlo, y desliza lateralmente o hacia abajo en el visor *Lightbox* para recorrer capturas o cerrarlo.
