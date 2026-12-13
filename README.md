@@ -30,3 +30,10 @@ Aplicación web **100% Client-Side** e instalable como **PWA** para gestionar tu
 - **Swipe hacia abajo en *Bottom Sheet*:** Desliza hacia abajo desde la cabecera o con la ficha arriba del todo para cerrar suavemente cualquier ficha o el panel de Configuración con respuesta elástica.
 - **Swipe lateral (`←` / `→`) entre juegos:** Desliza a izquierda o derecha dentro de cualquier ficha para pasar al siguiente o anterior juego de tu lista activa sin salir del modal (incluye indicador flotante del título entrante, píldora `N / Total` y soporte con flechas del teclado en PC).
 - **Gestos en Cajón Lateral y Capturas:** Desliza desde el borde izquierdo de la pantalla para abrir el menú móvil (`☰`), hacia la izquierda para cerrarlo, y desliza lateralmente o hacia abajo en el visor *Lightbox* para recorrer capturas o cerrarlo.
+
+## ☁️ Sincronización Cifrada PC ↔ Móvil (Cloudflare Worker + KV + AES-256-GCM) (v3.5)
+
+- **Doble Cerradura Zero-Knowledge:**
+  1. **Cerradura en el Borde (Cloudflare Worker):** Cabecera `X-Sync-Token` validada en tiempo constante contra tu secreto `SYNC_SECRET` en Cloudflare + soporte opcional `ALLOWED_ORIGIN`.
+  2. **Cerradura en tu Dispositivo (Web Crypto API):** Derivación `PBKDF2-SHA256` (`250.000` iteraciones) + cifrado autenticado **`AES-256-GCM`** con `salt` e `IV` aleatorios en cada sincronización. Tu Contraseña Maestra jamás se transmite por la red y Cloudflare KV solo almacena texto cifrado indescifrable.
+- **Fusión Inteligente Bidireccional (*Smart Merge*) + Respaldo Previo KV:** Combina juegos nuevos y ediciones por marca de tiempo `updatedAt`, sincroniza bajas individuales (*tombstones*) y conserva automáticamente la versión anterior (`gameslist_vault_v1_prev`) en Cloudflare KV.

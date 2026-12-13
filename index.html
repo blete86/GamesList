@@ -3162,6 +3162,75 @@
       }
     }
 
+
+    /* =========================================================================
+       14. BÓVEDA EN LA NUBE CIFRADA E2EE (CLOUDFLARE WORKER + KV + AES-256-GCM)
+       ========================================================================= */
+    .cloud-sync-panel {
+      margin: 0 1.5rem 1.15rem;
+      padding: 1.15rem 1.25rem;
+      border-radius: 14px;
+      border: 1px solid rgba(6, 182, 212, 0.38);
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.08), rgba(79, 70, 229, 0.07));
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .cloud-sync-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .cloud-sync-status {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+    .cloud-sync-status.ready {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: var(--success);
+    }
+    .cloud-sync-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.75rem;
+    }
+    .cloud-sync-checks {
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+    .cloud-sync-checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .cloud-sync-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      padding-top: 0.25rem;
+    }
+    @media (max-width: 768px) {
+      .cloud-sync-panel {
+        margin: 0 1rem 1rem;
+        padding: 1rem;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -3282,6 +3351,58 @@
         </div>
       </div>
 
+      <!-- Bloque 3: Sincronización Cifrada PC ↔ Móvil (Cloudflare Worker + KV + AES-256-GCM) -->
+      <div class="cloud-sync-panel">
+        <div class="cloud-sync-header">
+          <div>
+            <h3 style="font-size: 0.96rem; font-weight: 800; display:flex; align-items:center; gap:0.45rem;">
+              <span>☁️ 3. Sincronización Cifrada PC ↔ Móvil (Zero-Knowledge AES-256)</span>
+            </h3>
+            <p style="font-size: 0.76rem; color: var(--text-secondary); margin-top: 0.14rem;">
+              Tus juegos, estados y enlaces se cifran en tu dispositivo antes de enviarse a Cloudflare KV. Ni Cloudflare ni terceros pueden leerlos.
+            </p>
+          </div>
+          <span id="cloudSyncStatusBadge" class="cloud-sync-status">Sin sincronizar</span>
+        </div>
+
+        <div class="cloud-sync-grid">
+          <div class="field-group">
+            <label class="field-label" for="inputSyncToken">
+              <span>Cerradura 1: Token del Worker (<code>SYNC_SECRET</code>)</span>
+            </label>
+            <input id="inputSyncToken" class="input" type="password" placeholder="El secreto configurado en tu Cloudflare Worker..." autocomplete="off" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="inputMasterPass">
+              <span>Cerradura 2: Contraseña Maestra (Cifrado AES-256)</span>
+            </label>
+            <input id="inputMasterPass" class="input" type="password" placeholder="Mínimo 8 caracteres (jamás sale de tu navegador)..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="cloud-sync-checks">
+          <label>
+            <input id="chkRememberMaster" type="checkbox" checked />
+            <span>Recordar Contraseña Maestra en este dispositivo</span>
+          </label>
+          <label>
+            <input id="chkSyncApiKeys" type="checkbox" checked />
+            <span>Incluir también mis claves API (SteamGridDB / RAWG) en el paquete cifrado</span>
+          </label>
+          <button id="btnToggleCloudSecrets" class="btn btn-sm" type="button" style="margin-left:auto;">👁️ Ver claves</button>
+        </div>
+
+        <div class="cloud-sync-actions">
+          <button id="btnSaveCloudConfig" class="btn" type="button">💾 Guardar Credenciales</button>
+          <button id="btnTestCloudVault" class="btn" type="button">🩺 Diagnosticar Bóveda KV</button>
+          <button id="btnCloudSmartSync" class="btn btn-primary" type="button">☁️ Sincronizar Ahora (Fusión PC ↔ Móvil)</button>
+          <button id="btnCloudForcePush" class="btn btn-sm" type="button" title="Sobrescribe la nube con los datos de este dispositivo">⬆️ Forzar Subida</button>
+          <button id="btnCloudForcePull" class="btn btn-sm" type="button" title="Reemplaza este dispositivo con la copia de la nube">⬇️ Forzar Descarga</button>
+          <button id="btnCloudRestorePrev" class="btn btn-sm" type="button" title="Recupera la versión anterior guardada automáticamente en KV">⏪ Copia Previa KV</button>
+        </div>
+      </div>
+
       <!-- Zona inferior de Restablecimiento Completo de la Web -->
       <div style="margin: 0 1.5rem 1.4rem; padding: 0.95rem 1.15rem; border-radius: 12px; border: 1px solid rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.07); display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
         <div>
@@ -3363,7 +3484,13 @@
         THEME: `${STORAGE_PREFIX}theme`,
         LAYOUT: `${STORAGE_PREFIX}layout`,
         STUDIO_VIEW: `${STORAGE_PREFIX}studio_view`,
-        SECTION: `${STORAGE_PREFIX}section`
+        SECTION: `${STORAGE_PREFIX}section`,
+        SYNC_TOKEN: `${STORAGE_PREFIX}sync_token`,
+        SYNC_PASS: `${STORAGE_PREFIX}sync_master_pass`,
+        SYNC_REMEMBER: `${STORAGE_PREFIX}sync_remember_pass`,
+        SYNC_INC_APIS: `${STORAGE_PREFIX}sync_include_apis`,
+        SYNC_LAST: `${STORAGE_PREFIX}sync_last_iso`,
+        TOMBSTONES: `${STORAGE_PREFIX}deleted_tombstones`
       };
 
       const OLD_GAMESLIST_ONLY_KEYS = [
@@ -3513,6 +3640,21 @@
       const inputJsonFile = document.getElementById('inputJsonFile');
       const btnClearGames = document.getElementById('btnClearGames');
       const btnFullReset = document.getElementById('btnFullReset');
+
+      const cloudSyncStatusBadge = document.getElementById('cloudSyncStatusBadge');
+      const inputSyncToken = document.getElementById('inputSyncToken');
+      const inputMasterPass = document.getElementById('inputMasterPass');
+      const chkRememberMaster = document.getElementById('chkRememberMaster');
+      const chkSyncApiKeys = document.getElementById('chkSyncApiKeys');
+      const btnToggleCloudSecrets = document.getElementById('btnToggleCloudSecrets');
+      const btnSaveCloudConfig = document.getElementById('btnSaveCloudConfig');
+      const btnTestCloudVault = document.getElementById('btnTestCloudVault');
+      const btnCloudSmartSync = document.getElementById('btnCloudSmartSync');
+      const btnCloudForcePush = document.getElementById('btnCloudForcePush');
+      const btnCloudForcePull = document.getElementById('btnCloudForcePull');
+      const btnCloudRestorePrev = document.getElementById('btnCloudRestorePrev');
+      let sessionMasterPass = '';
+      let isCloudSyncing = false;
 
       const gameModal = document.getElementById('gameModal');
       const btnCloseModal = document.getElementById('btnCloseModal');
@@ -3855,6 +3997,18 @@
         inputRawgKey.value = localStorage.getItem(STORAGE_KEYS.RAWG) || '';
         inputWorkerUrl.value = localStorage.getItem(STORAGE_KEYS.WORKER) || '';
 
+        if (inputSyncToken) inputSyncToken.value = localStorage.getItem(STORAGE_KEYS.SYNC_TOKEN) || '';
+        const remFlag = localStorage.getItem(STORAGE_KEYS.SYNC_REMEMBER);
+        if (chkRememberMaster) chkRememberMaster.checked = remFlag !== '0';
+        const incApisFlag = localStorage.getItem(STORAGE_KEYS.SYNC_INC_APIS);
+        if (chkSyncApiKeys) chkSyncApiKeys.checked = incApisFlag !== '0';
+        const storedPass = localStorage.getItem(STORAGE_KEYS.SYNC_PASS) || '';
+        if (storedPass && (!chkRememberMaster || chkRememberMaster.checked)) {
+          sessionMasterPass = storedPass;
+          if (inputMasterPass) inputMasterPass.value = storedPass;
+        }
+        refreshCloudSyncBadge();
+
         gamesMap = {};
         gamesByUid.clear();
         uidCounter = 1;
@@ -4040,8 +4194,9 @@
             </div>
 
             <div class="mob-drawer-sec">⚡ Acciones Rápidas</div>
-            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.4rem; padding:0.15rem 0.85rem;">
-              <button type="button" class="btn btn-sm" data-mob-action="smart-sync">🔄 Sync</button>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.4rem; padding:0.15rem 0.85rem;">
+              <button type="button" class="btn btn-sm btn-primary" data-mob-action="cloud-sync">☁️ Cloud Sync</button>
+              <button type="button" class="btn btn-sm" data-mob-action="smart-sync">🔄 Completar</button>
               <button type="button" class="btn btn-sm" data-mob-action="random">🎲 Azar</button>
               <button type="button" class="btn btn-sm" data-mob-action="toggle-theme">${isDark ? '☀️ Claro' : '🌙 Oscuro'}</button>
             </div>
@@ -4914,7 +5069,10 @@
               <div class="studio-sidebar-footer">
                 <div style="font-size:0.7rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; padding:0 0.2rem;">Arquitectura Visual</div>
                 ${buildLayoutSelectHtml('width:100%;')}
-                <button class="btn btn-primary" type="button" data-action="open-settings" style="width:100%;">⚙️ Configuración</button>
+                <div style="display:grid; grid-template-columns:1fr auto; gap:0.4rem;">
+                  <button class="btn btn-primary" type="button" data-action="open-settings">⚙️ Configuración</button>
+                  <button class="btn" type="button" data-action="cloud-sync" title="Sincronización Cifrada PC ↔ Móvil (Cloudflare KV)">☁️ Nube</button>
+                </div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.4rem;">
                   <button class="btn btn-sm" type="button" data-action="smart-sync" title="Revisa y completa ágilmente portadas, HLTB o metadatos faltantes">🔄 Actualizar</button>
                   <button class="btn btn-sm" type="button" data-action="toggle-theme">${isDark ? '☀️ Claro' : '🌙 Oscuro'}</button>
@@ -5036,6 +5194,7 @@
             <nav class="neon-bottom-dock" aria-label="Dock de acciones Cyber">
               ${buildLayoutSelectHtml('border-radius:999px; font-size:0.76rem; padding:0.34rem 0.65rem;')}
               <button class="btn btn-primary btn-sm" type="button" data-action="open-settings" style="border-radius:999px;">⚙️ Config</button>
+              <button class="btn btn-sm" type="button" data-action="cloud-sync" style="border-radius:999px; border-color:#22d3ee; color:#22d3ee;" title="Sincronizar Bóveda Cifrada PC ↔ Móvil">☁️ Cloud</button>
               <button class="btn btn-sm" type="button" data-action="smart-sync" style="border-radius:999px;">🔄 Sync</button>
               <button class="btn btn-sm" type="button" data-action="random" style="border-radius:999px;">🎲 Random</button>
               <button class="btn btn-sm" type="button" data-action="toggle-theme" style="border-radius:999px;">${isDark ? '☀️' : '🌙'}</button>
@@ -5169,6 +5328,7 @@
                   <span>GamesList Desktop</span>
                 </div>
                 <button class="btn btn-sm btn-primary" type="button" data-action="open-settings">⚙️ Config</button>
+                <button class="btn btn-sm" type="button" data-action="cloud-sync" title="Sincronización Cifrada PC ↔ Móvil">☁️ Cloud</button>
                 <button class="btn btn-sm" type="button" data-action="smart-sync">🔄 Actualizar</button>
                 <button class="btn btn-sm" type="button" data-action="random">🎲</button>
                 ${buildSectionTabsHtml('padding:0.12rem;')}
@@ -5288,6 +5448,7 @@
               <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
                 <input class="input js-global-search" type="search" value="${escapeHtml(searchQuery)}" placeholder="Buscar título, VR, género..." style="width:190px; background:rgba(0,0,0,0.68); color:#fff; border-color:rgba(255,255,255,0.25); padding:0.34rem 0.7rem;" />
                 ${buildLayoutSelectHtml('background-color:rgba(15,15,20,0.85); color:#f8fafc; border-color:rgba(255,255,255,0.25); padding:0.34rem 0.55rem; font-size:0.76rem;')}
+                <button class="btn btn-sm" type="button" data-action="cloud-sync" style="background:rgba(0,0,0,0.68); color:#38bdf8;" title="Sincronización Cifrada PC ↔ Móvil">☁️</button>
                 <button class="btn btn-sm" type="button" data-action="smart-sync" style="background:rgba(0,0,0,0.68); color:#fff;" title="Actualizar datos faltantes">🔄</button>
                 <button class="btn btn-sm btn-primary" type="button" data-action="open-settings">⚙️ Configuración</button>
                 <button class="btn btn-sm" type="button" data-action="toggle-theme" style="background:rgba(0,0,0,0.68); color:#fff;">${isDark ? '☀️' : '🌙'}</button>
@@ -5368,7 +5529,10 @@
 
               <div style="margin-top:auto; padding-top:0.85rem; border-top:1px solid var(--border-subtle); display:flex; flex-direction:column; gap:0.42rem;">
                 ${buildLayoutSelectHtml('width:100%; font-size:0.76rem;')}
-                <button class="btn btn-sm btn-primary" type="button" data-action="open-settings" style="background:#e5a00d; color:#0b0f19; font-weight:800;">⚙️ Configuración</button>
+                <div style="display:grid; grid-template-columns:1fr auto; gap:0.35rem;">
+                  <button class="btn btn-sm btn-primary" type="button" data-action="open-settings" style="background:#e5a00d; color:#0b0f19; font-weight:800;">⚙️ Configuración</button>
+                  <button class="btn btn-sm" type="button" data-action="cloud-sync" title="Sincronizar Nube Cifrada">☁️</button>
+                </div>
                 <div style="display:flex; gap:0.35rem;">
                   <button class="btn btn-sm" type="button" data-action="smart-sync" style="flex:1;">🔄 Actualizar</button>
                   <button class="btn btn-sm" type="button" data-action="random">🎲</button>
@@ -5495,6 +5659,7 @@
               </div>
               <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
                 <button class="os-prompt-btn" type="button" data-action="random">🎲 Azar</button>
+                <button class="os-prompt-btn" type="button" data-action="cloud-sync" style="border-color:rgba(34,211,238,0.5);">☁️ Cloud</button>
                 <button class="os-prompt-btn" type="button" data-action="open-settings">⚙️ Config</button>
                 <button class="os-prompt-btn" type="button" data-action="smart-sync">🔄 Sync</button>
               </div>
@@ -5775,6 +5940,7 @@
         }
 
         // Crear inmediatamente la ficha preliminar (por defecto owned: false si no procede de un .txt)
+        clearDeletedTombstone(uniqueKey);
         const draft = indexGameRecord({
           key: uniqueKey,
           title,
@@ -6199,6 +6365,7 @@
 
         for (const item of entries) {
           const uniqueKey = buildUniqueKey(platform, item.title);
+          clearDeletedTombstone(uniqueKey);
           // Si antes lo había añadido como "No lo tengo" en la lista de deseos y ahora sube el .txt, pasa automáticamente a "Lo tengo"
           const existing = gamesMap[uniqueKey];
           if (existing && existing.metadataComplete && existing.cover) {
@@ -6733,6 +6900,7 @@
             `Eliminar "${game.title}"`,
             'Introduce el número aleatorio de 4 cifras para borrar esta ficha de tu biblioteca:',
             async () => {
+              recordDeletedTombstone(game.key);
               delete gamesMap[game.key];
               gamesByUid.delete(game._uid);
               await idbDeleteOne(game.key);
@@ -7356,6 +7524,8 @@
             const pool = getFilteredAndSortedGames();
             if (!pool.length) showToast('No hay juegos en la vista actual.', 'info');
             else openGameModal(pool[Math.floor(Math.random() * pool.length)]._uid, 'ficha');
+          } else if (act === 'cloud-sync') {
+            await runEncryptedCloudSync('merge');
           } else if (act === 'smart-sync' || act === 'reload') {
             await runAgileSmartSync();
           } else if (act === 'load-more') {
@@ -7509,6 +7679,9 @@
           } else if (act === 'toggle-theme') {
             const curr = htmlEl.getAttribute('data-theme') || 'dark';
             applyTheme(curr === 'dark' ? 'light' : 'dark');
+          } else if (act === 'cloud-sync') {
+            toggleMobileDrawer(false);
+            await runEncryptedCloudSync('merge');
           } else if (act === 'smart-sync') {
             toggleMobileDrawer(false);
             await runAgileSmartSync();
@@ -7746,9 +7919,13 @@
           localStorage.getItem(STORAGE_KEYS.SGDB) ||
           localStorage.getItem(STORAGE_KEYS.RAWG) ||
           localStorage.getItem(STORAGE_KEYS.WORKER) ||
+          localStorage.getItem(STORAGE_KEYS.SYNC_TOKEN) ||
+          localStorage.getItem(STORAGE_KEYS.SYNC_PASS) ||
           inputSgdbKey.value.trim() ||
           inputRawgKey.value.trim() ||
-          inputWorkerUrl.value.trim()
+          inputWorkerUrl.value.trim() ||
+          inputSyncToken?.value.trim() ||
+          inputMasterPass?.value.trim()
         );
         if (!hasAny) {
           showToast('No hay claves API ni Micro-Proxy guardados.', 'info');
@@ -7762,10 +7939,16 @@
             localStorage.removeItem(STORAGE_KEYS.SGDB);
             localStorage.removeItem(STORAGE_KEYS.RAWG);
             localStorage.removeItem(STORAGE_KEYS.WORKER);
+            localStorage.removeItem(STORAGE_KEYS.SYNC_TOKEN);
+            localStorage.removeItem(STORAGE_KEYS.SYNC_PASS);
+            sessionMasterPass = '';
 
             inputSgdbKey.value = '';
             inputRawgKey.value = '';
             inputWorkerUrl.value = '';
+            if (inputSyncToken) { inputSyncToken.value = ''; inputSyncToken.type = 'password'; }
+            if (inputMasterPass) { inputMasterPass.value = ''; inputMasterPass.type = 'password'; }
+            refreshCloudSyncBadge();
             inputSgdbKey.type = 'password';
             inputRawgKey.type = 'password';
 
@@ -7861,10 +8044,14 @@
             activeLayout = 'studio';
             activeSection = 'catalog';
 
+            sessionMasterPass = '';
             inputSgdbKey.value = '';
             inputRawgKey.value = '';
             inputWorkerUrl.value = '';
             inputTxtFile.value = '';
+            if (inputSyncToken) { inputSyncToken.value = ''; inputSyncToken.type = 'password'; }
+            if (inputMasterPass) { inputMasterPass.value = ''; inputMasterPass.type = 'password'; }
+            refreshCloudSyncBadge();
             inputSgdbKey.type = 'password';
             inputRawgKey.type = 'password';
 
@@ -8118,6 +8305,615 @@
           edgeCandidate = false;
         }, { passive: true });
       })();
+
+
+      // =========================================================================
+      // 16. MOTOR CRIPTOGRÁFICO ZERO-KNOWLEDGE (WEB CRYPTO PBKDF2 + AES-256-GCM)
+      //     Y FUSIÓN INTELIGENTE PC ↔ MÓVIL CON CLOUDFLARE WORKER + KV
+      // =========================================================================
+      const PBKDF2_ITERATIONS = 250000;
+
+      function loadDeletedTombstones() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.TOMBSTONES);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+        } catch {
+          return {};
+        }
+      }
+
+      function saveDeletedTombstones(mapObj) {
+        try {
+          // Conservar únicamente las últimas 2000 bajas para que sea ultraligero
+          const entries = Object.entries(mapObj)
+            .sort((a, b) => (b[1] || 0) - (a[1] || 0))
+            .slice(0, 2000);
+          localStorage.setItem(STORAGE_KEYS.TOMBSTONES, JSON.stringify(Object.fromEntries(entries)));
+        } catch {}
+      }
+
+      function recordDeletedTombstone(gameKey) {
+        if (!gameKey) return;
+        const map = loadDeletedTombstones();
+        map[gameKey] = Date.now();
+        saveDeletedTombstones(map);
+      }
+
+      function clearDeletedTombstone(gameKey) {
+        if (!gameKey) return;
+        const map = loadDeletedTombstones();
+        if (map[gameKey]) {
+          delete map[gameKey];
+          saveDeletedTombstones(map);
+        }
+      }
+
+      function refreshCloudSyncBadge() {
+        if (!cloudSyncStatusBadge) return;
+        const workerUrl = getCleanWorkerUrl();
+        const hasToken = Boolean((localStorage.getItem(STORAGE_KEYS.SYNC_TOKEN) || inputSyncToken?.value || '').trim());
+        const lastIso = localStorage.getItem(STORAGE_KEYS.SYNC_LAST) || '';
+
+        if (workerUrl && hasToken) {
+          cloudSyncStatusBadge.classList.add('ready');
+          if (lastIso) {
+            const d = new Date(lastIso);
+            const fmt = isNaN(d.getTime()) ? lastIso : d.toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+            cloudSyncStatusBadge.textContent = `🔒 Cifrado Activo • Últ. Sync: ${fmt}`;
+          } else {
+            cloudSyncStatusBadge.textContent = '🔒 Bóveda Lista para Sincronizar';
+          }
+        } else {
+          cloudSyncStatusBadge.classList.remove('ready');
+          cloudSyncStatusBadge.textContent = 'Configuración pendiente';
+        }
+      }
+
+      function bytesToBase64(bytes) {
+        let binary = '';
+        const chunkSize = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          const sub = bytes.subarray(i, i + chunkSize);
+          binary += String.fromCharCode.apply(null, sub);
+        }
+        return btoa(binary);
+      }
+
+      function base64ToBytes(b64) {
+        const binary = atob(b64);
+        const len = binary.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return bytes;
+      }
+
+      async function deriveAesGcmKey(masterPassword, saltBytes, iterations = PBKDF2_ITERATIONS) {
+        if (!window.crypto || !window.crypto.subtle) {
+          throw new Error('Web Crypto API requiere contexto seguro (HTTPS o localhost).');
+        }
+        const enc = new TextEncoder();
+        const keyMaterial = await crypto.subtle.importKey(
+          'raw',
+          enc.encode(masterPassword),
+          { name: 'PBKDF2' },
+          false,
+          ['deriveKey']
+        );
+        return crypto.subtle.deriveKey(
+          {
+            name: 'PBKDF2',
+            salt: saltBytes,
+            iterations,
+            hash: 'SHA-256'
+          },
+          keyMaterial,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      }
+
+      async function encryptVaultPayload(plainObject, masterPassword) {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const aesKey = await deriveAesGcmKey(masterPassword, salt, PBKDF2_ITERATIONS);
+
+        const enc = new TextEncoder();
+        const plainBytes = enc.encode(JSON.stringify(plainObject));
+        const cipherBuffer = await crypto.subtle.encrypt(
+          { name: 'AES-GCM', iv },
+          aesKey,
+          plainBytes
+        );
+
+        return {
+          v: 1,
+          alg: 'AES-256-GCM',
+          kdf: 'PBKDF2-SHA256',
+          iter: PBKDF2_ITERATIONS,
+          salt: bytesToBase64(salt),
+          iv: bytesToBase64(iv),
+          ct: bytesToBase64(new Uint8Array(cipherBuffer)),
+          clientUpdatedAt: new Date().toISOString()
+        };
+      }
+
+      async function decryptVaultEnvelope(envelope, masterPassword) {
+        if (!envelope || envelope.alg !== 'AES-256-GCM' || !envelope.ct || !envelope.iv || !envelope.salt) {
+          throw new Error('El paquete descargado no tiene un formato cifrado AES-256-GCM válido.');
+        }
+        const salt = base64ToBytes(envelope.salt);
+        const iv = base64ToBytes(envelope.iv);
+        const ct = base64ToBytes(envelope.ct);
+        const iter = Number(envelope.iter) || PBKDF2_ITERATIONS;
+
+        const aesKey = await deriveAesGcmKey(masterPassword, salt, iter);
+        let plainBuffer;
+        try {
+          plainBuffer = await crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv },
+            aesKey,
+            ct
+          );
+        } catch {
+          throw new Error('Contraseña Maestra incorrecta o datos alterados (falló la verificación criptográfica GCM).');
+        }
+
+        const dec = new TextDecoder();
+        return JSON.parse(dec.decode(plainBuffer));
+      }
+
+      function buildLocalVaultSnapshot(includeApis) {
+        const cleanGames = {};
+        for (const [k, g] of Object.entries(gamesMap)) {
+          const copy = { ...g };
+          delete copy._search;
+          delete copy._uid;
+          cleanGames[k] = copy;
+        }
+        const snapshot = {
+          schema: 'gameslist-vault-v1',
+          exportedAt: Date.now(),
+          games: cleanGames,
+          tombstones: loadDeletedTombstones(),
+          prefs: {
+            theme: localStorage.getItem(STORAGE_KEYS.THEME) || 'dark',
+            layout: activeLayout
+          }
+        };
+        if (includeApis) {
+          snapshot.apis = {
+            sgdb: localStorage.getItem(STORAGE_KEYS.SGDB) || '',
+            rawg: localStorage.getItem(STORAGE_KEYS.RAWG) || ''
+          };
+        }
+        return snapshot;
+      }
+
+      function smartMergeSnapshots(localSnap, remoteSnap) {
+        const mergedTombstones = { ...(remoteSnap.tombstones || {}) };
+        for (const [k, ts] of Object.entries(localSnap.tombstones || {})) {
+          if (!mergedTombstones[k] || ts > mergedTombstones[k]) {
+            mergedTombstones[k] = ts;
+          }
+        }
+
+        const allKeys = new Set([
+          ...Object.keys(localSnap.games || {}),
+          ...Object.keys(remoteSnap.games || {})
+        ]);
+
+        const mergedGames = {};
+        let addedFromCloud = 0;
+        let updatedFromCloud = 0;
+        let removedByTombstone = 0;
+
+        for (const key of allKeys) {
+          const loc = localSnap.games?.[key] || null;
+          const rem = remoteSnap.games?.[key] || null;
+          const tombTs = mergedTombstones[key] || 0;
+
+          const locTs = Number(loc?.updatedAt) || 1;
+          const remTs = Number(rem?.updatedAt) || 1;
+          const newestTs = Math.max(locTs, remTs);
+
+          // Si fue eliminado en algún dispositivo DESPUÉS de su última edición, respetar el borrado
+          if (tombTs > newestTs) {
+            if (loc) removedByTombstone++;
+            continue;
+          }
+
+          if (loc && !rem) {
+            mergedGames[key] = loc;
+          } else if (!loc && rem) {
+            mergedGames[key] = rem;
+            addedFromCloud++;
+          } else if (loc && rem) {
+            if (remTs > locTs) {
+              // Gana la ficha editada más recientemente en la nube, conservando metadatos ricos si la otra ya los tenía
+              mergedGames[key] = {
+                ...loc,
+                ...rem,
+                cover: rem.cover || loc.cover || null,
+                description: rem.description || loc.description || '',
+                screenshots: rem.screenshots?.length ? rem.screenshots : (loc.screenshots || []),
+                telegramUrl: rem.telegramUrl || loc.telegramUrl || ''
+              };
+              updatedFromCloud++;
+            } else {
+              mergedGames[key] = {
+                ...rem,
+                ...loc,
+                cover: loc.cover || rem.cover || null,
+                description: loc.description || rem.description || '',
+                screenshots: loc.screenshots?.length ? loc.screenshots : (rem.screenshots || []),
+                telegramUrl: loc.telegramUrl || rem.telegramUrl || ''
+              };
+            }
+          }
+        }
+
+        const mergedApis = {
+          sgdb: localSnap.apis?.sgdb || remoteSnap.apis?.sgdb || '',
+          rawg: localSnap.apis?.rawg || remoteSnap.apis?.rawg || ''
+        };
+
+        return {
+          mergedPayload: {
+            schema: 'gameslist-vault-v1',
+            exportedAt: Date.now(),
+            games: mergedGames,
+            tombstones: mergedTombstones,
+            apis: mergedApis,
+            prefs: localSnap.prefs
+          },
+          stats: {
+            total: Object.keys(mergedGames).length,
+            addedFromCloud,
+            updatedFromCloud,
+            removedByTombstone
+          }
+        };
+      }
+
+      async function applyMergedPayloadLocally(payload, includeApis) {
+        saveDeletedTombstones(payload.tombstones || {});
+
+        await idbClearStore();
+        gamesMap = {};
+        gamesByUid.clear();
+        uidCounter = 1;
+
+        const batch = [];
+        for (const [k, rawGame] of Object.entries(payload.games || {})) {
+          const rec = indexGameRecord(rawGame, k);
+          if (rec) batch.push(rec);
+        }
+        if (batch.length) {
+          await idbPutBatch(batch);
+        }
+        syncLocalStorageMirrorOnce();
+
+        if (includeApis && payload.apis) {
+          if (payload.apis.sgdb && !localStorage.getItem(STORAGE_KEYS.SGDB)) {
+            localStorage.setItem(STORAGE_KEYS.SGDB, payload.apis.sgdb);
+            inputSgdbKey.value = payload.apis.sgdb;
+          }
+          if (payload.apis.rawg && !localStorage.getItem(STORAGE_KEYS.RAWG)) {
+            localStorage.setItem(STORAGE_KEYS.RAWG, payload.apis.rawg);
+            inputRawgKey.value = payload.apis.rawg;
+          }
+        }
+
+        renderShell();
+      }
+
+      function persistCloudCredentialsFromInputs() {
+        const wVal = inputWorkerUrl.value.trim().replace(/\/+$/, '');
+        if (wVal) {
+          inputWorkerUrl.value = wVal;
+          localStorage.setItem(STORAGE_KEYS.WORKER, wVal);
+        }
+
+        const tokenVal = (inputSyncToken?.value || '').trim();
+        if (tokenVal) localStorage.setItem(STORAGE_KEYS.SYNC_TOKEN, tokenVal);
+        else localStorage.removeItem(STORAGE_KEYS.SYNC_TOKEN);
+
+        const remember = chkRememberMaster ? chkRememberMaster.checked : true;
+        localStorage.setItem(STORAGE_KEYS.SYNC_REMEMBER, remember ? '1' : '0');
+
+        const incApis = chkSyncApiKeys ? chkSyncApiKeys.checked : true;
+        localStorage.setItem(STORAGE_KEYS.SYNC_INC_APIS, incApis ? '1' : '0');
+
+        const passVal = (inputMasterPass?.value || '').trim();
+        sessionMasterPass = passVal;
+        if (remember && passVal) {
+          localStorage.setItem(STORAGE_KEYS.SYNC_PASS, passVal);
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.SYNC_PASS);
+        }
+
+        refreshCloudSyncBadge();
+      }
+
+      function getValidatedCloudConfigOrWarn() {
+        persistCloudCredentialsFromInputs();
+        const workerUrl = getCleanWorkerUrl();
+        const syncToken = (localStorage.getItem(STORAGE_KEYS.SYNC_TOKEN) || '').trim();
+        const masterPass = sessionMasterPass || (localStorage.getItem(STORAGE_KEYS.SYNC_PASS) || '').trim();
+
+        if (!workerUrl) {
+          openSettingsModal();
+          inputWorkerUrl.focus();
+          showToast('1️⃣ Introduce primero la URL de tu Cloudflare Worker en Configuración.', 'error');
+          return null;
+        }
+        if (!syncToken) {
+          openSettingsModal();
+          inputSyncToken?.focus();
+          showToast('2️⃣ Introduce el Token del Worker (SYNC_SECRET) en el apartado 3 de Configuración.', 'error');
+          return null;
+        }
+        if (!masterPass || masterPass.length < 8) {
+          openSettingsModal();
+          inputMasterPass?.focus();
+          showToast('3️⃣ Introduce tu Contraseña Maestra (mínimo 8 caracteres) para cifrar/descifrar.', 'error');
+          return null;
+        }
+
+        return {
+          workerUrl,
+          syncToken,
+          masterPass,
+          includeApis: chkSyncApiKeys ? chkSyncApiKeys.checked : true
+        };
+      }
+
+      async function diagnoseCloudVault() {
+        persistCloudCredentialsFromInputs();
+        const workerUrl = getCleanWorkerUrl();
+        const syncToken = (localStorage.getItem(STORAGE_KEYS.SYNC_TOKEN) || '').trim();
+
+        if (!workerUrl) {
+          showToast('Pega primero la URL de tu Cloudflare Worker arriba.', 'error');
+          inputWorkerUrl.focus();
+          return;
+        }
+
+        try {
+          const pingResp = await fetch(`${workerUrl}?ping=1`);
+          const pingData = await pingResp.json();
+          if (!pingData || !pingData.ok) {
+            showToast('El Worker respondió, pero no parece ser el script de GamesList.', 'error');
+            return;
+          }
+          if (!pingData.kvBound) {
+            showToast('⚠️ Worker activo, pero falta vincular el KV Namespace con el nombre exacto GAMESLIST_KV en Cloudflare.', 'error');
+            return;
+          }
+          if (!pingData.secretConfigured) {
+            showToast('⚠️ KV vinculado, pero falta crear la variable secreta SYNC_SECRET en tu Worker de Cloudflare.', 'error');
+            return;
+          }
+          if (!syncToken) {
+            showToast('✅ Worker v4 y KV detectados. Ahora escribe tu SYNC_SECRET en Cerradura 1.', 'info');
+            inputSyncToken?.focus();
+            return;
+          }
+
+          const vaultResp = await fetch(`${workerUrl}?vault=1`, {
+            method: 'GET',
+            headers: { 'X-Sync-Token': syncToken, 'Accept': 'application/json' }
+          });
+          const vaultData = await vaultResp.json();
+          if (vaultResp.status === 401 || !vaultData.ok) {
+            showToast(`❌ ${vaultData?.error || 'Token SYNC_SECRET incorrecto.'}`, 'error');
+            return;
+          }
+
+          if (vaultData.empty) {
+            showToast('✅ Conexión y Token verificados al 100%. La bóveda KV está limpia y lista para tu primera sincronización.', 'success');
+          } else {
+            const savedDate = vaultData.envelope?.serverSavedAt
+              ? new Date(vaultData.envelope.serverSavedAt).toLocaleString('es-ES')
+              : 'reciente';
+            showToast(`✅ Bóveda KV conectada y autenticada. Contiene una copia cifrada (${savedDate}).`, 'success');
+          }
+        } catch {
+          showToast('No se pudo conectar con la URL del Worker. Verifica que esté desplegado y sin errores tipográficos.', 'error');
+        }
+      }
+
+      // Modos soportados: 'merge' (fusión inteligente), 'push' (forzar subida), 'pull' (forzar descarga), 'restore-prev' (copia previa KV)
+      async function runEncryptedCloudSync(mode = 'merge') {
+        if (isCloudSyncing) return;
+        const cfg = getValidatedCloudConfigOrWarn();
+        if (!cfg) return;
+
+        isCloudSyncing = true;
+        if (btnCloudSmartSync) btnCloudSmartSync.disabled = true;
+
+        try {
+          const endpoint = mode === 'restore-prev'
+            ? `${cfg.workerUrl}?vault=1&backup=1`
+            : `${cfg.workerUrl}?vault=1`;
+
+          if (mode === 'push') {
+            showToast('🔒 Cifrando biblioteca con AES-256-GCM y subiendo a Cloudflare KV...', 'info');
+            const localSnap = buildLocalVaultSnapshot(cfg.includeApis);
+            const encryptedEnvelope = await encryptVaultPayload(localSnap, cfg.masterPass);
+
+            const putResp = await fetch(`${cfg.workerUrl}?vault=1`, {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-Sync-Token': cfg.syncToken
+              },
+              body: JSON.stringify(encryptedEnvelope)
+            });
+            const putData = await putResp.json();
+            if (!putResp.ok || !putData.ok) {
+              throw new Error(putData?.error || 'Error subiendo bóveda a Cloudflare KV.');
+            }
+
+            localStorage.setItem(STORAGE_KEYS.SYNC_LAST, new Date().toISOString());
+            refreshCloudSyncBadge();
+            showToast(`☁️ Subida cifrada completada (${Object.keys(localSnap.games).length} juegos guardados en KV).`, 'success');
+            return;
+          }
+
+          // Para 'merge', 'pull' y 'restore-prev': primero descargamos la bóveda remota
+          showToast('☁️ Conectando con tu Bóveda Cifrada en Cloudflare KV...', 'info');
+          const getResp = await fetch(endpoint, {
+            method: 'GET',
+            headers: {
+              'Accept': 'application/json',
+              'X-Sync-Token': cfg.syncToken
+            }
+          });
+          const getData = await getResp.json();
+          if (!getResp.ok || !getData.ok) {
+            throw new Error(getData?.error || 'No se pudo acceder a la bóveda en Cloudflare KV.');
+          }
+
+          // Si la bóveda en la nube está vacía
+          if (getData.empty || !getData.envelope) {
+            if (mode === 'pull' || mode === 'restore-prev') {
+              showToast(
+                mode === 'restore-prev'
+                  ? 'Aún no existe una copia previa de respaldo en Cloudflare KV.'
+                  : 'La bóveda en la nube aún está vacía. Sube o sincroniza primero desde el dispositivo que tenga tus juegos.',
+                'info'
+              );
+              return;
+            }
+
+            // En modo 'merge', si la nube está vacía subimos automáticamente nuestra biblioteca cifrada inicial
+            const localSnap = buildLocalVaultSnapshot(cfg.includeApis);
+            const encryptedEnvelope = await encryptVaultPayload(localSnap, cfg.masterPass);
+            const initPut = await fetch(`${cfg.workerUrl}?vault=1`, {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-Sync-Token': cfg.syncToken
+              },
+              body: JSON.stringify(encryptedEnvelope)
+            });
+            const initData = await initPut.json();
+            if (!initPut.ok || !initData.ok) {
+              throw new Error(initData?.error || 'Error creando bóveda inicial en KV.');
+            }
+
+            localStorage.setItem(STORAGE_KEYS.SYNC_LAST, new Date().toISOString());
+            refreshCloudSyncBadge();
+            showToast(`🔒 Primera bóveda cifrada creada en Cloudflare KV (${Object.keys(localSnap.games).length} juegos).`, 'success');
+            return;
+          }
+
+          // Descifrar en local con AES-256-GCM (si la contraseña maestra no coincide, lanza excepción segura sin tocar tus datos)
+          const remoteSnap = await decryptVaultEnvelope(getData.envelope, cfg.masterPass);
+
+          if (mode === 'pull' || mode === 'restore-prev') {
+            await applyMergedPayloadLocally(remoteSnap, cfg.includeApis);
+            localStorage.setItem(STORAGE_KEYS.SYNC_LAST, new Date().toISOString());
+            refreshCloudSyncBadge();
+            const totalPulled = Object.keys(remoteSnap.games || {}).length;
+            showToast(
+              mode === 'restore-prev'
+                ? `⏪ Copia previa de KV restaurada y descifrada (${totalPulled} juegos).`
+                : `⬇️ Biblioteca descargada y descifrada desde la nube (${totalPulled} juegos).`,
+              'success'
+            );
+            return;
+          }
+
+          // Modo 'merge': Fusión inteligente bidireccional PC ↔ Móvil + subida del estado unificado cifrado
+          const localSnap = buildLocalVaultSnapshot(cfg.includeApis);
+          const { mergedPayload, stats } = smartMergeSnapshots(localSnap, remoteSnap);
+
+          await applyMergedPayloadLocally(mergedPayload, cfg.includeApis);
+
+          const reEncrypted = await encryptVaultPayload(mergedPayload, cfg.masterPass);
+          const pushMerged = await fetch(`${cfg.workerUrl}?vault=1`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Sync-Token': cfg.syncToken
+            },
+            body: JSON.stringify(reEncrypted)
+          });
+          const pushData = await pushMerged.json();
+          if (!pushMerged.ok || !pushData.ok) {
+            throw new Error(pushData?.error || 'Datos fusionados en local, pero falló la actualización en KV.');
+          }
+
+          localStorage.setItem(STORAGE_KEYS.SYNC_LAST, new Date().toISOString());
+          refreshCloudSyncBadge();
+          showToast(
+            `☁️ Sincronizado (${stats.total} juegos): +${stats.addedFromCloud} nuevos, ${stats.updatedFromCloud} actualizados.`,
+            'success'
+          );
+        } catch (err) {
+          showToast(`❌ ${err?.message || String(err)}`, 'error');
+        } finally {
+          isCloudSyncing = false;
+          if (btnCloudSmartSync) btnCloudSmartSync.disabled = false;
+        }
+      }
+
+      // Listeners de los botones del Panel 3 (Cloud Sync Cifrado)
+      btnToggleCloudSecrets?.addEventListener('click', () => {
+        if (!inputSyncToken || !inputMasterPass) return;
+        const nextType = inputMasterPass.type === 'password' ? 'text' : 'password';
+        inputSyncToken.type = nextType;
+        inputMasterPass.type = nextType;
+      });
+
+      btnSaveCloudConfig?.addEventListener('click', () => {
+        persistCloudCredentialsFromInputs();
+        showToast('Credenciales locales de sincronización guardadas.', 'success');
+      });
+
+      btnTestCloudVault?.addEventListener('click', () => {
+        diagnoseCloudVault();
+      });
+
+      btnCloudSmartSync?.addEventListener('click', () => {
+        runEncryptedCloudSync('merge');
+      });
+
+      btnCloudForcePush?.addEventListener('click', () => {
+        requestPinConfirmation(
+          'Forzar Subida a la Nube',
+          'Esto sobrescribirá la copia de Cloudflare KV con los datos actuales de ESTE dispositivo (se guardará copia previa en KV). Introduce el PIN de 4 cifras:',
+          async () => {
+            await runEncryptedCloudSync('push');
+          }
+        );
+      });
+
+      btnCloudForcePull?.addEventListener('click', () => {
+        requestPinConfirmation(
+          'Forzar Descarga desde la Nube',
+          'Esto reemplazará los juegos de ESTE dispositivo por la copia cifrada de Cloudflare KV. Introduce el PIN de 4 cifras:',
+          async () => {
+            await runEncryptedCloudSync('pull');
+          }
+        );
+      });
+
+      btnCloudRestorePrev?.addEventListener('click', () => {
+        requestPinConfirmation(
+          'Restaurar Copia Previa de KV',
+          'Recuperará la versión anterior almacenada automáticamente en Cloudflare KV antes del último guardado. Introduce el PIN de 4 cifras:',
+          async () => {
+            await runEncryptedCloudSync('restore-prev');
+          }
+        );
+      });
 
       // Registro PWA relativo
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
