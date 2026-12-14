@@ -3231,11 +3231,843 @@
       }
     }
 
+
+    /* =========================================================================
+       15. ARQUITECTURA EXCLUSIVA MÓVIL: "GAMESLIST MOBILE PRO" (DESDE CERO)
+           Aislamiento total:
+           - En PC (data-device="desktop") jamás existe ni se muestra nada de Mobile Pro.
+           - En Móvil (data-device="mobile") jamás se muestran los 6 temas de PC.
+       ========================================================================= */
+    :root[data-device="desktop"] .mpro-only,
+    :root[data-device="desktop"] #mobileBottomNav,
+    :root[data-device="desktop"] #mobileNavDrawer,
+    :root[data-device="desktop"] #mobileDrawerBackdrop,
+    :root[data-device="desktop"] #mobileFilterSheetOverlay {
+      display: none !important;
+    }
+
+    :root[data-device="mobile"] #customLayoutMenu,
+    :root[data-device="mobile"] .gl-layout-trigger {
+      display: none !important;
+    }
+
+    /* Paleta y Superficies Exclusivas de GamesList Mobile Pro */
+    :root[data-layout="mobile-pro"] {
+      --mpro-accent: #6366f1;
+      --mpro-accent-hover: #818cf8;
+      --mpro-accent-soft: rgba(99, 102, 241, 0.16);
+      --mpro-accent-glow: rgba(99, 102, 241, 0.32);
+      --accent: var(--mpro-accent);
+      --accent-hover: var(--mpro-accent-hover);
+      --accent-soft: var(--mpro-accent-soft);
+      --mob-nav-h: 64px;
+      --mob-safe-t: env(safe-area-inset-top, 0px);
+      --mob-safe-b: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* 5 Acentos Profesionales Móviles */
+    :root[data-layout="mobile-pro"][data-mob-accent="indigo"] {
+      --mpro-accent: #6366f1; --mpro-accent-hover: #818cf8;
+      --mpro-accent-soft: rgba(99, 102, 241, 0.16); --mpro-accent-glow: rgba(99, 102, 241, 0.34);
+    }
+    :root[data-layout="mobile-pro"][data-mob-accent="sky"] {
+      --mpro-accent: #0ea5e9; --mpro-accent-hover: #38bdf8;
+      --mpro-accent-soft: rgba(14, 165, 233, 0.16); --mpro-accent-glow: rgba(14, 165, 233, 0.34);
+    }
+    :root[data-layout="mobile-pro"][data-mob-accent="emerald"] {
+      --mpro-accent: #10b981; --mpro-accent-hover: #34d399;
+      --mpro-accent-soft: rgba(16, 185, 129, 0.16); --mpro-accent-glow: rgba(16, 185, 129, 0.34);
+    }
+    :root[data-layout="mobile-pro"][data-mob-accent="amber"] {
+      --mpro-accent: #f59e0b; --mpro-accent-hover: #fbbf24;
+      --mpro-accent-soft: rgba(245, 158, 11, 0.16); --mpro-accent-glow: rgba(245, 158, 11, 0.34);
+    }
+    :root[data-layout="mobile-pro"][data-mob-accent="rose"] {
+      --mpro-accent: #f43f5e; --mpro-accent-hover: #fb7185;
+      --mpro-accent-soft: rgba(244, 63, 94, 0.16); --mpro-accent-glow: rgba(244, 63, 94, 0.34);
+    }
+
+    /* 3 Superficies Móviles: Slate Ejecutivo, OLED Negro Puro, Claro Editorial */
+    :root[data-layout="mobile-pro"][data-mob-surface="slate"] {
+      color-scheme: dark;
+      --bg-base: #090d16;
+      --bg-surface: #111726;
+      --bg-elevated: #182134;
+      --bg-hover: #212d45;
+      --mpro-glass: rgba(17, 23, 38, 0.88);
+      --border-subtle: rgba(255, 255, 255, 0.07);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+    }
+    :root[data-layout="mobile-pro"][data-mob-surface="oled"] {
+      color-scheme: dark;
+      --bg-base: #000000;
+      --bg-surface: #0a0d14;
+      --bg-elevated: #121722;
+      --bg-hover: #1a2130;
+      --mpro-glass: rgba(8, 10, 16, 0.92);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text-primary: #ffffff;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+    }
+    :root[data-layout="mobile-pro"][data-mob-surface="light"] {
+      color-scheme: light;
+      --bg-base: #f4f6fb;
+      --bg-surface: #ffffff;
+      --bg-elevated: #eef2f8;
+      --bg-hover: #e2e8f0;
+      --mpro-glass: rgba(255, 255, 255, 0.91);
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+    }
+
+    /* Shell Principal Mobile Pro */
+    .mpro-app {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100dvh;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(var(--mob-nav-h) + var(--mob-safe-b) + 1rem);
+    }
+    .mpro-app.one-hand-mode {
+      padding-bottom: calc(var(--mob-nav-h) + var(--mob-safe-b) + 5.2rem);
+    }
+
+    /* Topbar Ejecutiva Móvil */
+    .mpro-header {
+      position: sticky;
+      top: 0;
+      z-index: 55;
+      padding: calc(0.65rem + var(--mob-safe-t)) 0.95rem 0.65rem;
+      background: var(--mpro-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.62rem;
+    }
+    .mpro-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+    .mpro-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+    .mpro-emblem {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--mpro-accent), #06b6d4);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 14px var(--mpro-accent-glow);
+      flex-shrink: 0;
+    }
+    .mpro-brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .mpro-brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.38rem;
+    }
+    .mpro-brand-name {
+      font-size: 1.06rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+    .mpro-pro-pill {
+      font-size: 0.58rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.11rem 0.38rem;
+      border-radius: 999px;
+      background: var(--mpro-accent-soft);
+      color: var(--mpro-accent-hover);
+      border: 1px solid rgba(99, 102, 241, 0.28);
+    }
+    .mpro-brand-sub {
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 0.08rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mpro-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.38rem;
+      flex-shrink: 0;
+    }
+    .mpro-icon-btn {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .mpro-icon-btn:active {
+      transform: scale(0.93);
+    }
+    .mpro-icon-btn.accent-tint {
+      background: var(--mpro-accent-soft);
+      border-color: var(--mpro-accent);
+      color: var(--mpro-accent-hover);
+    }
+    .mpro-cloud-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 6px #10b981;
+    }
+
+    /* Cápsula de Búsqueda y Botón de Filtros (Superior o Flotante Una Mano) */
+    .mpro-search-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .mpro-search-capsule {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+    .mpro-search-capsule input {
+      width: 100%;
+      height: 41px;
+      padding: 0 2.1rem 0 2.25rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 16px !important;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .mpro-search-capsule input:focus {
+      border-color: var(--mpro-accent);
+      box-shadow: 0 0 0 3px var(--mpro-accent-soft);
+    }
+    .mpro-search-ico {
+      position: absolute;
+      left: 0.78rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .mpro-search-clear {
+      position: absolute;
+      right: 0.45rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: var(--bg-hover);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .mpro-filter-trigger {
+      height: 41px;
+      padding: 0 0.78rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .mpro-filter-trigger.active {
+      background: var(--mpro-accent);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 4px 12px var(--mpro-accent-glow);
+    }
+
+    /* Cápsula Flotante Inferior en Modo Una Mano */
+    .mpro-onehand-bar {
+      position: fixed;
+      left: 0.75rem;
+      right: 0.75rem;
+      bottom: calc(var(--mob-nav-h) + var(--mob-safe-b) + 0.5rem);
+      z-index: 88;
+      padding: 0.45rem;
+      border-radius: 16px;
+      background: var(--mpro-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Tira Horizontal de Píldoras Inteligentes (Consolas & Estados) */
+    .mpro-chips-rail {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+      overflow-x: auto;
+      padding: 0.65rem 0.95rem 0.25rem;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .mpro-chips-rail::-webkit-scrollbar { display: none; }
+
+    .mpro-pill {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.38rem 0.78rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      flex-shrink: 0;
+      transition: all 0.14s ease;
+    }
+    .mpro-pill.active {
+      background: var(--mpro-accent);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 3px 10px var(--mpro-accent-glow);
+    }
+    .mpro-pill-count {
+      font-size: 0.68rem;
+      opacity: 0.8;
+      font-weight: 800;
+    }
+
+    /* Cuerpo de Contenido Mobile Pro */
+    .mpro-body {
+      padding: 0.55rem 0.95rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      flex: 1;
+    }
+
+    /* Tarjetas Resumen Ejecutivas Compactas (4 KPIs en fila deslizable) */
+    .mpro-metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.48rem;
+    }
+    .mpro-metric-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.58rem 0.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .mpro-metric-val {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .mpro-metric-lbl {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-top: 0.15rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* Estante Horizontal "En Curso & Destacados" */
+    .mpro-spotlight-shelf {
+      display: flex;
+      flex-direction: column;
+      gap: 0.48rem;
+    }
+    .mpro-sec-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+    .mpro-spotlight-rail {
+      display: flex;
+      gap: 0.68rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 0.15rem;
+    }
+    .mpro-spotlight-rail::-webkit-scrollbar { display: none; }
+    .mpro-spot-card {
+      flex: 0 0 238px;
+      height: 118px;
+      scroll-snap-align: start;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      cursor: pointer;
+    }
+    .mpro-spot-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.55);
+    }
+    .mpro-spot-grad {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(9, 13, 22, 0.15) 0%, rgba(9, 13, 22, 0.92) 100%);
+    }
+    .mpro-spot-info {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 0.7rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.16rem;
+      color: #ffffff;
+    }
+    .mpro-spot-tag {
+      font-size: 0.62rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #38bdf8;
+    }
+    .mpro-spot-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Barra de Control del Catálogo (Conteo + Selector de Densidad 2Col / 3Col / Lista) */
+    .mpro-catalog-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .mpro-density-seg {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.16rem;
+      gap: 0.16rem;
+    }
+    .mpro-density-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.73rem;
+      font-weight: 800;
+      padding: 0.3rem 0.58rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .mpro-density-btn.active {
+      background: var(--mpro-accent);
+      color: #ffffff;
+    }
+
+    /* 1) Vista Cuadrícula 2 Columnas Editorial */
+    .mpro-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.78rem;
+    }
+    .mpro-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+      transition: transform 0.12s ease;
+    }
+    .mpro-card:active {
+      transform: scale(0.98);
+    }
+    .mpro-card-poster {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      background: var(--bg-elevated);
+      overflow: hidden;
+    }
+    .mpro-card-poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .mpro-poster-top {
+      position: absolute;
+      top: 0.42rem;
+      left: 0.42rem;
+      right: 0.42rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.25rem;
+      pointer-events: none;
+    }
+    .mpro-fav-fab {
+      position: absolute;
+      bottom: 0.4rem;
+      right: 0.4rem;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(9, 13, 22, 0.76);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: grid;
+      place-items: center;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .mpro-card-info {
+      padding: 0.62rem 0.68rem 0.68rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+      flex: 1;
+    }
+    .mpro-card-plat {
+      font-size: 0.64rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--mpro-accent-hover);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mpro-card-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.28;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .mpro-card-sub {
+      margin-top: auto;
+      padding-top: 0.22rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.3rem;
+    }
+
+    /* 2) Vista Cuadrícula 3 Columnas Compacta */
+    .mpro-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.52rem;
+    }
+    .mpro-tile-3 {
+      display: flex;
+      flex-direction: column;
+      gap: 0.26rem;
+      cursor: pointer;
+    }
+    .mpro-tile-3-poster {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+    .mpro-tile-3-poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .mpro-tile-3-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.22;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 3) Vista Lista Ejecutiva 1 Columna */
+    .mpro-list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .mpro-list-row {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 0.55rem 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.72rem;
+      cursor: pointer;
+    }
+    .mpro-list-thumb {
+      position: relative;
+      width: 54px;
+      height: 78px;
+      border-radius: 9px;
+      overflow: hidden;
+      background: var(--bg-elevated);
+      flex-shrink: 0;
+    }
+    .mpro-list-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .mpro-list-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+    .mpro-list-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    /* Sección Móvil Nativa de Duraciones (Carriles Horizontales Swimlanes) */
+    .mpro-dur-lane {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 0.8rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .mpro-dur-rail {
+      display: flex;
+      gap: 0.55rem;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 0.1rem;
+    }
+    .mpro-dur-rail::-webkit-scrollbar { display: none; }
+    .mpro-dur-item {
+      flex: 0 0 82px;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+      cursor: pointer;
+    }
+    .mpro-dur-cover {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      border-radius: 9px;
+      overflow: hidden;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+    .mpro-dur-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Hoja Inferior Nativa de Filtros y Personalización Móvil (#mobileFilterSheetOverlay) */
+    .mpro-sheet-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9480;
+      background: rgba(3, 6, 14, 0.76);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .mpro-sheet-overlay.open {
+      display: flex;
+    }
+    .mpro-sheet-card {
+      width: 100%;
+      max-height: 88dvh;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-strong);
+      border-radius: 22px 22px 0 0;
+      padding: 0.5rem 1.05rem calc(1rem + var(--mob-safe-b));
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      animation: mobSheetUp 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    .mpro-sheet-handle {
+      width: 40px;
+      height: 4.5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.45);
+      margin: 0.25rem auto 0.1rem;
+      flex-shrink: 0;
+    }
+    .mpro-swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .mpro-swatch-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2.5px solid transparent;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 800;
+      transition: transform 0.14s ease;
+    }
+    .mpro-swatch-btn.active {
+      border-color: var(--text-primary);
+      transform: scale(1.12);
+    }
+    .mpro-surface-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45rem;
+    }
+    .mpro-opt-card {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-radius: 11px;
+      padding: 0.6rem 0.45rem;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+    }
+    .mpro-opt-card.active {
+      border-color: var(--mpro-accent);
+      background: var(--mpro-accent-soft);
+      color: var(--mpro-accent-hover);
+    }
+    .mpro-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.55rem 0.7rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
   </style>
 </head>
 <body>
   <!-- CONTENEDOR RAÍZ DE LAS 6 ARQUITECTURAS DE DISEÑO -->
   <div id="appRoot"></div>
+
+  <!-- HOJA INFERIOR EXCLUSIVA MÓVIL (FILTROS AVANZADOS Y PERSONALIZACIÓN MOBILE PRO) -->
+  <div id="mobileFilterSheetOverlay" class="mpro-sheet-overlay" role="dialog" aria-modal="true" aria-label="Filtros y personalización móvil">
+    <div id="mobileFilterSheetBody" class="mpro-sheet-card"></div>
+  </div>
 
   <!-- CAJÓN LATERAL MÓVIL (OFF-CANVAS DRAWER) -->
   <div id="mobileDrawerBackdrop" class="mobile-drawer-backdrop" aria-hidden="true"></div>
@@ -3268,6 +4100,19 @@
           </p>
         </div>
         <span id="scopeBadgeInfo" class="tag tag-platform" style="font-family:'JetBrains Mono',monospace; font-size:0.71rem;">Contenedor aislado</span>
+      </div>
+
+      <!-- Bloque Exclusivo Móvil (100% oculto en PC): Configuración del Tema GamesList Mobile Pro -->
+      <div id="mobileExclusiveSettingsBox" class="mpro-only" style="margin: 1rem 1rem 0; padding: 1rem; border-radius: 14px; border: 1px solid var(--border-strong); background: var(--bg-elevated); display: flex; flex-direction: column; gap: 0.8rem;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
+          <div>
+            <h3 style="font-size: 0.94rem; font-weight: 800;">📱 Apariencia y Ergonomía (Exclusivo Móvil)</h3>
+            <p style="font-size: 0.74rem; color: var(--text-secondary); margin-top: 0.1rem;">
+              Ajustes diseñados únicamente para el tema profesional móvil sin afectar al diseño de tu PC.
+            </p>
+          </div>
+        </div>
+        <div id="mobileSettingsInlineMount"></div>
       </div>
 
       <div class="settings-grid">
@@ -3490,7 +4335,14 @@
         SYNC_REMEMBER: `${STORAGE_PREFIX}sync_remember_pass`,
         SYNC_INC_APIS: `${STORAGE_PREFIX}sync_include_apis`,
         SYNC_LAST: `${STORAGE_PREFIX}sync_last_iso`,
-        TOMBSTONES: `${STORAGE_PREFIX}deleted_tombstones`
+        TOMBSTONES: `${STORAGE_PREFIX}deleted_tombstones`,
+        MOB_SURFACE: `${STORAGE_PREFIX}mob_surface`,
+        MOB_ACCENT: `${STORAGE_PREFIX}mob_accent`,
+        MOB_DENSITY: `${STORAGE_PREFIX}mob_density`,
+        MOB_ONEHAND: `${STORAGE_PREFIX}mob_onehand`,
+        MOB_SPOTLIGHT: `${STORAGE_PREFIX}mob_spotlight`,
+        MOB_BADGES: `${STORAGE_PREFIX}mob_badges`,
+        MOB_HAPTIC: `${STORAGE_PREFIX}mob_haptic`
       };
 
       const OLD_GAMESLIST_ONLY_KEYS = [
@@ -3575,7 +4427,17 @@
       let visibleLimit = PAGE_CHUNK;
       let infiniteObserver = null;
 
-      // Estados móviles
+      // Estados exclusivos de GamesList Mobile Pro (independientes de PC)
+      let isMobileViewportActive = false;
+      let mobileSurface = 'slate';     // 'slate' | 'oled' | 'light'
+      let mobileAccent = 'indigo';     // 'indigo' | 'sky' | 'emerald' | 'amber' | 'rose'
+      let mobileDensity = 'grid2';     // 'grid2' | 'grid3' | 'list'
+      let mobileOneHand = false;       // Buscador abajo al alcance del pulgar
+      let mobileShowSpotlight = true;  // Estante horizontal En Curso / Favoritos
+      let mobileShowBadges = true;     // Mostrar Metacritic / VR / HLTB sobre portadas
+      let mobileHaptics = true;        // Micro-vibración táctil
+      let mobileSheetMode = null;      // null | 'filters' | 'appearance'
+
       let mobileFiltersExpanded = false;
       let mobileDrawerOpen = false;
       let mobileDesktopInspectorOpen = false;
@@ -3611,6 +4473,9 @@
       const mobileBottomNav = document.getElementById('mobileBottomNav');
       const mobileNavDrawer = document.getElementById('mobileNavDrawer');
       const mobileDrawerBackdrop = document.getElementById('mobileDrawerBackdrop');
+      const mobileFilterSheetOverlay = document.getElementById('mobileFilterSheetOverlay');
+      const mobileFilterSheetBody = document.getElementById('mobileFilterSheetBody');
+      const mobileSettingsInlineMount = document.getElementById('mobileSettingsInlineMount');
 
       const floatingProgress = document.getElementById('floatingProgress');
       const fpText = document.getElementById('fpText');
@@ -3986,7 +4851,20 @@
 
         const savedLayout = localStorage.getItem(STORAGE_KEYS.LAYOUT) || 'studio';
         activeLayout = LAYOUT_OPTIONS.some((o) => o.id === savedLayout) ? savedLayout : 'studio';
-        htmlEl.setAttribute('data-layout', activeLayout);
+
+        // Cargar configuración exclusiva de Mobile Pro
+        mobileSurface = localStorage.getItem(STORAGE_KEYS.MOB_SURFACE) || 'slate';
+        if (!['slate', 'oled', 'light'].includes(mobileSurface)) mobileSurface = 'slate';
+        mobileAccent = localStorage.getItem(STORAGE_KEYS.MOB_ACCENT) || 'indigo';
+        if (!['indigo', 'sky', 'emerald', 'amber', 'rose'].includes(mobileAccent)) mobileAccent = 'indigo';
+        mobileDensity = localStorage.getItem(STORAGE_KEYS.MOB_DENSITY) || 'grid2';
+        if (!['grid2', 'grid3', 'list'].includes(mobileDensity)) mobileDensity = 'grid2';
+        mobileOneHand = localStorage.getItem(STORAGE_KEYS.MOB_ONEHAND) === '1';
+        mobileShowSpotlight = localStorage.getItem(STORAGE_KEYS.MOB_SPOTLIGHT) !== '0';
+        mobileShowBadges = localStorage.getItem(STORAGE_KEYS.MOB_BADGES) !== '0';
+        mobileHaptics = localStorage.getItem(STORAGE_KEYS.MOB_HAPTIC) !== '0';
+
+        syncDeviceEnvironmentAttributes();
 
         const savedSection = localStorage.getItem(STORAGE_KEYS.SECTION) || 'catalog';
         activeSection = ['catalog', 'durations', 'tracker'].includes(savedSection) ? savedSection : 'catalog';
@@ -4112,8 +4990,57 @@
         return parts.join(separator);
       }
 
+      const MOBILE_ACCENTS_META = [
+        { id: 'indigo',  label: 'Índigo',    hex: '#6366f1' },
+        { id: 'sky',     label: 'Cobalto',   hex: '#0ea5e9' },
+        { id: 'emerald', label: 'Esmeralda', hex: '#10b981' },
+        { id: 'amber',   label: 'Ámbar',     hex: '#f59e0b' },
+        { id: 'rose',    label: 'Coral',     hex: '#f43f5e' }
+      ];
+
+      function detectIsMobileDeviceViewport() {
+        if (window.innerWidth <= 768) return true;
+        if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && Math.min(window.innerWidth, window.innerHeight) <= 540) {
+          return true;
+        }
+        return false;
+      }
+
+      function triggerHaptic(ms = 10) {
+        if (mobileHaptics && isMobileViewportActive && navigator.vibrate) {
+          try { navigator.vibrate(ms); } catch {}
+        }
+      }
+
+      function syncDeviceEnvironmentAttributes() {
+        isMobileViewportActive = detectIsMobileDeviceViewport();
+        if (isMobileViewportActive) {
+          htmlEl.setAttribute('data-device', 'mobile');
+          htmlEl.setAttribute('data-layout', 'mobile-pro');
+          htmlEl.setAttribute('data-mob-surface', mobileSurface);
+          htmlEl.setAttribute('data-mob-accent', mobileAccent);
+          htmlEl.setAttribute('data-theme', mobileSurface === 'light' ? 'light' : 'dark');
+          closeCustomLayoutMenu();
+        } else {
+          htmlEl.setAttribute('data-device', 'desktop');
+          htmlEl.setAttribute('data-layout', activeLayout);
+          htmlEl.removeAttribute('data-mob-surface');
+          htmlEl.removeAttribute('data-mob-accent');
+          const pcTheme = localStorage.getItem(STORAGE_KEYS.THEME) || 'dark';
+          htmlEl.setAttribute('data-theme', pcTheme);
+          closeMobileSheet();
+          if (mobileDrawerOpen) toggleMobileDrawer(false);
+        }
+        syncPwaThemeColorMeta();
+      }
+
       function syncPwaThemeColorMeta() {
         if (!metaThemeColor) return;
+        if (isMobileViewportActive) {
+          const mobColors = { slate: '#090d16', oled: '#000000', light: '#f4f6fb' };
+          metaThemeColor.setAttribute('content', mobColors[mobileSurface] || '#090d16');
+          return;
+        }
         const theme = htmlEl.getAttribute('data-theme') || 'dark';
         if (theme === 'light') {
           metaThemeColor.setAttribute('content', '#f3f5f9');
@@ -4130,6 +5057,201 @@
         metaThemeColor.setAttribute('content', darkColorsByLayout[activeLayout] || '#0b0f19');
       }
 
+      function saveMobilePreferences() {
+        localStorage.setItem(STORAGE_KEYS.MOB_SURFACE, mobileSurface);
+        localStorage.setItem(STORAGE_KEYS.MOB_ACCENT, mobileAccent);
+        localStorage.setItem(STORAGE_KEYS.MOB_DENSITY, mobileDensity);
+        localStorage.setItem(STORAGE_KEYS.MOB_ONEHAND, mobileOneHand ? '1' : '0');
+        localStorage.setItem(STORAGE_KEYS.MOB_SPOTLIGHT, mobileShowSpotlight ? '1' : '0');
+        localStorage.setItem(STORAGE_KEYS.MOB_BADGES, mobileShowBadges ? '1' : '0');
+        localStorage.setItem(STORAGE_KEYS.MOB_HAPTIC, mobileHaptics ? '1' : '0');
+        syncDeviceEnvironmentAttributes();
+      }
+
+      function buildMobileAppearanceControlsHtml() {
+        return `
+          <div style="display:flex; flex-direction:column; gap:0.8rem;">
+            <div>
+              <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.4rem;">Superficie del Tema Móvil</div>
+              <div class="mpro-surface-grid">
+                <button type="button" class="mpro-opt-card ${mobileSurface === 'slate' ? 'active' : ''}" data-mpro-surface="slate">🌑 Oscuro Slate</button>
+                <button type="button" class="mpro-opt-card ${mobileSurface === 'oled' ? 'active' : ''}" data-mpro-surface="oled">🖤 Negro OLED</button>
+                <button type="button" class="mpro-opt-card ${mobileSurface === 'light' ? 'active' : ''}" data-mpro-surface="light">☀️ Claro Pro</button>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.4rem;">Color de Acento</div>
+              <div class="mpro-swatch-row">
+                ${MOBILE_ACCENTS_META.map((a) => `
+                  <button type="button" class="mpro-swatch-btn ${mobileAccent === a.id ? 'active' : ''}" data-mpro-accent="${a.id}" style="background:${a.hex};" title="${a.label}">
+                    ${mobileAccent === a.id ? '✓' : ''}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.4rem;">Disposición del Catálogo</div>
+              <div class="mpro-surface-grid">
+                <button type="button" class="mpro-opt-card ${mobileDensity === 'grid2' ? 'active' : ''}" data-mpro-density="grid2">▦ 2 Columnas</button>
+                <button type="button" class="mpro-opt-card ${mobileDensity === 'grid3' ? 'active' : ''}" data-mpro-density="grid3">⠿ 3 Columnas</button>
+                <button type="button" class="mpro-opt-card ${mobileDensity === 'list' ? 'active' : ''}" data-mpro-density="list">☰ Lista Pro</button>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:0.45rem;">
+              <label class="mpro-switch-row">
+                <span>👍 Modo Una Mano (Buscador abajo)</span>
+                <input type="checkbox" data-mpro-toggle="onehand" ${mobileOneHand ? 'checked' : ''} style="width:18px; height:18px;" />
+              </label>
+              <label class="mpro-switch-row">
+                <span>✨ Mostrar estante "En Curso & Destacados"</span>
+                <input type="checkbox" data-mpro-toggle="spotlight" ${mobileShowSpotlight ? 'checked' : ''} style="width:18px; height:18px;" />
+              </label>
+              <label class="mpro-switch-row">
+                <span>🏷️ Mostrar Metacritic / VR en portadas</span>
+                <input type="checkbox" data-mpro-toggle="badges" ${mobileShowBadges ? 'checked' : ''} style="width:18px; height:18px;" />
+              </label>
+              <label class="mpro-switch-row">
+                <span>📳 Respuesta háptica táctil</span>
+                <input type="checkbox" data-mpro-toggle="haptic" ${mobileHaptics ? 'checked' : ''} style="width:18px; height:18px;" />
+              </label>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderMobileSettingsInlineMount() {
+        if (!mobileSettingsInlineMount || !isMobileViewportActive) return;
+        mobileSettingsInlineMount.innerHTML = buildMobileAppearanceControlsHtml();
+      }
+
+      function openMobileSheet(mode = 'filters') {
+        if (!mobileFilterSheetOverlay || !mobileFilterSheetBody) return;
+        mobileSheetMode = mode;
+        renderMobileSheetContents();
+        mobileFilterSheetOverlay.classList.add('open');
+      }
+
+      function closeMobileSheet() {
+        if (!mobileFilterSheetOverlay) return;
+        mobileFilterSheetOverlay.classList.remove('open');
+        mobileSheetMode = null;
+      }
+
+      function renderMobileSheetContents() {
+        if (!mobileFilterSheetBody || !mobileSheetMode) return;
+        const facets = getAvailableFacets();
+        const filteredCount = getFilteredAndSortedGames().length;
+
+        if (mobileSheetMode === 'appearance') {
+          mobileFilterSheetBody.innerHTML = `
+            <div class="mpro-sheet-handle"></div>
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <div>
+                <h3 style="font-size:1.02rem; font-weight:800;">🎛️ Tema Móvil Profesional</h3>
+                <p style="font-size:0.74rem; color:var(--text-secondary);">Diseño exclusivo optimizado para tu smartphone</p>
+              </div>
+              <button type="button" class="btn btn-sm" data-msheet-close="1">Listo</button>
+            </div>
+            ${buildMobileAppearanceControlsHtml()}
+          `;
+          return;
+        }
+
+        // Modo 'filters': Hoja nativa de filtrado y ordenación para móvil
+        const platOpts = [
+          `<option value="ALL" ${activePlatform === 'ALL' ? 'selected' : ''}>Todas las consolas (${facets.total})</option>`,
+          ...Object.keys(facets.counts).sort().map((p) =>
+            `<option value="${escapeHtml(p)}" ${activePlatform === p ? 'selected' : ''}>${escapeHtml(p)} (${facets.counts[p]})</option>`
+          )
+        ].join('');
+
+        const genreOpts = [
+          `<option value="ALL" ${activeGenre === 'ALL' ? 'selected' : ''}>Todos los géneros</option>`,
+          ...facets.genres.map((g) =>
+            `<option value="${escapeHtml(g)}" ${activeGenre === g ? 'selected' : ''}>${escapeHtml(g)} (${facets.genreCounts[g]})</option>`
+          )
+        ].join('');
+
+        const typeOpts = GAME_TYPES.map((t) =>
+          `<option value="${t.id}" ${activeType === t.id ? 'selected' : ''}>${escapeHtml(t.label)}</option>`
+        ).join('');
+
+        mobileFilterSheetBody.innerHTML = `
+          <div class="mpro-sheet-handle"></div>
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <h3 style="font-size:1.02rem; font-weight:800;">🌪️ Filtrar y Ordenar</h3>
+            <button type="button" class="btn btn-sm" data-msheet-reset="1" style="color:var(--danger);">Limpiar todo</button>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:0.72rem;">
+            <div>
+              <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.3rem;">Ordenar por</div>
+              <select class="select" data-msheet-select="sort">
+                <option value="title-asc" ${sortBy === 'title-asc' ? 'selected' : ''}>Nombre (A → Z)</option>
+                <option value="title-desc" ${sortBy === 'title-desc' ? 'selected' : ''}>Nombre (Z → A)</option>
+                <option value="metacritic-desc" ${sortBy === 'metacritic-desc' ? 'selected' : ''}>Mayor nota Metacritic</option>
+                <option value="hltb-asc" ${sortBy === 'hltb-asc' ? 'selected' : ''}>Más cortos primero (HLTB)</option>
+                <option value="released-desc" ${sortBy === 'released-desc' ? 'selected' : ''}>Lanzamiento más reciente</option>
+              </select>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.55rem;">
+              <div>
+                <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.3rem;">Consola</div>
+                <select class="select" data-msheet-select="platform">${platOpts}</select>
+              </div>
+              <div>
+                <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.3rem;">Género</div>
+                <select class="select" data-msheet-select="genre">${genreOpts}</select>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.55rem;">
+              <div>
+                <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.3rem;">Tipo</div>
+                <select class="select" data-msheet-select="type">${typeOpts}</select>
+              </div>
+              <div>
+                <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.3rem;">Estado Personal</div>
+                <select class="select" data-msheet-select="status">
+                  <option value="ALL" ${activeStatusFilter === 'ALL' ? 'selected' : ''}>Todos</option>
+                  <option value="FAV" ${activeStatusFilter === 'FAV' ? 'selected' : ''}>❤️ Favoritos</option>
+                  <option value="want" ${activeStatusFilter === 'want' ? 'selected' : ''}>🎯 Quiero jugar</option>
+                  <option value="playing" ${activeStatusFilter === 'playing' ? 'selected' : ''}>🎮 Jugando</option>
+                  <option value="completed" ${activeStatusFilter === 'completed' ? 'selected' : ''}>✅ Ya jugados</option>
+                  <option value="platinum" ${activeStatusFilter === 'platinum' ? 'selected' : ''}>🏆 Platino 100%</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.35rem;">Realidad Virtual (VR)</div>
+              <div class="mpro-surface-grid">
+                <button type="button" class="mpro-opt-card ${activeVrFilter === 'ALL' ? 'active' : ''}" data-msheet-vr="ALL">Todos</button>
+                <button type="button" class="mpro-opt-card ${activeVrFilter === 'VR_ONLY' ? 'active' : ''}" data-msheet-vr="VR_ONLY">🥽 Solo VR (${facets.vrCount})</button>
+                <button type="button" class="mpro-opt-card ${activeVrFilter === 'NON_VR' ? 'active' : ''}" data-msheet-vr="NON_VR">📺 Estándar</button>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.35rem;">Disponibilidad</div>
+              <div class="mpro-surface-grid">
+                <button type="button" class="mpro-opt-card ${activeOwnershipFilter === 'ALL' ? 'active' : ''}" data-msheet-own="ALL">Todos</button>
+                <button type="button" class="mpro-opt-card ${activeOwnershipFilter === 'OWNED' ? 'active' : ''}" data-msheet-own="OWNED">✅ Lo tengo (${facets.ownedCount})</button>
+                <button type="button" class="mpro-opt-card ${activeOwnershipFilter === 'UNOWNED' ? 'active' : ''}" data-msheet-own="UNOWNED">🛒 Deseos (${facets.unownedCount})</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" data-msheet-close="1" style="width:100%; padding:0.72rem; font-size:0.9rem; font-weight:800; border-radius:12px;">
+            Ver ${filteredCount} ${filteredCount === 1 ? 'juego' : 'juegos'}
+          </button>
+        `;
+      }
+
       function toggleMobileDrawer(forceState) {
         mobileDrawerOpen = typeof forceState === 'boolean' ? forceState : !mobileDrawerOpen;
         if (mobileNavDrawer && mobileDrawerBackdrop) {
@@ -4138,7 +5260,17 @@
         }
       }
 
-      function renderMobileChrome(facets, isDark) {
+      function renderMobileChrome(facets) {
+        if (!isMobileViewportActive) return;
+
+        const activeFilterCount =
+          (activePlatform !== 'ALL' ? 1 : 0) +
+          (activeGenre !== 'ALL' ? 1 : 0) +
+          (activeType !== 'ALL' ? 1 : 0) +
+          (activeVrFilter !== 'ALL' ? 1 : 0) +
+          (activeOwnershipFilter !== 'ALL' ? 1 : 0) +
+          (activeStatusFilter !== 'ALL' ? 1 : 0);
+
         if (mobileBottomNav) {
           mobileBottomNav.innerHTML = `
             <button type="button" class="mob-tab-btn ${activeSection === 'catalog' && !mobileDrawerOpen ? 'active' : ''}" data-mob-section="catalog">
@@ -4153,9 +5285,9 @@
               <span class="mob-tab-ico">🌟</span>
               <span class="mob-tab-lbl">Mi Lista</span>
             </button>
-            <button type="button" class="mob-tab-btn ${mobileDrawerOpen ? 'active' : ''}" data-mob-action="toggle-drawer">
-              <span class="mob-tab-ico">☰</span>
-              <span class="mob-tab-lbl">Menú</span>
+            <button type="button" class="mob-tab-btn ${mobileSheetMode === 'filters' ? 'active' : ''}" data-mob-action="open-filters">
+              <span class="mob-tab-ico">🌪️</span>
+              <span class="mob-tab-lbl">Filtros${activeFilterCount ? ` (${activeFilterCount})` : ''}</span>
             </button>
             <button type="button" class="mob-tab-btn" data-mob-action="open-settings">
               <span class="mob-tab-ico">⚙️</span>
@@ -4171,37 +5303,35 @@
           const playingCount = allGames.filter((g) => g.status === 'playing').length;
           const doneCount = allGames.filter((g) => g.status === 'completed' || g.status === 'platinum').length;
 
+          // Cajón Móvil 100% libre de temas de PC: centrado en Consolas, Estados, Cloud Sync y Apariencia Móvil
           mobileNavDrawer.innerHTML = `
             <div class="mob-drawer-head">
-              <div style="display:flex; align-items:center; gap:0.55rem;">
-                <span style="font-size:1.25rem;">🎮</span>
+              <div style="display:flex; align-items:center; gap:0.6rem;">
+                <div class="mpro-emblem" style="width:32px; height:32px; border-radius:9px;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="3" y="3" width="8" height="8" rx="2"></rect>
+                    <rect x="13" y="3" width="8" height="8" rx="2" opacity="0.7"></rect>
+                    <rect x="3" y="13" width="8" height="8" rx="2" opacity="0.85"></rect>
+                    <rect x="13" y="13" width="8" height="8" rx="2" opacity="0.4"></rect>
+                  </svg>
+                </div>
                 <div>
-                  <div style="font-size:0.98rem; font-weight:800; line-height:1.1;">GamesList</div>
-                  <div style="font-size:0.68rem; color:var(--text-muted);">${facets.total} juegos en local</div>
+                  <div style="font-size:0.95rem; font-weight:800; line-height:1.1;">GamesList Mobile</div>
+                  <div style="font-size:0.68rem; color:var(--text-muted);">${facets.total} juegos • Edición Pro</div>
                 </div>
               </div>
-              <button type="button" class="btn btn-sm" data-mob-action="close-drawer" style="width:36px; height:36px; padding:0;">✕</button>
+              <button type="button" class="btn btn-sm" data-mob-action="close-drawer" style="width:34px; height:34px; padding:0;">✕</button>
             </div>
 
-            <div class="mob-drawer-sec">🎨 Diseño de Interfaz</div>
-            <div class="mob-drawer-layouts">
-              ${LAYOUT_OPTIONS.map((o) => `
-                <button type="button" class="mob-layout-chip ${o.id === activeLayout ? 'active' : ''}" data-mob-layout="${o.id}">
-                  <span>${o.icon}</span>
-                  <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(o.title.replace(/^GamesList\s*/i, '') || 'Studio')}</span>
-                </button>
-              `).join('')}
-            </div>
-
-            <div class="mob-drawer-sec">⚡ Acciones Rápidas</div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.4rem; padding:0.15rem 0.85rem;">
+            <div class="mob-drawer-sec">⚡ Acciones Directas</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.42rem; padding:0.15rem 0.85rem;">
               <button type="button" class="btn btn-sm btn-primary" data-mob-action="cloud-sync">☁️ Cloud Sync</button>
+              <button type="button" class="btn btn-sm" data-mob-action="open-appearance">🎛️ Tema Móvil</button>
               <button type="button" class="btn btn-sm" data-mob-action="smart-sync">🔄 Completar</button>
-              <button type="button" class="btn btn-sm" data-mob-action="random">🎲 Azar</button>
-              <button type="button" class="btn btn-sm" data-mob-action="toggle-theme">${isDark ? '☀️ Claro' : '🌙 Oscuro'}</button>
+              <button type="button" class="btn btn-sm" data-mob-action="random">🎲 Sugerir</button>
             </div>
 
-            <div class="mob-drawer-sec">📌 Estados y Colección</div>
+            <div class="mob-drawer-sec">📌 Estados de Colección</div>
             <button type="button" class="mob-drawer-item ${activePlatform === 'ALL' && activeStatusFilter === 'ALL' ? 'active' : ''}" data-mob-reset="1">
               <span>📚 Todo el Catálogo</span>
               <span class="studio-nav-count">${facets.total}</span>
@@ -4215,7 +5345,7 @@
               <span class="studio-nav-count">${wantCount}</span>
             </button>
             <button type="button" class="mob-drawer-item ${activeStatusFilter === 'playing' ? 'active' : ''}" data-mob-status="playing">
-              <span>🎮 Jugando</span>
+              <span>🎮 En Curso</span>
               <span class="studio-nav-count">${playingCount}</span>
             </button>
             <button type="button" class="mob-drawer-item ${activeStatusFilter === 'completed' ? 'active' : ''}" data-mob-status="completed">
@@ -4223,15 +5353,369 @@
               <span class="studio-nav-count">${doneCount}</span>
             </button>
 
-            <div class="mob-drawer-sec">🕹️ Consolas / Plataformas</div>
+            <div class="mob-drawer-sec">🕹️ Plataformas</div>
             ${Object.keys(facets.counts).sort().map((p) => `
               <button type="button" class="mob-drawer-item ${activePlatform === p ? 'active' : ''}" data-mob-platform="${escapeHtml(p)}">
                 <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${/vr/i.test(p) ? '🥽 ' : ''}${escapeHtml(p)}</span>
                 <span class="studio-nav-count">${facets.counts[p]}</span>
               </button>
-            `).join('') || '<div style="padding:0.4rem 1rem; font-size:0.78rem; color:var(--text-muted);">Importa un .TXT en Config</div>'}
+            `).join('') || '<div style="padding:0.4rem 1rem; font-size:0.78rem; color:var(--text-muted);">Importa un .TXT o sincroniza con ☁️</div>'}
           `;
         }
+
+        renderMobileSettingsInlineMount();
+        if (mobileSheetMode) renderMobileSheetContents();
+      }
+
+      // =========================================================================
+      // RENDERIZADOR EXCLUSIVO DESDE CERO PARA MÓVIL: "GAMESLIST MOBILE PRO"
+      // =========================================================================
+      function buildMobileProSearchBarHtml(activeFilterCount) {
+        return `
+          <div class="mpro-search-row">
+            <div class="mpro-search-capsule">
+              <span class="mpro-search-ico">🔍</span>
+              <input class="js-global-search" type="search" value="${escapeHtml(searchQuery)}" placeholder="Buscar juego, género, estudio..." autocomplete="off" />
+              ${searchQuery ? `<button type="button" class="mpro-search-clear" data-action="clear-search" aria-label="Borrar búsqueda">✕</button>` : ''}
+            </div>
+            <button type="button" class="mpro-filter-trigger ${activeFilterCount > 0 ? 'active' : ''}" data-action="open-mobile-filters">
+              <span>🌪️</span>
+              <span>${activeFilterCount > 0 ? activeFilterCount : 'Filtros'}</span>
+            </button>
+          </div>
+        `;
+      }
+
+      function buildMobileProDurationsViewHtml(games, facets) {
+        if (!games.length) {
+          return buildEmptyStateHtml(facets.total > 0);
+        }
+        const buckets = {};
+        DURATION_LANES.forEach((l) => { buckets[l.id] = []; });
+        let totalHours = 0;
+        let withTime = 0;
+
+        for (const g of games) {
+          const val = Number(g.hltb?.[durationMetric]) || 0;
+          if (val <= 0) {
+            buckets.unknown.push({ game: g, hours: 0 });
+          } else {
+            totalHours += val;
+            withTime++;
+            const lane = DURATION_LANES.find((l) => l.id !== 'unknown' && val >= l.min && val < l.max) || DURATION_LANES[5];
+            buckets[lane.id].push({ game: g, hours: val });
+          }
+        }
+        Object.values(buckets).forEach((arr) => arr.sort((a, b) => a.hours - b.hours || a.game.title.localeCompare(b.game.title)));
+        const avgH = withTime ? (totalHours / withTime).toFixed(1) : '0';
+
+        const spectrumHtml = DURATION_LANES.map((lane) => {
+          const cnt = buckets[lane.id].length;
+          if (!cnt) return '';
+          const pct = ((cnt / games.length) * 100).toFixed(2);
+          return `<div style="width:${pct}%; background:${lane.color};"></div>`;
+        }).join('');
+
+        return `
+          <div style="display:flex; flex-direction:column; gap:0.85rem;">
+            <div style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:14px; padding:0.9rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.55rem;">
+                <div>
+                  <div style="font-size:0.95rem; font-weight:800;">⏱️ Atlas de Duraciones</div>
+                  <div style="font-size:0.73rem; color:var(--text-secondary);">${Math.round(totalHours)} h acumuladas • Media ${avgH} h</div>
+                </div>
+                <button type="button" class="btn btn-sm" data-action="smart-sync">⚡ Completar</button>
+              </div>
+              <div class="dur-metric-group" style="margin-bottom:0.65rem;">
+                <button type="button" class="dur-metric-pill ${durationMetric === 'main' ? 'active' : ''}" data-dur-metric="main">Historia</button>
+                <button type="button" class="dur-metric-pill ${durationMetric === 'extra' ? 'active' : ''}" data-dur-metric="extra">+ Extras</button>
+                <button type="button" class="dur-metric-pill ${durationMetric === 'completionist' ? 'active' : ''}" data-dur-metric="completionist">100%</button>
+              </div>
+              <div class="dur-spectrum-bar">${spectrumHtml}</div>
+            </div>
+
+            ${DURATION_LANES.map((lane) => {
+              const items = buckets[lane.id];
+              if (!items.length) return '';
+              const sumH = Math.round(items.reduce((a, b) => a + b.hours, 0));
+              return `
+                <div class="mpro-dur-lane" style="border-left: 4px solid ${lane.color};">
+                  <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                    <div>
+                      <span style="font-size:0.92rem; font-weight:800; color:${lane.color}; margin-right:0.35rem;">${escapeHtml(lane.range)}</span>
+                      <span style="font-size:0.75rem; font-weight:700; color:var(--text-secondary);">${escapeHtml(lane.name)}</span>
+                    </div>
+                    <span style="font-size:0.7rem; font-weight:700; color:var(--text-muted);">${items.length} juegos${sumH ? ` • ${sumH}h` : ''}</span>
+                  </div>
+                  <div class="mpro-dur-rail">
+                    ${items.map(({ game, hours }) => `
+                      <div class="mpro-dur-item" data-open-game="${game._uid}" data-card-uid="${game._uid}">
+                        <div class="mpro-dur-cover">
+                          ${renderCoverImgHtml(game, 'js-card-img')}
+                          ${hours > 0 ? `<span class="dur-tile-badge">${hours}h</span>` : ''}
+                        </div>
+                        <div style="font-size:0.69rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(game.title)}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      function renderMobileExclusiveProShell(games, facets) {
+        const allGames = Object.values(gamesMap);
+        const completedCount = allGames.filter((g) => g.status === 'completed' || g.status === 'platinum').length;
+        const mcScores = games.map((g) => g.metacritic).filter((n) => typeof n === 'number');
+        const avgMc = mcScores.length ? (mcScores.reduce((a, b) => a + b, 0) / mcScores.length).toFixed(0) : '—';
+        const totalHours = Math.round(games.reduce((acc, g) => acc + (g.hltb?.main || 0), 0));
+
+        const cloudReady = Boolean(getCleanWorkerUrl() && (localStorage.getItem(STORAGE_KEYS.SYNC_TOKEN) || '').trim());
+
+        const activeFilterCount =
+          (activePlatform !== 'ALL' ? 1 : 0) +
+          (activeGenre !== 'ALL' ? 1 : 0) +
+          (activeType !== 'ALL' ? 1 : 0) +
+          (activeVrFilter !== 'ALL' ? 1 : 0) +
+          (activeOwnershipFilter !== 'ALL' ? 1 : 0) +
+          (activeStatusFilter !== 'ALL' ? 1 : 0);
+
+        const hasAnyFilter = activeFilterCount > 0 || searchQuery.trim() !== '';
+
+        // Píldoras rápidas horizontales
+        const quickChipsHtml = `
+          <div class="mpro-chips-rail">
+            <button type="button" class="mpro-pill ${!hasAnyFilter ? 'active' : ''}" data-reset-filters="1">Todos <span class="mpro-pill-count">${facets.total}</span></button>
+            <button type="button" class="mpro-pill ${activeStatusFilter === 'FAV' ? 'active' : ''}" data-set-status="FAV">❤️ Favoritos</button>
+            <button type="button" class="mpro-pill ${activeStatusFilter === 'playing' ? 'active' : ''}" data-set-status="playing">🎮 En Curso</button>
+            <button type="button" class="mpro-pill ${activeStatusFilter === 'want' ? 'active' : ''}" data-set-status="want">🎯 Quiero</button>
+            ${facets.vrCount > 0 ? `<button type="button" class="mpro-pill ${activeVrFilter === 'VR_ONLY' ? 'active' : ''}" data-action="toggle-vr-quick">🥽 VR <span class="mpro-pill-count">${facets.vrCount}</span></button>` : ''}
+            ${Object.keys(facets.counts).sort().map((p) => `
+              <button type="button" class="mpro-pill ${activePlatform === p ? 'active' : ''}" data-chip-platform="${escapeHtml(p)}">
+                ${escapeHtml(p)} <span class="mpro-pill-count">${facets.counts[p]}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+
+        let sectionContentHtml = '';
+
+        if (activeSection === 'durations') {
+          sectionContentHtml = buildMobileProDurationsViewHtml(games, facets);
+        } else if (activeSection === 'tracker') {
+          sectionContentHtml = buildTrackerAndDiscoverHtml(facets);
+        } else {
+          // Sección Principal: Catálogo Mobile Pro
+          const slice = games.slice(0, visibleLimit);
+          const hasMore = games.length > visibleLimit;
+
+          // Estante Spotlight (Juegos en curso o favoritos cuando no se está buscando texto)
+          let spotlightHtml = '';
+          if (mobileShowSpotlight && !searchQuery.trim() && activePlatform === 'ALL' && activeStatusFilter === 'ALL') {
+            const spotPool = allGames
+              .filter((g) => g.status === 'playing' || g.favorite)
+              .sort((a, b) => (a.status === 'playing' ? -1 : 1) - (b.status === 'playing' ? -1 : 1) || (b.updatedAt || 0) - (a.updatedAt || 0))
+              .slice(0, 10);
+
+            if (spotPool.length > 0) {
+              spotlightHtml = `
+                <div class="mpro-spotlight-shelf">
+                  <div class="mpro-sec-heading">
+                    <span>✨ En Curso & Destacados</span>
+                    <span style="font-size:0.68rem; color:var(--mpro-accent-hover); text-transform:none; cursor:pointer;" data-set-section="tracker">Mi Lista →</span>
+                  </div>
+                  <div class="mpro-spotlight-rail">
+                    ${spotPool.map((g) => `
+                      <div class="mpro-spot-card" data-open-game="${g._uid}">
+                        <img class="mpro-spot-bg" src="${escapeHtml(getBackdropForGame(g))}" alt="" loading="lazy" />
+                        <div class="mpro-spot-grad"></div>
+                        <div class="mpro-spot-info">
+                          <span class="mpro-spot-tag">${g.status === 'playing' ? '🎮 Jugando ahora' : '❤️ Favorito'} • ${escapeHtml(g.platform)}</span>
+                          <div class="mpro-spot-title">${escapeHtml(g.title)}</div>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            }
+          }
+
+          let cardsCollectionHtml = '';
+          if (!slice.length) {
+            cardsCollectionHtml = buildEmptyStateHtml(facets.total > 0);
+          } else if (mobileDensity === 'grid3') {
+            cardsCollectionHtml = `
+              <div class="mpro-grid-3">
+                ${slice.map((g) => `
+                  <article class="mpro-tile-3" data-open-game="${g._uid}" data-card-uid="${g._uid}">
+                    <div class="mpro-tile-3-poster">
+                      ${renderCoverImgHtml(g, 'js-card-img')}
+                      ${mobileShowBadges && typeof g.metacritic === 'number' ? `<span class="badge-mc ${getMetacriticClass(g.metacritic)}" style="position:absolute; top:0.28rem; right:0.28rem; font-size:0.62rem; padding:0.08rem 0.3rem;">${g.metacritic}</span>` : ''}
+                      ${mobileShowBadges && g.isVR ? `<span class="badge-vr" style="position:absolute; top:0.28rem; left:0.28rem; font-size:0.56rem; padding:0.06rem 0.28rem;">VR</span>` : ''}
+                    </div>
+                    <div class="mpro-tile-3-title">${escapeHtml(g.title)}</div>
+                  </article>
+                `).join('')}
+              </div>
+              ${hasMore ? `<div id="infiniteSentinel" class="load-more-wrap"><button class="btn" type="button" data-action="load-more" style="width:100%;">Mostrar más (${games.length - visibleLimit})</button></div>` : ''}
+            `;
+          } else if (mobileDensity === 'list') {
+            cardsCollectionHtml = `
+              <div class="mpro-list-stack">
+                ${slice.map((g) => {
+                  const sub = formatCleanCardSubtitle(g);
+                  return `
+                    <article class="mpro-list-row" data-open-game="${g._uid}" data-card-uid="${g._uid}">
+                      <div class="mpro-list-thumb">
+                        ${renderCoverImgHtml(g, 'js-card-img')}
+                      </div>
+                      <div class="mpro-list-main">
+                        <div style="display:flex; align-items:center; gap:0.32rem; flex-wrap:wrap;">
+                          <span class="mpro-card-plat">${escapeHtml(g.platform)}</span>
+                          ${g.isVR ? `<span class="badge-vr" style="font-size:0.58rem; padding:0.06rem 0.3rem;">VR</span>` : ''}
+                          ${!g.owned ? `<span class="badge-unowned" style="font-size:0.58rem; padding:0.06rem 0.32rem;">Deseo</span>` : ''}
+                        </div>
+                        <h3 style="font-size:0.88rem; font-weight:800; line-height:1.24; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${escapeHtml(g.title)}</h3>
+                        <div style="display:flex; align-items:center; gap:0.45rem; font-size:0.72rem; color:var(--text-muted); margin-top:0.1rem;">
+                          ${typeof g.metacritic === 'number' ? `<span class="badge-mc ${getMetacriticClass(g.metacritic)}" style="font-size:0.65rem;">${g.metacritic}</span>` : ''}
+                          <span>${escapeHtml(sub || (g.status !== 'none' ? STATUS_LABELS[g.status] : 'En catálogo'))}</span>
+                        </div>
+                      </div>
+                      <div class="mpro-list-actions">
+                        <button type="button" class="mpro-icon-btn" data-fav-uid="${g._uid}" style="width:34px; height:34px; border-radius:9px; font-size:0.85rem;">${g.favorite ? '❤️' : '🤍'}</button>
+                        ${g.telegramUrl ? `<a class="mpro-icon-btn accent-tint" href="${escapeHtml(g.telegramUrl)}" target="_blank" rel="noopener noreferrer" style="width:34px; height:34px; border-radius:9px; font-size:0.82rem; text-decoration:none;">✈️</a>` : ''}
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+              ${hasMore ? `<div id="infiniteSentinel" class="load-more-wrap"><button class="btn" type="button" data-action="load-more" style="width:100%;">Mostrar más (${games.length - visibleLimit})</button></div>` : ''}
+            `;
+          } else {
+            // grid2 (Por defecto: 2 Columnas Editorial Profesional)
+            cardsCollectionHtml = `
+              <div class="mpro-grid-2">
+                ${slice.map((g) => {
+                  const sub = formatCleanCardSubtitle(g);
+                  return `
+                    <article class="mpro-card" data-open-game="${g._uid}" data-card-uid="${g._uid}">
+                      <div class="mpro-card-poster">
+                        ${renderCoverImgHtml(g, 'js-card-img')}
+                        ${mobileShowBadges ? `
+                          <div class="mpro-poster-top">
+                            <div style="display:flex; gap:0.22rem; flex-wrap:wrap;">
+                              ${g.isVR ? `<span class="badge-vr">🥽 VR</span>` : ''}
+                              ${!g.owned ? `<span class="badge-unowned" style="background:rgba(9,13,22,0.88);">🛒</span>` : ''}
+                              ${g.isUpcoming ? `<span class="badge-upcoming" style="background:rgba(9,13,22,0.88);">🚀</span>` : ''}
+                            </div>
+                            <span class="js-card-mc">${typeof g.metacritic === 'number' ? `<span class="badge-mc ${getMetacriticClass(g.metacritic)}">${g.metacritic}</span>` : ''}</span>
+                          </div>
+                        ` : ''}
+                        <button type="button" class="mpro-fav-fab" data-fav-uid="${g._uid}" aria-label="Favorito">${g.favorite ? '❤️' : '🤍'}</button>
+                      </div>
+                      <div class="mpro-card-info">
+                        <div class="mpro-card-plat">${escapeHtml(g.platform)}</div>
+                        <h3 class="mpro-card-title">${escapeHtml(g.title)}</h3>
+                        ${sub ? `<div class="mpro-card-sub"><span>${escapeHtml(sub)}</span></div>` : ''}
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+              ${hasMore ? `<div id="infiniteSentinel" class="load-more-wrap"><button class="btn" type="button" data-action="load-more" style="width:100%;">Mostrar más (${games.length - visibleLimit})</button></div>` : ''}
+            `;
+          }
+
+          sectionContentHtml = `
+            <div class="mpro-metrics-strip">
+              <div class="mpro-metric-box">
+                <div class="mpro-metric-val">${games.length}</div>
+                <div class="mpro-metric-lbl">${games.length === facets.total ? 'Juegos' : `De ${facets.total}`}</div>
+              </div>
+              <div class="mpro-metric-box">
+                <div class="mpro-metric-val">${avgMc}</div>
+                <div class="mpro-metric-lbl">Metacritic</div>
+              </div>
+              <div class="mpro-metric-box" data-set-section="durations" style="cursor:pointer;">
+                <div class="mpro-metric-val">${totalHours}h</div>
+                <div class="mpro-metric-lbl">Horas HLTB</div>
+              </div>
+              <div class="mpro-metric-box">
+                <div class="mpro-metric-val">${completedCount}</div>
+                <div class="mpro-metric-lbl">Jugados</div>
+              </div>
+            </div>
+
+            ${spotlightHtml}
+
+            <div class="mpro-catalog-toolbar">
+              <div style="font-size:0.78rem; font-weight:800; color:var(--text-secondary);">
+                ${activePlatform === 'ALL' ? 'Biblioteca' : escapeHtml(activePlatform)}
+                ${hasAnyFilter ? `<button type="button" data-reset-filters="1" style="margin-left:0.4rem; background:none; border:none; color:var(--danger); font-size:0.73rem; font-weight:800; cursor:pointer;">✕ Limpiar</button>` : ''}
+              </div>
+              <div class="mpro-density-seg" role="group" aria-label="Cambiar vista móvil">
+                <button type="button" class="mpro-density-btn ${mobileDensity === 'grid2' ? 'active' : ''}" data-mpro-density="grid2" title="2 Columnas">▦ 2</button>
+                <button type="button" class="mpro-density-btn ${mobileDensity === 'grid3' ? 'active' : ''}" data-mpro-density="grid3" title="3 Columnas">⠿ 3</button>
+                <button type="button" class="mpro-density-btn ${mobileDensity === 'list' ? 'active' : ''}" data-mpro-density="list" title="Lista Ejecutiva">☰</button>
+              </div>
+            </div>
+
+            ${cardsCollectionHtml}
+          `;
+        }
+
+        appRoot.innerHTML = `
+          <div class="mpro-app ${mobileOneHand ? 'one-hand-mode' : ''}">
+            <header class="mpro-header">
+              <div class="mpro-header-top">
+                <div class="mpro-brand">
+                  <button type="button" class="mpro-icon-btn" data-action="open-mobile-drawer" aria-label="Abrir navegación" style="width:36px; height:36px;">☰</button>
+                  <div class="mpro-emblem" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                      <rect x="3" y="3" width="8" height="8" rx="2.2"></rect>
+                      <rect x="13" y="3" width="8" height="8" rx="2.2" opacity="0.68"></rect>
+                      <rect x="3" y="13" width="8" height="8" rx="2.2" opacity="0.85"></rect>
+                      <rect x="13" y="13" width="8" height="8" rx="2.2" opacity="0.38"></rect>
+                    </svg>
+                  </div>
+                  <div class="mpro-brand-text">
+                    <div class="mpro-brand-title-row">
+                      <span class="mpro-brand-name">GamesList</span>
+                      <span class="mpro-pro-pill">Mobile</span>
+                    </div>
+                    <span class="mpro-brand-sub">${activeSection === 'durations' ? 'Atlas de Duraciones' : (activeSection === 'tracker' ? 'Mi Lista & Descubrir' : `${facets.total} títulos en colección`)}</span>
+                  </div>
+                </div>
+
+                <div class="mpro-top-actions">
+                  <button type="button" class="mpro-icon-btn ${cloudReady ? 'accent-tint' : ''}" data-action="cloud-sync" title="Sincronización Cifrada Cloud KV">
+                    <span>☁️</span>
+                    ${cloudReady ? '<span class="mpro-cloud-dot"></span>' : ''}
+                  </button>
+                  <button type="button" class="mpro-icon-btn" data-action="random" title="Juego al azar">🎲</button>
+                  <button type="button" class="mpro-icon-btn" data-action="open-mobile-appearance" title="Personalizar Tema Móvil">🎛️</button>
+                </div>
+              </div>
+
+              ${!mobileOneHand && activeSection !== 'tracker' ? buildMobileProSearchBarHtml(activeFilterCount) : ''}
+            </header>
+
+            ${activeSection === 'catalog' ? quickChipsHtml : ''}
+
+            <main class="mpro-body">
+              ${sectionContentHtml}
+            </main>
+
+            ${mobileOneHand && activeSection !== 'tracker' ? `
+              <div class="mpro-onehand-bar">
+                ${buildMobileProSearchBarHtml(activeFilterCount)}
+              </div>
+            ` : ''}
+          </div>
+        `;
       }
 
       function applyTheme(theme, rerender = true) {
@@ -4836,26 +6320,31 @@
           caretPos = activeEl.selectionStart;
         }
 
+        syncDeviceEnvironmentAttributes();
         const facets = getAvailableFacets();
         const games = getFilteredAndSortedGames();
         const isDark = (htmlEl.getAttribute('data-theme') || 'dark') === 'dark';
 
-        if (activeLayout === 'neon') {
-          renderNeonShell(games, facets, isDark);
-        } else if (activeLayout === 'playnite') {
-          renderDesktopShell(games, facets, isDark);
-        } else if (activeLayout === 'gameflix') {
-          renderOttShell(games, facets, isDark);
-        } else if (activeLayout === 'plex') {
-          renderMediaServerShell(games, facets, isDark);
-        } else if (activeLayout === 'console') {
-          renderConsoleOsShell(games, facets, isDark);
+        if (isMobileViewportActive) {
+          // En Móvil: ÚNICAMENTE se renderiza el tema exclusivo GamesList Mobile Pro
+          renderMobileExclusiveProShell(games, facets);
+          renderMobileChrome(facets);
         } else {
-          renderStudioProShell(games, facets, isDark);
+          // En PC: ÚNICAMENTE se renderizan las 6 arquitecturas de escritorio
+          if (activeLayout === 'neon') {
+            renderNeonShell(games, facets, isDark);
+          } else if (activeLayout === 'playnite') {
+            renderDesktopShell(games, facets, isDark);
+          } else if (activeLayout === 'gameflix') {
+            renderOttShell(games, facets, isDark);
+          } else if (activeLayout === 'plex') {
+            renderMediaServerShell(games, facets, isDark);
+          } else if (activeLayout === 'console') {
+            renderConsoleOsShell(games, facets, isDark);
+          } else {
+            renderStudioProShell(games, facets, isDark);
+          }
         }
-
-        renderMobileChrome(facets, isDark);
-        syncPwaThemeColorMeta();
         setupInfiniteScrollSentinel();
         bindDiscoverAutocompleteIfPresent();
 
@@ -6614,6 +8103,7 @@
 
       function openSettingsModal() {
         resetModalCardTransform(settingsModal);
+        renderMobileSettingsInlineMount();
         settingsModal.classList.add('open');
         document.body.style.overflow = 'hidden';
       }
@@ -7277,6 +8767,10 @@
         if (customLayoutMenu && customLayoutMenu.classList.contains('open')) {
           closeCustomLayoutMenu();
         }
+        const nowMob = detectIsMobileDeviceViewport();
+        if (nowMob !== isMobileViewportActive) {
+          renderShell();
+        }
       });
 
       appRoot.addEventListener('click', async (e) => {
@@ -7478,6 +8972,15 @@
           return;
         }
 
+        const mproDensityBtn = e.target.closest('[data-mpro-density]');
+        if (mproDensityBtn) {
+          mobileDensity = mproDensityBtn.getAttribute('data-mpro-density');
+          triggerHaptic(8);
+          saveMobilePreferences();
+          renderShell();
+          return;
+        }
+
         const studioViewBtn = e.target.closest('[data-studio-view]');
         if (studioViewBtn) {
           studioViewMode = studioViewBtn.getAttribute('data-studio-view');
@@ -7493,7 +8996,18 @@
           if (act === 'toggle-layout-menu') {
             openCustomLayoutMenu(actionBtn);
           } else if (act === 'open-mobile-drawer') {
+            triggerHaptic(8);
             toggleMobileDrawer(true);
+          } else if (act === 'open-mobile-filters') {
+            triggerHaptic(8);
+            openMobileSheet('filters');
+          } else if (act === 'open-mobile-appearance') {
+            triggerHaptic(8);
+            openMobileSheet('appearance');
+          } else if (act === 'clear-search') {
+            searchQuery = '';
+            visibleLimit = PAGE_CHUNK;
+            renderShell(true);
           } else if (act === 'toggle-mobile-filters') {
             mobileFiltersExpanded = !mobileFiltersExpanded;
             renderShell();
@@ -7591,28 +9105,134 @@
       // 14. MODALES, TECLADO, GAMEPAD Y BORRADOS CON PIN DE 4 CIFRAS ALEATORIO
       // =========================================================================
 
-      // Eventos de Barra Inferior Móvil (Bottom Tab Bar) y Cajón Deslizable (Off-Canvas Drawer)
+      // Eventos exclusivos de GamesList Mobile Pro (Bottom Bar, Cajón, Hoja de Filtros y Apariencia Móvil)
+      function handleMobileAppearanceControlInteraction(containerEl, e) {
+        const surfBtn = e.target.closest('[data-mpro-surface]');
+        if (surfBtn) {
+          mobileSurface = surfBtn.getAttribute('data-mpro-surface');
+          triggerHaptic(10);
+          saveMobilePreferences();
+          renderShell();
+          return true;
+        }
+        const accBtn = e.target.closest('[data-mpro-accent]');
+        if (accBtn) {
+          mobileAccent = accBtn.getAttribute('data-mpro-accent');
+          triggerHaptic(10);
+          saveMobilePreferences();
+          renderShell();
+          return true;
+        }
+        const denBtn = e.target.closest('[data-mpro-density]');
+        if (denBtn) {
+          mobileDensity = denBtn.getAttribute('data-mpro-density');
+          triggerHaptic(10);
+          saveMobilePreferences();
+          renderShell();
+          return true;
+        }
+        return false;
+      }
+
+      function handleMobileAppearanceCheckboxChange(e) {
+        const toggleAttr = e.target.getAttribute('data-mpro-toggle');
+        if (!toggleAttr) return;
+        const checked = Boolean(e.target.checked);
+        if (toggleAttr === 'onehand') mobileOneHand = checked;
+        else if (toggleAttr === 'spotlight') mobileShowSpotlight = checked;
+        else if (toggleAttr === 'badges') mobileShowBadges = checked;
+        else if (toggleAttr === 'haptic') mobileHaptics = checked;
+        triggerHaptic(10);
+        saveMobilePreferences();
+        renderShell();
+      }
+
+      mobileSettingsInlineMount?.addEventListener('click', (e) => {
+        handleMobileAppearanceControlInteraction(mobileSettingsInlineMount, e);
+      });
+      mobileSettingsInlineMount?.addEventListener('change', handleMobileAppearanceCheckboxChange);
+
+      mobileFilterSheetOverlay?.addEventListener('click', (e) => {
+        if (e.target === mobileFilterSheetOverlay || e.target.closest('[data-msheet-close]')) {
+          closeMobileSheet();
+          renderMobileChrome(getAvailableFacets());
+          return;
+        }
+        if (handleMobileAppearanceControlInteraction(mobileFilterSheetOverlay, e)) {
+          return;
+        }
+        if (e.target.closest('[data-msheet-reset]')) {
+          activePlatform = 'ALL';
+          activeGenre = 'ALL';
+          activeType = 'ALL';
+          activeVrFilter = 'ALL';
+          activeOwnershipFilter = 'ALL';
+          activeStatusFilter = 'ALL';
+          searchQuery = '';
+          sortBy = 'title-asc';
+          visibleLimit = PAGE_CHUNK;
+          triggerHaptic(12);
+          renderShell();
+          return;
+        }
+        const vrBtn = e.target.closest('[data-msheet-vr]');
+        if (vrBtn) {
+          activeVrFilter = vrBtn.getAttribute('data-msheet-vr');
+          visibleLimit = PAGE_CHUNK;
+          triggerHaptic(8);
+          renderShell();
+          return;
+        }
+        const ownBtn = e.target.closest('[data-msheet-own]');
+        if (ownBtn) {
+          activeOwnershipFilter = ownBtn.getAttribute('data-msheet-own');
+          visibleLimit = PAGE_CHUNK;
+          triggerHaptic(8);
+          renderShell();
+          return;
+        }
+      });
+
+      mobileFilterSheetOverlay?.addEventListener('change', (e) => {
+        handleMobileAppearanceCheckboxChange(e);
+        const selKind = e.target.getAttribute('data-msheet-select');
+        if (!selKind) return;
+        const val = e.target.value;
+        if (selKind === 'sort') sortBy = val;
+        else if (selKind === 'platform') activePlatform = val;
+        else if (selKind === 'genre') activeGenre = val;
+        else if (selKind === 'type') activeType = val;
+        else if (selKind === 'status') activeStatusFilter = val;
+        visibleLimit = PAGE_CHUNK;
+        renderShell();
+      });
+
       mobileDrawerBackdrop?.addEventListener('click', () => {
         toggleMobileDrawer(false);
-        renderMobileChrome(getAvailableFacets(), (htmlEl.getAttribute('data-theme') || 'dark') === 'dark');
+        renderMobileChrome(getAvailableFacets());
       });
 
       mobileBottomNav?.addEventListener('click', (e) => {
         const secBtn = e.target.closest('[data-mob-section]');
         if (secBtn) {
+          triggerHaptic(8);
+          closeMobileSheet();
           toggleMobileDrawer(false);
-          mobileDesktopInspectorOpen = false;
           switchSection(secBtn.getAttribute('data-mob-section'));
           window.scrollTo({ top: 0, behavior: 'smooth' });
           return;
         }
         const actBtn = e.target.closest('[data-mob-action]');
         if (actBtn) {
+          triggerHaptic(8);
           const act = actBtn.getAttribute('data-mob-action');
-          if (act === 'toggle-drawer') {
-            toggleMobileDrawer();
-            renderMobileChrome(getAvailableFacets(), (htmlEl.getAttribute('data-theme') || 'dark') === 'dark');
+          if (act === 'open-filters') {
+            toggleMobileDrawer(false);
+            if (mobileSheetMode === 'filters') closeMobileSheet();
+            else openMobileSheet('filters');
+            renderMobileChrome(getAvailableFacets());
           } else if (act === 'open-settings') {
+            closeMobileSheet();
             toggleMobileDrawer(false);
             openSettingsModal();
           }
@@ -7620,18 +9240,11 @@
       });
 
       mobileNavDrawer?.addEventListener('click', async (e) => {
-        const layBtn = e.target.closest('[data-mob-layout]');
-        if (layBtn) {
-          toggleMobileDrawer(false);
-          switchLayout(layBtn.getAttribute('data-mob-layout'));
-          return;
-        }
-
         const platBtn = e.target.closest('[data-mob-platform]');
         if (platBtn) {
+          triggerHaptic(8);
           activePlatform = platBtn.getAttribute('data-mob-platform');
           activeSection = 'catalog';
-          mobileDesktopInspectorOpen = false;
           visibleLimit = PAGE_CHUNK;
           toggleMobileDrawer(false);
           renderShell();
@@ -7641,10 +9254,10 @@
 
         const stBtn = e.target.closest('[data-mob-status]');
         if (stBtn) {
+          triggerHaptic(8);
           const next = stBtn.getAttribute('data-mob-status');
           activeStatusFilter = activeStatusFilter === next ? 'ALL' : next;
           activeSection = 'catalog';
-          mobileDesktopInspectorOpen = false;
           visibleLimit = PAGE_CHUNK;
           toggleMobileDrawer(false);
           renderShell();
@@ -7653,6 +9266,7 @@
         }
 
         if (e.target.closest('[data-mob-reset]')) {
+          triggerHaptic(10);
           activePlatform = 'ALL';
           activeGenre = 'ALL';
           activeType = 'ALL';
@@ -7662,7 +9276,6 @@
           activeAlphaFilter = 'ALL';
           searchQuery = '';
           activeSection = 'catalog';
-          mobileDesktopInspectorOpen = false;
           visibleLimit = PAGE_CHUNK;
           toggleMobileDrawer(false);
           renderShell();
@@ -7672,13 +9285,14 @@
 
         const actBtn = e.target.closest('[data-mob-action]');
         if (actBtn) {
+          triggerHaptic(8);
           const act = actBtn.getAttribute('data-mob-action');
           if (act === 'close-drawer') {
             toggleMobileDrawer(false);
-            renderMobileChrome(getAvailableFacets(), (htmlEl.getAttribute('data-theme') || 'dark') === 'dark');
-          } else if (act === 'toggle-theme') {
-            const curr = htmlEl.getAttribute('data-theme') || 'dark';
-            applyTheme(curr === 'dark' ? 'light' : 'dark');
+            renderMobileChrome(getAvailableFacets());
+          } else if (act === 'open-appearance') {
+            toggleMobileDrawer(false);
+            openMobileSheet('appearance');
           } else if (act === 'cloud-sync') {
             toggleMobileDrawer(false);
             await runEncryptedCloudSync('merge');
@@ -7704,6 +9318,10 @@
         if (e.key === 'Escape') {
           if (customLayoutMenu && customLayoutMenu.classList.contains('open')) {
             closeCustomLayoutMenu();
+            return;
+          }
+          if (mobileSheetMode) {
+            closeMobileSheet();
             return;
           }
           if (mobileDrawerOpen) {
@@ -8043,6 +9661,13 @@
             studioViewMode = 'cards';
             activeLayout = 'studio';
             activeSection = 'catalog';
+            mobileSurface = 'slate';
+            mobileAccent = 'indigo';
+            mobileDensity = 'grid2';
+            mobileOneHand = false;
+            mobileShowSpotlight = true;
+            mobileShowBadges = true;
+            mobileHaptics = true;
 
             sessionMasterPass = '';
             inputSgdbKey.value = '';
@@ -8296,10 +9921,10 @@
           if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
             if (!mobileDrawerOpen && dx > 60) {
               toggleMobileDrawer(true);
-              renderMobileChrome(getAvailableFacets(), (htmlEl.getAttribute('data-theme') || 'dark') === 'dark');
+              renderMobileChrome(getAvailableFacets());
             } else if (mobileDrawerOpen && dx < -60) {
               toggleMobileDrawer(false);
-              renderMobileChrome(getAvailableFacets(), (htmlEl.getAttribute('data-theme') || 'dark') === 'dark');
+              renderMobileChrome(getAvailableFacets());
             }
           }
           edgeCandidate = false;

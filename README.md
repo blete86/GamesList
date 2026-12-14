@@ -37,3 +37,14 @@ Aplicación web **100% Client-Side** e instalable como **PWA** para gestionar tu
   1. **Cerradura en el Borde (Cloudflare Worker):** Cabecera `X-Sync-Token` validada en tiempo constante contra tu secreto `SYNC_SECRET` en Cloudflare + soporte opcional `ALLOWED_ORIGIN`.
   2. **Cerradura en tu Dispositivo (Web Crypto API):** Derivación `PBKDF2-SHA256` (`250.000` iteraciones) + cifrado autenticado **`AES-256-GCM`** con `salt` e `IV` aleatorios en cada sincronización. Tu Contraseña Maestra jamás se transmite por la red y Cloudflare KV solo almacena texto cifrado indescifrable.
 - **Fusión Inteligente Bidireccional (*Smart Merge*) + Respaldo Previo KV:** Combina juegos nuevos y ediciones por marca de tiempo `updatedAt`, sincroniza bajas individuales (*tombstones*) y conserva automáticamente la versión anterior (`gameslist_vault_v1_prev`) en Cloudflare KV.
+
+## 📱 Diseño Exclusivo Móvil: "GamesList Mobile Pro" (v3.6)
+
+- **Separación Estricta Móvil / PC:**
+  - **En Móvil (`data-device="mobile"`):** Se ejecuta exclusivamente la arquitectura **GamesList Mobile Pro**, diseñada desde cero con estética moderna y profesional para uso vertical táctil. Los 6 diseños de escritorio desaparecen por completo en móvil.
+  - **En PC (`data-device="desktop"`):** Se mantienen exclusivamente las 6 arquitecturas de escritorio sin mostrar nunca el tema móvil ni sus ajustes.
+- **Personalización y Ergonomía Móvil Dedicada (`🎛️` y `⚙️ Config`):**
+  - **3 Superficies Profesionales:** *Oscuro Slate Ejecutivo*, *Negro Puro OLED* (ahorro de batería AMOLED) y *Claro Editorial*.
+  - **5 Acentos de Color:** *Índigo*, *Cobalto*, *Esmeralda*, *Ámbar* y *Coral*.
+  - **3 Densidades Nativas de Catálogo:** *2 Columnas Editorial*, *3 Columnas Compacto* y *Lista Ejecutiva Horizontal* (con botón directo a Telegram).
+  - **Ergonomía Táctil:** *Modo Una Mano* (búsqueda flotante inferior junto al pulgar), estante horizontal *En Curso & Destacados*, hoja inferior dedicada **`🌪️ Filtrar y Ordenar`** y micro-vibración háptica.
