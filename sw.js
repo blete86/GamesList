@@ -1,4 +1,4 @@
-const APP_CACHE = 'gameslist-pwa-v15';
+const APP_CACHE = 'gameslist-pwa-v16';
 const IMG_CACHE = 'gameslist-covers-v1';
 const MAX_CACHED_IMAGES = 1200;
 
