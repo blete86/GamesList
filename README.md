@@ -62,3 +62,10 @@ Aplicación web **100% Client-Side** e instalable como **PWA** para gestionar tu
 - **Estado Inicial `Sin estado`:** Al buscar y abrir la ficha de cualquier juego que no tienes, su estado inicial es siempre **`Sin estado`** (y si cierras la ficha sin marcarlo en ninguna lista ni añadirle notas, se descarta automáticamente sin ensuciar tu base de datos).
 - **Plataformas 100% Exclusivas para Juegos que Tienes (`owned: true`):** Los juegos que no tienes jamás se registran ni suman en los contadores de tus consolas (ej. *PlayStation 5*) ni aparecen sueltos en la portada de *Mi Lista & Descubrir*; únicamente aparecen dentro de las secciones concretas donde tú los marques (*❤️ Favoritos*, *🎯 Quiero Jugar*, *🎮 Jugando* o *✅ Ya Jugados*).
 - **Modo Offline Real (Datos + Portadas):** Todos los textos/metadatos viven en `IndexedDB` local y el nuevo `sw.js` (`gameslist-covers-v1`) guarda automáticamente en caché local hasta 1.200 portadas y capturas externas (SteamGridDB / RAWG) para que se vean incluso sin conexión a Internet.
+
+## 🏆 Correcciones v3.9: Copas Oficiales Sony, Anti-Cruce de Trofeos, Dock GamesList OS y Scroll Móvil
+
+- **Copas Oficiales Sony PlayStation (SVG Metálico):** Sustituidos todos los iconos genéricos por cálices vectoriales metálicos con las 4 copas de Sony (*Platino* iridiscente azul-plata, *Oro*, *Plata* y *Bronce*).
+- **Verificador Estricto Anti-Cruce de Trofeos (`worker.js v5.1` + Cliente):** Eliminado el raspado de barras laterales de *Últimas Guías* en `trofeospsn.com` y añadida verificación estricta de tokens del título (más limpieza automática de fichas cacheadas con guías erróneas como *Ratchet & Clank*).
+- **Dock Completo y Sin Saltos en `GamesList OS`:** Renderizado del 100% del catálogo en el carril (permitiendo ir desde el `#1` hacia la izquierda hasta el último juego) y preservación síncrona de `scrollLeft` para avanzar fluidamente sin volver nunca a pasar por el primer juego.
+- **Fix de Solapamiento al Hacer Scroll en Ficha Móvil:** Área de desplazamiento interna dedicada (`.mob-ficha-scroll-area`) para que la cabecera de la portada nunca se superponga con la barra superior `← Volver` ni con las pestañas.

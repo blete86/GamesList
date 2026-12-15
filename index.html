@@ -4404,6 +4404,82 @@
       opacity: 1;
     }
 
+
+    /* =========================================================================
+       17. COPAS OFICIALES SONY PLAYSTATION (SVG METÁLICO), FIX STICKY TABS MÓVIL
+           Y DOCK CIRCULAR COMPLETO EN GAMESLIST OS (v3.9)
+       ========================================================================= */
+    .sony-cup-svg {
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+    }
+    .trophy-cup-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 9px;
+      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.1), rgba(9, 13, 22, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .sony-tier-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      font-size: 0.7rem;
+      font-weight: 800;
+      white-space: nowrap;
+      padding: 0.14rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(9, 13, 22, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .sony-tier-platinum { color: #7dd3fc; border-color: rgba(125, 211, 252, 0.35); }
+    .sony-tier-gold     { color: #fde047; border-color: rgba(253, 224, 71, 0.35); }
+    .sony-tier-silver   { color: #e2e8f0; border-color: rgba(226, 232, 240, 0.3); }
+    .sony-tier-bronze   { color: #fdba74; border-color: rgba(253, 186, 116, 0.32); }
+
+    /* Fix solapamiento en Ficha Móvil al hacer scroll (Segunda captura del usuario):
+       La topbar y las pestañas viven en flujo flex con scroll interno limpio */
+    :root[data-device="mobile"] #gameModal .modal-card {
+      overflow: hidden !important;
+    }
+    :root[data-device="mobile"] #modalDynamicRoot {
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    :root[data-device="mobile"] .mob-ficha-topbar {
+      position: relative !important;
+      top: auto !important;
+      flex-shrink: 0 !important;
+    }
+    :root[data-device="mobile"] .mob-ficha-scroll-area {
+      flex: 1 1 auto !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+    }
+    :root[data-device="mobile"] .mob-ficha-scroll-area .modal-tabs {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 30 !important;
+      background: var(--bg-elevated) !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+    :root[data-device="mobile"] .mobile-ficha-sticky-cta {
+      position: relative !important;
+      bottom: auto !important;
+      flex-shrink: 0 !important;
+    }
+
   </style>
 </head>
 <body>
@@ -7486,11 +7562,15 @@
       // ARQUITECTURA 6: SISTEMA DE SALÓN — "GamesList OS" (Switch / PS5)
       // -------------------------------------------------------------------------
       function renderConsoleOsShell(games, facets, isDark) {
+        // Capturar la posición exacta actual del scroll horizontal del dock ANTES de re-renderizar
+        // para que NUNCA vuelva a pasar por el primer juego (#1) al avanzar hacia la derecha
+        const prevScroller = document.getElementById('osDockScroller');
+        const prevScrollLeft = prevScroller ? prevScroller.scrollLeft : null;
+
         if (consoleFocusedIndex >= games.length || consoleFocusedIndex < 0) {
           consoleFocusedIndex = 0;
         }
         const focused = games[consoleFocusedIndex] || null;
-        const dockSlice = games.slice(0, Math.max(visibleLimit, 80));
         const timeNow = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
 
         let osCenter = '';
@@ -7501,22 +7581,25 @@
         } else {
           osCenter = `
             <div style="position:relative; z-index:5; padding:0 2.2rem;">${buildMultifilterBarHtml(facets, true)}</div>
-            <div class="os-dock-zone">
-              ${!focused ? buildEmptyStateHtml(facets.total > 0) : `
-                <div class="os-dock" id="osDockScroller">
-                  ${dockSlice.map((g, idx) => `
+            <div class="os-dock-zone" style="position:relative; display:flex; align-items:center; gap:0.5rem;">
+              ${!focused ? `<div style="width:100%;">${buildEmptyStateHtml(facets.total > 0)}</div>` : `
+                <button type="button" class="os-prompt-btn" data-action="os-step-prev" aria-label="Anterior" style="flex-shrink:0; width:40px; height:40px; padding:0; justify-content:center; font-size:1.2rem;">‹</button>
+                <div class="os-dock" id="osDockScroller" style="flex:1;">
+                  ${games.map((g, idx) => `
                     <div class="os-tile ${idx === consoleFocusedIndex ? 'focused' : ''}" data-focus-os="${idx}" data-card-uid="${g._uid}">
                       ${renderCoverImgHtml(g, 'js-card-img')}
                       ${g.isVR ? `<span class="badge-vr" style="position:absolute; top:0.3rem; right:0.3rem;">VR</span>` : ''}
                     </div>
                   `).join('')}
                 </div>
+                <button type="button" class="os-prompt-btn" data-action="os-step-next" aria-label="Siguiente" style="flex-shrink:0; width:40px; height:40px; padding:0; justify-content:center; font-size:1.2rem;">›</button>
               `}
             </div>
 
             ${focused ? `
               <div class="os-spotlight">
                 <div style="display:flex; gap:0.45rem; align-items:center; margin-bottom:0.4rem; flex-wrap:wrap;">
+                  <span class="tag" style="background:rgba(34,211,238,0.25); color:#67e8f9; border-color:rgba(34,211,238,0.45); font-family:'JetBrains Mono',monospace;">${consoleFocusedIndex + 1} / ${games.length}</span>
                   <span class="tag" style="background:rgba(34,211,238,0.2); color:#22d3ee; border-color:#22d3ee;">${escapeHtml(focused.platform)}</span>
                   ${focused.isVR ? `<span class="badge-vr">🥽 VR</span>` : ''}
                   <span class="${focused.owned ? 'badge-owned' : 'badge-unowned'}">${focused.owned ? '✅ Lo tengo' : '🛒 No lo tengo'}</span>
@@ -7568,7 +7651,7 @@
                 ${focused && activeSection === 'catalog' ? `
                   ${focused.telegramUrl ? `<a class="os-prompt-btn" style="background:#24A1DE; border-color:transparent;" href="${escapeHtml(focused.telegramUrl)}" target="_blank" rel="noopener noreferrer">✕ Iniciar en Telegram</a>` : ''}
                   <button class="os-prompt-btn" type="button" data-open-game="${focused._uid}" data-open-tab="ficha">△ Ficha y HLTB</button>
-                  <button class="os-prompt-btn" type="button" data-open-game="${focused._uid}" data-open-tab="trophies">○ ${'Trofeos PSN'}</button>
+                  <button class="os-prompt-btn" type="button" data-open-game="${focused._uid}" data-open-tab="trophies">○ Trofeos PSN</button>
                   <button class="os-prompt-btn" type="button" data-open-game="${focused._uid}" data-open-tab="covers">□ Cambiar Portada</button>
                 ` : ''}
               </div>
@@ -7583,10 +7666,35 @@
         `;
 
         if (activeSection === 'catalog') {
-          requestAnimationFrame(() => {
-            const el = document.querySelector('.os-tile.focused');
-            if (el) el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-          });
+          const newScroller = document.getElementById('osDockScroller');
+          const focusedEl = newScroller ? newScroller.querySelector('.os-tile.focused') : null;
+          if (newScroller && focusedEl) {
+            // 1) Restaurar síncronamente el scroll anterior (con scroll-behavior desactivado un instante)
+            //    para evitar el salto fantasma al juego #1
+            newScroller.style.scrollBehavior = 'auto';
+            if (prevScrollLeft !== null) {
+              newScroller.scrollLeft = prevScrollLeft;
+            }
+            const targetLeft = Math.max(
+              0,
+              focusedEl.offsetLeft - (newScroller.clientWidth / 2) + (focusedEl.offsetWidth / 2)
+            );
+            const jumpDistance = Math.abs(newScroller.scrollLeft - targetLeft);
+            requestAnimationFrame(() => {
+              // Si es un salto largo (ej. del #1 a la izquierda hacia el #311 final), ir directo y limpio; si es contiguo, deslizar suave
+              newScroller.style.scrollBehavior = jumpDistance > newScroller.clientWidth * 1.5 ? 'auto' : 'smooth';
+              newScroller.scrollLeft = targetLeft;
+            });
+
+            // Permitir también mover el dock con la rueda del ratón en PC
+            newScroller.addEventListener('wheel', (ev) => {
+              if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) {
+                ev.preventDefault();
+                newScroller.style.scrollBehavior = 'auto';
+                newScroller.scrollLeft += ev.deltaY;
+              }
+            }, { passive: false });
+          }
         }
       }
 
@@ -7807,7 +7915,118 @@
         bgSynopsisUpgradeRunning = false;
       }
 
-      // Consulta de Trofeos PlayStation desde trofeospsn.com (vía Worker v5 o proxy HTML fallback)
+
+      // =========================================================================
+      // COPAS METÁLICAS ESTILO SONY PLAYSTATION (PLATINO, ORO, PLATA, BRONCE)
+      // Y VERIFICADOR ANTI-CRUCE DE JUEGOS EN TROFEOS
+      // =========================================================================
+      function renderSonyTrophyCupSvg(tier = 'bronze', size = 22) {
+        const uid = `${tier}_${size}`;
+        if (tier === 'platinum') {
+          // Copa Platino Sony: Cáliz imperial iridiscente azul/plata con corona central brillante
+          return `<svg class="sony-cup-svg" width="${size}" height="${size}" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="platBody_${uid}" x1="6" y1="4" x2="30" y2="28" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f8fafc"/>
+                <stop offset="35%" stop-color="#93c5fd"/>
+                <stop offset="68%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#1d4ed8"/>
+              </linearGradient>
+              <linearGradient id="platBase_${uid}" x1="10" y1="26" x2="26" y2="34" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#e2e8f0"/>
+                <stop offset="100%" stop-color="#475569"/>
+              </linearGradient>
+            </defs>
+            <path d="M10 7H6.5C5.1 7 4 8.1 4 9.5C4 13.4 6.8 16.4 10.6 16.9" stroke="url(#platBody_${uid})" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M26 7H29.5C30.9 7 32 8.1 32 9.5C32 13.4 29.2 16.4 25.4 16.9" stroke="url(#platBody_${uid})" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M10 4.5L13.5 6.8L18 3.2L22.5 6.8L26 4.5V14.2C26 19.1 22.4 22.8 18 22.8C13.6 22.8 10 19.1 10 14.2V4.5Z" fill="url(#platBody_${uid})" stroke="#e0f2fe" stroke-width="1"/>
+            <path d="M18 9.2L19.6 12.6L23.2 13.1L20.6 15.6L21.2 19.2L18 17.4L14.8 19.2L15.4 15.6L12.8 13.1L16.4 12.6L18 9.2Z" fill="#ffffff" opacity="0.92"/>
+            <path d="M16 22.6H20V27.2H16V22.6Z" fill="url(#platBody_${uid})"/>
+            <path d="M11.5 27.2H24.5L26 31.8H10L11.5 27.2Z" fill="url(#platBase_${uid})" stroke="#cbd5e1" stroke-width="0.8"/>
+          </svg>`;
+        }
+
+        const palettes = {
+          gold: {
+            s1: '#fef08a', s2: '#facc15', s3: '#ca8a04', s4: '#854d0e',
+            stroke: '#fef9c3', shine: '#ffffff'
+          },
+          silver: {
+            s1: '#ffffff', s2: '#cbd5e1', s3: '#94a3b8', s4: '#475569',
+            stroke: '#f1f5f9', shine: '#ffffff'
+          },
+          bronze: {
+            s1: '#fed7aa', s2: '#ea580c', s3: '#b45309', s4: '#7c2d12',
+            stroke: '#ffedd5', shine: '#ffedd5'
+          }
+        };
+        const p = palettes[tier] || palettes.bronze;
+
+        return `<svg class="sony-cup-svg" width="${size}" height="${size}" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="cupGrad_${uid}" x1="8" y1="5" x2="28" y2="27" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="${p.s1}"/>
+              <stop offset="40%" stop-color="${p.s2}"/>
+              <stop offset="78%" stop-color="${p.s3}"/>
+              <stop offset="100%" stop-color="${p.s4}"/>
+            </linearGradient>
+            <linearGradient id="pedGrad_${uid}" x1="11" y1="27" x2="25" y2="33" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#475569"/>
+              <stop offset="100%" stop-color="#0f172a"/>
+            </linearGradient>
+          </defs>
+          <path d="M10.2 8.2H6.8C5.4 8.2 4.3 9.3 4.3 10.7C4.3 14.3 6.9 17.1 10.6 17.6" stroke="url(#cupGrad_${uid})" stroke-width="2.3" stroke-linecap="round"/>
+          <path d="M25.8 8.2H29.2C30.6 8.2 31.7 9.3 31.7 10.7C31.7 14.3 29.1 17.1 25.4 17.6" stroke="url(#cupGrad_${uid})" stroke-width="2.3" stroke-linecap="round"/>
+          <path d="M10 5.5H26V14.2C26 18.9 22.4 22.5 18 22.5C13.6 22.5 10 18.9 10 14.2V5.5Z" fill="url(#cupGrad_${uid})" stroke="${p.stroke}" stroke-width="0.9"/>
+          <path d="M13.2 7.8C13.2 13.5 14.1 17.4 15.8 19.6" stroke="${p.shine}" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+          <rect x="16" y="22.3" width="4" height="4.8" rx="0.8" fill="url(#cupGrad_${uid})"/>
+          <path d="M13 26.8H23L24.2 28.6H11.8L13 26.8Z" fill="url(#cupGrad_${uid})"/>
+          <path d="M11 28.6H25L26 32.2H10L11 28.6Z" fill="url(#pedGrad_${uid})" stroke="rgba(255,255,255,0.22)" stroke-width="0.7"/>
+        </svg>`;
+      }
+
+      const CLIENT_TITLE_STOPWORDS = new Set([
+        'the', 'and', 'for', 'with', 'of', 'in', 'to', 'on', 'at', 'by', 'from',
+        'del', 'de', 'la', 'el', 'los', 'las', 'un', 'una', 'y', 'en', 'para', 'con', 'por',
+        'guia', 'trofeos', 'platino', 'psn', 'ps4', 'ps5', 'ps3', 'playstation', 'edition',
+        'edicion', 'remastered', 'remake', 'hd', 'complete', 'definitive', 'goty', 'collection'
+      ]);
+
+      function extractSignificantTitleTokens(str) {
+        const clean = String(str || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/['’™®©]/g, '')
+          .replace(/[^a-z0-9]+/g, ' ')
+          .trim();
+        if (!clean) return [];
+        const tokens = clean.split(/\s+/).filter((t) => t.length >= 2 && !CLIENT_TITLE_STOPWORDS.has(t));
+        return tokens.length ? tokens : clean.split(/\s+/).filter(Boolean);
+      }
+
+      function doesTrophyGuideMatchGame(gameTitle, guideTitle, guideUrl) {
+        const gameTokens = extractSignificantTitleTokens(gameTitle);
+        if (!gameTokens.length) return true;
+        const urlSlugPart = String(guideUrl || '').includes('/guia-platino/')
+          ? String(guideUrl).split('/guia-platino/')[1] || ''
+          : '';
+        const candTokens = new Set([
+          ...extractSignificantTitleTokens(guideTitle || ''),
+          ...extractSignificantTitleTokens(urlSlugPart)
+        ]);
+        if (!candTokens.size) return false;
+
+        const primary = gameTokens[0];
+        let hits = 0;
+        for (const t of gameTokens) {
+          if (candTokens.has(t)) hits++;
+        }
+        if (gameTokens.length === 1) return candTokens.has(primary);
+        if (!candTokens.has(primary) && hits < 2) return false;
+        return (hits / gameTokens.length) >= 0.6;
+      }
+
       async function fetchTrofeosPsnData(game) {
         const cleanTitle = game.cleanTitle || normalizeTitleForSearch(game.title);
         const workerUrl = getCleanWorkerUrl();
@@ -7818,20 +8037,39 @@
             const resp = await fetch(`${workerUrl}?trofeospsn=${encodeURIComponent(cleanTitle)}`);
             if (resp.ok) {
               const data = await resp.json();
-              if (data && data.ok) return data;
+              // Validación estricta doble (Worker + Cliente): jamás aceptar trofeos si la guía pertenece a otro juego
+              if (
+                data &&
+                data.ok &&
+                doesTrophyGuideMatchGame(cleanTitle, data.guideTitle || '', data.guideUrl || '')
+              ) {
+                return { ...data, matcherVersion: 2 };
+              }
             }
           } catch {}
         }
 
-        // Si no hay Worker v5 o no existe guía específica en trofeospsn.com,
-        // convertir/traducir la lista de trofeos de RAWG al formato PlayStation en español
-        const rawgList = await fetchGameAchievementsFromRAWG(game);
+        // Respaldo: Trofeos de RAWG verificando primero que el rawgId corresponda al título real del juego
+        const rawgKey = (localStorage.getItem(STORAGE_KEYS.RAWG) || '').trim();
+        let verifiedRawgId = game.rawgId;
+        if (rawgKey && verifiedRawgId) {
+          try {
+            const checkResp = await fetch(`https://api.rawg.io/api/games/${verifiedRawgId}?key=${encodeURIComponent(rawgKey)}`);
+            if (checkResp.ok) {
+              const checkJson = await checkResp.json();
+              if (!doesTrophyGuideMatchGame(cleanTitle, checkJson?.name || '', '')) {
+                verifiedRawgId = null;
+              }
+            }
+          } catch {}
+        }
+
+        const rawgList = verifiedRawgId ? await fetchGameAchievementsFromRAWG({ ...game, rawgId: verifiedRawgId }) : [];
         if (rawgList.length > 0) {
-          // Traducir nombres/descripciones en bloque compacto al español
-          const joined = rawgList.slice(0, 35).map((a) => `${a.name} ||| ${a.description || ''}`).join('\n');
+          const joined = rawgList.slice(0, 40).map((a) => `${a.name} ||| ${a.description || ''}`).join('\n');
           const translatedBlock = await translateTextToSpanishAuto(joined);
           const lines = translatedBlock.split('\n');
-          const mapped = rawgList.slice(0, 35).map((a, idx) => {
+          const mapped = rawgList.slice(0, 40).map((a, idx) => {
             const parts = (lines[idx] || '').split('|||');
             return {
               ...a,
@@ -7840,16 +8078,26 @@
             };
           });
 
+          // Garantizar máximo 1 trofeo Platino en la conversión
+          let platAssigned = false;
+          for (const t of mapped) {
+            if (t.tier === 'platinum') {
+              if (platAssigned) t.tier = 'gold';
+              else platAssigned = true;
+            }
+          }
+
           return {
             ok: true,
+            matcherVersion: 2,
             source: 'psn-es',
             guideUrl: searchFallbackUrl,
-            guideTitle: `Trofeos de ${game.title}`,
+            guideTitle: game.title,
             roadmapEs: '',
-            platinumData: { hours: game.hltb?.completionist ? `${game.hltb.completionist}h` : '', difficulty: '', playthroughs: '', psPlus: '' },
+            platinumData: { hours: game.hltb?.completionist ? `${game.hltb.completionist} h` : '', difficulty: '', playthroughs: '', psPlus: '' },
             counts: {
-              platinum: 1,
-              gold: mapped.filter((t) => t.tier === 'platinum' || t.tier === 'gold').length,
+              platinum: platAssigned ? 1 : 0,
+              gold: mapped.filter((t) => t.tier === 'gold').length,
               silver: mapped.filter((t) => t.tier === 'silver').length,
               bronze: mapped.filter((t) => t.tier === 'bronze').length
             },
@@ -7859,9 +8107,11 @@
 
         return {
           ok: false,
+          matcherVersion: 2,
           source: 'trofeospsn.com',
           guideUrl: searchFallbackUrl,
-          counts: { platinum: 1, gold: 0, silver: 0, bronze: 0 },
+          guideTitle: game.title,
+          counts: { platinum: 0, gold: 0, silver: 0, bronze: 0 },
           trophies: []
         };
       }
@@ -8680,6 +8930,8 @@
         if (modalCard) {
           modalCard.scrollTop = 0;
           modalCard.style.transform = '';
+          const innerScroller = modalCard.querySelector('.mob-ficha-scroll-area');
+          if (innerScroller) innerScroller.scrollTop = 0;
         }
 
         renderModalContents(step > 0 ? 'next' : 'prev');
@@ -8822,6 +9074,8 @@
               </button>
             </div>
 
+            <!-- Área central con scroll limpio: el Hero sube y las Pestañas se pegan justo debajo de la barra Volver sin solaparse -->
+            <div class="mob-ficha-scroll-area">
             <!-- Cabecera Hero Split (Portada a la izquierda + Metadatos clave a la derecha sin huecos vacíos) -->
             <div class="mob-ficha-hero">
               <img class="mob-ficha-hero-bg" src="${escapeHtml(backdrop)}" alt="" />
@@ -8864,7 +9118,7 @@
             </div>
 
             <!-- Pestañas limpias -->
-            <div class="modal-tabs" style="top:53px;">
+            <div class="modal-tabs">
               <button class="modal-tab-btn ${activeModalTab === 'ficha' ? 'active' : ''}" data-modal-tab="ficha" type="button">📋 Detalles y HLTB</button>
               <button class="modal-tab-btn ${activeModalTab === 'trophies' ? 'active' : ''}" data-modal-tab="trophies" type="button">🏆 Trofeos PSN</button>
               <button class="modal-tab-btn ${activeModalTab === 'covers' ? 'active' : ''}" data-modal-tab="covers" type="button">🖼️ Portadas</button>
@@ -8996,6 +9250,8 @@
                 </div>
               </div>
             </div>
+
+            </div><!-- Fin .mob-ficha-scroll-area -->
 
             <!-- ÚNICA BARRA INFERIOR DE ACCIÓN PRINCIPAL EN MÓVIL -->
             <div class="mobile-ficha-sticky-cta">
@@ -9342,15 +9598,24 @@
         }
       }
 
-      // PESTAÑA DE TROFEOS PLAYSTATION CON DATOS EN ESPAÑOL DESDE TROFEOSPSN.COM
+      // PESTAÑA DE TROFEOS PLAYSTATION CON COPAS OFICIALES SONY Y VERIFICACIÓN ESTRICTA DE JUEGO
       async function renderTrophiesTab(game, psnProfilesUrl) {
         const container = modalDynamicRoot.querySelector('#trophiesContainer');
         if (!container) return;
 
-        if (!game.trofeosPsnData || (!game.trofeosPsnData.trophies?.length && !game.trofeosPsnData.checkedAt)) {
-          container.innerHTML = `<div style="padding:2rem 1rem; text-align:center; color:var(--text-secondary);">⏳ Consultando guía de Trofeos PlayStation en <strong>trofeospsn.com</strong>...</div>`;
+        const cleanTitle = game.cleanTitle || normalizeTitleForSearch(game.title);
+
+        // Detectar y purgar automáticamente cualquier caché antigua donde se colaron trofeos de otro juego (ej. Ratchet & Clank)
+        const cachedPsn = game.trofeosPsnData;
+        const isCachedMismatched = cachedPsn && (
+          cachedPsn.matcherVersion !== 2 ||
+          (cachedPsn.guideTitle && !doesTrophyGuideMatchGame(cleanTitle, cachedPsn.guideTitle, cachedPsn.guideUrl || ''))
+        );
+
+        if (!cachedPsn || isCachedMismatched || (!cachedPsn.trophies?.length && !cachedPsn.checkedAt)) {
+          container.innerHTML = `<div style="padding:2rem 1rem; text-align:center; color:var(--text-secondary);">⏳ Verificando lista oficial de Trofeos PlayStation para <strong>${escapeHtml(game.title)}</strong>...</div>`;
           const psnData = await fetchTrofeosPsnData(game);
-          game.trofeosPsnData = { ...psnData, checkedAt: Date.now() };
+          game.trofeosPsnData = { ...psnData, matcherVersion: 2, checkedAt: Date.now() };
           await persistSingleGame(game);
         }
 
@@ -9358,43 +9623,54 @@
         const list = Array.isArray(psn.trophies) ? psn.trophies : [];
         const unlocked = new Set(game.unlockedTrophies || []);
         const counts = psn.counts || {
-          platinum: 1,
-          gold: list.filter((a) => a.tier === 'gold' || a.tier === 'platinum').length,
+          platinum: list.some((a) => a.tier === 'platinum') ? 1 : 0,
+          gold: list.filter((a) => a.tier === 'gold').length,
           silver: list.filter((a) => a.tier === 'silver').length,
           bronze: list.filter((a) => a.tier === 'bronze').length
         };
-        const platInfo = psn.platinumData || {};
-        const guideUrl = psn.guideUrl || `https://trofeospsn.com/?s=${encodeURIComponent(game.cleanTitle || game.title)}`;
+        const rawPlatInfo = psn.platinumData || {};
+        const platInfo = {
+          difficulty: String(rawPlatInfo.difficulty || '').trim(),
+          hours: String(rawPlatInfo.hours || '').replace(/^(?:del\s+platino\s*)/i, '').trim(),
+          playthroughs: String(rawPlatInfo.playthroughs || '').replace(/^(?:para\s+el\s+platino\s*)/i, '').trim(),
+          psPlus: String(rawPlatInfo.psPlus || '').trim()
+        };
+        const guideUrl = psn.guideUrl || `https://trofeospsn.com/?s=${encodeURIComponent(cleanTitle)}`;
 
         const unlCount = list.filter((a) => unlocked.has(a.id)).length;
-        const totalRef = list.length || (counts.gold + counts.silver + counts.bronze) || game.achievementsCount || 0;
+        const totalRef = list.length || (counts.platinum + counts.gold + counts.silver + counts.bronze) || 0;
         const pct = list.length ? Math.round((unlCount / list.length) * 100) : (game.status === 'platinum' ? 100 : 0);
 
-        const tierBadgeLabel = (tier) => {
-          if (tier === 'platinum') return '💎 Platino';
-          if (tier === 'gold') return '🥇 Oro';
-          if (tier === 'silver') return '🥈 Plata';
-          return '🥉 Bronce';
+        const renderSonyTierPill = (tier) => {
+          const t = ['platinum', 'gold', 'silver', 'bronze'].includes(tier) ? tier : 'bronze';
+          const names = { platinum: 'Platino', gold: 'Oro', silver: 'Plata', bronze: 'Bronce' };
+          return `<span class="sony-tier-badge sony-tier-${t}">${renderSonyTrophyCupSvg(t, 14)}<span>${names[t]}</span></span>`;
         };
 
         container.innerHTML = `
           <div class="trophy-cabinet">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.65rem;">
-              <div>
-                <h3 style="font-size:1.04rem; font-weight:800;">🏆 Trofeos PlayStation Network</h3>
-                <p style="font-size:0.78rem; color:var(--text-secondary); margin-top:0.1rem;">
-                  Fuente: <strong>trofeospsn.com</strong> • Progreso: ${unlCount} / ${totalRef} (${pct}%)
-                </p>
+              <div style="display:flex; align-items:center; gap:0.65rem;">
+                ${renderSonyTrophyCupSvg('platinum', 34)}
+                <div>
+                  <h3 style="font-size:1.04rem; font-weight:800;">Trofeos PlayStation Network</h3>
+                  <p style="font-size:0.78rem; color:var(--text-secondary); margin-top:0.08rem;">
+                    ${psn.source === 'trofeospsn.com' && list.length ? 'Guía verificada en <strong>trofeospsn.com</strong>' : 'Vitrina PlayStation'} • Progreso: ${unlCount} / ${totalRef} (${pct}%)
+                  </p>
+                </div>
               </div>
               <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-                <a class="btn btn-psn btn-sm" href="${escapeHtml(guideUrl)}" target="_blank" rel="noopener noreferrer">📖 Guía TrofeosPSN ↗</a>
-                <button id="btnRefreshTrofeosPsn" class="btn btn-sm" type="button" title="Volver a consultar trofeospsn.com">🔄</button>
-                <button id="btnMarkPlatinum" class="btn btn-primary btn-sm" type="button">${game.status === 'platinum' ? '💎 Platino Conseguido' : '💎 Marcar Platino'}</button>
+                <a class="btn btn-psn btn-sm" href="${escapeHtml(guideUrl)}" target="_blank" rel="noopener noreferrer">📖 TrofeosPSN ↗</a>
+                <button id="btnRefreshTrofeosPsn" class="btn btn-sm" type="button" title="Volver a consultar trofeos">🔄</button>
+                <button id="btnMarkPlatinum" class="btn btn-primary btn-sm" type="button" style="display:inline-flex; align-items:center; gap:0.35rem;">
+                  ${renderSonyTrophyCupSvg('platinum', 15)}
+                  <span>${game.status === 'platinum' ? 'Platino Conseguido' : 'Marcar Platino'}</span>
+                </button>
               </div>
             </div>
 
             ${(platInfo.difficulty || platInfo.hours || platInfo.playthroughs || platInfo.psPlus) ? `
-              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(105px, 1fr)); gap:0.45rem; margin-top:0.75rem; padding:0.6rem; border-radius:10px; background:rgba(0,0,0,0.22);">
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(105px, 1fr)); gap:0.45rem; margin-top:0.75rem; padding:0.6rem 0.75rem; border-radius:10px; background:rgba(0,0,0,0.24);">
                 ${platInfo.difficulty ? `<div><div class="meta-item-label">Dificultad</div><div class="meta-item-val">${escapeHtml(platInfo.difficulty)}</div></div>` : ''}
                 ${platInfo.hours ? `<div><div class="meta-item-label">Horas Platino</div><div class="meta-item-val">${escapeHtml(platInfo.hours)}</div></div>` : ''}
                 ${platInfo.playthroughs ? `<div><div class="meta-item-label">Partidas</div><div class="meta-item-val">${escapeHtml(platInfo.playthroughs)}</div></div>` : ''}
@@ -9407,36 +9683,55 @@
             <div class="fp-track" style="margin-top:0.75rem; height:9px;"><div class="fp-fill" style="width:${pct}%;"></div></div>
 
             <div class="trophy-counts-row">
-              <div class="trophy-pill-box"><span>💎</span><div><div class="meta-item-label">Platino</div><div class="meta-item-val">${game.status === 'platinum' ? '1 / 1' : `0 / ${counts.platinum ?? 1}`}</div></div></div>
-              <div class="trophy-pill-box"><span>🥇</span><div><div class="meta-item-label">Oro</div><div class="meta-item-val">${counts.gold || 0}</div></div></div>
-              <div class="trophy-pill-box"><span>🥈</span><div><div class="meta-item-label">Plata</div><div class="meta-item-val">${counts.silver || 0}</div></div></div>
-              <div class="trophy-pill-box"><span>🥉</span><div><div class="meta-item-label">Bronce</div><div class="meta-item-val">${counts.bronze || 0}</div></div></div>
+              <div class="trophy-pill-box">
+                ${renderSonyTrophyCupSvg('platinum', 26)}
+                <div><div class="meta-item-label">Platino</div><div class="meta-item-val">${game.status === 'platinum' ? '1 / 1' : `0 / ${counts.platinum ?? 1}`}</div></div>
+              </div>
+              <div class="trophy-pill-box">
+                ${renderSonyTrophyCupSvg('gold', 26)}
+                <div><div class="meta-item-label">Oro</div><div class="meta-item-val">${counts.gold || 0}</div></div>
+              </div>
+              <div class="trophy-pill-box">
+                ${renderSonyTrophyCupSvg('silver', 26)}
+                <div><div class="meta-item-label">Plata</div><div class="meta-item-val">${counts.silver || 0}</div></div>
+              </div>
+              <div class="trophy-pill-box">
+                ${renderSonyTrophyCupSvg('bronze', 26)}
+                <div><div class="meta-item-label">Bronce</div><div class="meta-item-val">${counts.bronze || 0}</div></div>
+              </div>
             </div>
           </div>
 
           ${list.length ? `
             <div class="trophy-list">
-              ${list.map((a) => `
-                <div class="trophy-row ${unlocked.has(a.id) ? 'unlocked' : ''}" data-ach-id="${escapeHtml(a.id)}">
-                  ${a.image ? `<img class="trophy-img" src="${escapeHtml(a.image)}" alt="" loading="lazy" />` : `<div class="trophy-img" style="display:grid;place-items:center;font-size:1.25rem;">${a.tier === 'platinum' ? '💎' : (a.tier === 'gold' ? '🥇' : (a.tier === 'silver' ? '🥈' : '🥉'))}</div>`}
-                  <div style="min-width:0; flex:1;">
-                    <div style="font-size:0.82rem; font-weight:700; display:flex; justify-content:space-between; gap:0.35rem;">
-                      <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${unlocked.has(a.id) ? '✅ ' : ''}${escapeHtml(a.name)}</span>
-                      <span style="font-size:0.69rem; color:var(--accent-cyan); white-space:nowrap;">${tierBadgeLabel(a.tier)}</span>
+              ${list.map((a) => {
+                const t = ['platinum', 'gold', 'silver', 'bronze'].includes(a.tier) ? a.tier : 'bronze';
+                return `
+                  <div class="trophy-row ${unlocked.has(a.id) ? 'unlocked' : ''}" data-ach-id="${escapeHtml(a.id)}">
+                    ${a.image
+                      ? `<img class="trophy-img" src="${escapeHtml(a.image)}" alt="" loading="lazy" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='grid';" /><div class="trophy-cup-avatar" style="display:none;">${renderSonyTrophyCupSvg(t, 26)}</div>`
+                      : `<div class="trophy-cup-avatar">${renderSonyTrophyCupSvg(t, 26)}</div>`}
+                    <div style="min-width:0; flex:1;">
+                      <div style="font-size:0.82rem; font-weight:700; display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+                        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${unlocked.has(a.id) ? '✅ ' : ''}${escapeHtml(a.name)}</span>
+                        ${renderSonyTierPill(t)}
+                      </div>
+                      <div style="font-size:0.74rem; color:var(--text-secondary); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; margin-top:0.16rem;">${escapeHtml(a.description)}</div>
                     </div>
-                    <div style="font-size:0.74rem; color:var(--text-secondary); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; margin-top:0.12rem;">${escapeHtml(a.description)}</div>
                   </div>
-                </div>
-              `).join('')}
+                `;
+              }).join('')}
             </div>
           ` : `
             <div class="empty-state" style="padding:1.6rem;">
-              <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:0.85rem;">
-                Abre directamente la búsqueda o guía oficial en castellano de <strong>${escapeHtml(game.title)}</strong> en TrofeosPSN.com (y asegúrate de tener desplegado el nuevo <code>worker.js v5.0</code> en Cloudflare para extracción automática).
+              <div style="margin-bottom:0.5rem;">${renderSonyTrophyCupSvg('silver', 38)}</div>
+              <h4 style="font-size:0.95rem; font-weight:800; margin-bottom:0.3rem;">Sin guía publicada en TrofeosPSN para este título</h4>
+              <p style="font-size:0.82rem; color:var(--text-secondary); max-width:500px; margin:0 auto 0.9rem;">
+                <strong>${escapeHtml(game.title)}</strong> aún no dispone de guía desglosada en <em>trofeospsn.com</em> (o es exclusivo de otra consola). Puedes consultar directamente los buscadores oficiales:
               </p>
               <div style="display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap;">
-                <a class="btn btn-psn btn-sm" href="${escapeHtml(guideUrl)}" target="_blank" rel="noopener noreferrer">🏆 Buscar en TrofeosPSN.com ↗</a>
-                <a class="btn btn-sm" href="${escapeHtml(psnProfilesUrl)}" target="_blank" rel="noopener noreferrer">PSNProfiles ↗</a>
+                <a class="btn btn-psn btn-sm" href="${escapeHtml(guideUrl)}" target="_blank" rel="noopener noreferrer">🔎 Buscar en TrofeosPSN.com ↗</a>
+                <a class="btn btn-sm" href="${escapeHtml(psnProfilesUrl)}" target="_blank" rel="noopener noreferrer">🏆 Buscar en PSNProfiles ↗</a>
               </div>
             </div>
           `}
@@ -9956,6 +10251,18 @@
           } else if (act === 'load-more') {
             visibleLimit += PAGE_CHUNK;
             renderShell();
+          } else if (act === 'os-step-prev') {
+            const games = getFilteredAndSortedGames();
+            if (games.length) {
+              consoleFocusedIndex = (consoleFocusedIndex - 1 + games.length) % games.length;
+              renderShell(false);
+            }
+          } else if (act === 'os-step-next') {
+            const games = getFilteredAndSortedGames();
+            if (games.length) {
+              consoleFocusedIndex = (consoleFocusedIndex + 1) % games.length;
+              renderShell(false);
+            }
           } else if (act === 'next-ott-hero') {
             const games = getFilteredAndSortedGames();
             if (games.length > 1) {
@@ -10667,7 +10974,8 @@
           startX = t.clientX;
           startY = t.clientY;
           startTime = performance.now();
-          startScrollTop = card.scrollTop;
+          const innerScroller = card.querySelector('.mob-ficha-scroll-area');
+          startScrollTop = innerScroller ? innerScroller.scrollTop : card.scrollTop;
           currentDx = 0;
           currentDy = 0;
           gestureAxis = null;
