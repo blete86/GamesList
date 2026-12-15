@@ -4766,7 +4766,7 @@
       let activeSection = 'catalog'; // 'catalog' | 'durations' | 'tracker'
       let studioViewMode = 'cards';  // 'cards' | 'table'
       let durationMetric = 'main';   // 'main' | 'extra' | 'completionist'
-      let trackerSubTab = 'ALL_TRACKED'; // 'ALL_TRACKED' | 'FAV' | 'want' | 'playing' | 'played' | 'unowned' | 'upcoming'
+      let trackerSubTab = 'NONE'; // 'NONE' (solo buscador) | 'FAV' | 'want' | 'playing' | 'played' | 'upcoming'
 
       // Filtros Multifiltro Avanzados
       let activePlatform = 'ALL';
@@ -5883,7 +5883,7 @@
           let spotlightHtml = '';
           if (mobileShowSpotlight && !searchQuery.trim() && activePlatform === 'ALL' && activeStatusFilter === 'ALL') {
             const spotPool = allGames
-              .filter((g) => g.status === 'playing' || g.favorite)
+              .filter((g) => g.owned && (g.status === 'playing' || g.favorite))
               .sort((a, b) => (a.status === 'playing' ? -1 : 1) - (b.status === 'playing' ? -1 : 1) || (b.updatedAt || 0) - (a.updatedAt || 0))
               .slice(0, 10);
 
@@ -6185,6 +6185,7 @@
           pushVirtualBackLayer('section');
         }
         activeSection = sec;
+        if (sec === 'tracker') trackerSubTab = 'NONE';
         localStorage.setItem(STORAGE_KEYS.SECTION, activeSection);
         renderShell(false);
       }
@@ -6240,13 +6241,18 @@
 
         for (let i = 0; i < all.length; i++) {
           const g = all[i];
-          platCounts[g.platform] = (platCounts[g.platform] || 0) + 1;
-          if (g.isVR) vrCount++;
-          if (g.owned) ownedCount++; else unownedCount++;
-          if (Array.isArray(g.genres)) {
-            for (const gen of g.genres) {
-              if (gen) genreCounts[gen] = (genreCounts[gen] || 0) + 1;
+          if (g.owned) {
+            ownedCount++;
+            // REGLA ESTRICTA: Solo los juegos que TIENES (owned === true) se registran en las plataformas y contadores del catálogo
+            platCounts[g.platform] = (platCounts[g.platform] || 0) + 1;
+            if (g.isVR) vrCount++;
+            if (Array.isArray(g.genres)) {
+              for (const gen of g.genres) {
+                if (gen) genreCounts[gen] = (genreCounts[gen] || 0) + 1;
+              }
             }
+          } else {
+            unownedCount++;
           }
         }
 
@@ -6254,7 +6260,8 @@
         if (activeGenre !== 'ALL' && !genreCounts[activeGenre]) activeGenre = 'ALL';
 
         return {
-          total: all.length,
+          total: ownedCount,
+          allStoredTotal: all.length,
           counts: platCounts,
           genres: Object.keys(genreCounts).sort((a, b) => a.localeCompare(b)),
           genreCounts,
@@ -6363,7 +6370,19 @@
         const filtered = [];
         for (let i = 0; i < all.length; i++) {
           const g = all[i];
-          if (activePlatform !== 'ALL' && g.platform !== activePlatform) continue;
+
+          // REGLA ESTRICTA DE PLATAFORMAS Y CATÁLOGO:
+          // - En cualquier plataforma concreta (ej. PlayStation 5), SOLO aparecen juegos que TIENES (g.owned === true).
+          if (activePlatform !== 'ALL') {
+            if (!g.owned || g.platform !== activePlatform) continue;
+          }
+
+          // - Si NO estás dentro de una sección específica de estado (Favoritos, Quiero jugarlo, Jugando, Completado...)
+          //   ni pediste expresamente ver "UNOWNED", el catálogo general y duraciones muestran SOLO los juegos que TIENES.
+          if (activeStatusFilter === 'ALL' && activeOwnershipFilter !== 'UNOWNED') {
+            if (!g.owned) continue;
+          }
+
           if (activeGenre !== 'ALL' && (!Array.isArray(g.genres) || !g.genres.includes(activeGenre))) continue;
           if (activeType !== 'ALL' && (!Array.isArray(g.gameTypes) || !g.gameTypes.includes(activeType))) continue;
 
@@ -6531,57 +6550,59 @@
         const all = Object.values(gamesMap);
 
         const counts = {
-          ALL_TRACKED: all.filter((g) => g.favorite || (g.status && g.status !== 'none') || !g.owned || g.isUpcoming).length,
           FAV: all.filter((g) => g.favorite).length,
           want: all.filter((g) => g.status === 'want' || g.status === 'backlog').length,
           playing: all.filter((g) => g.status === 'playing').length,
           played: all.filter((g) => g.status === 'completed' || g.status === 'platinum').length,
-          unowned: all.filter((g) => !g.owned).length,
-          upcoming: all.filter((g) => g.isUpcoming).length
+          upcoming: all.filter((g) => g.isUpcoming && (g.favorite || (g.status && g.status !== 'none'))).length
         };
 
-        let list = all.filter((g) => {
-          if (trackerSubTab === 'FAV') return g.favorite;
-          if (trackerSubTab === 'want') return g.status === 'want' || g.status === 'backlog';
-          if (trackerSubTab === 'playing') return g.status === 'playing';
-          if (trackerSubTab === 'played') return g.status === 'completed' || g.status === 'platinum';
-          if (trackerSubTab === 'unowned') return !g.owned;
-          if (trackerSubTab === 'upcoming') return g.isUpcoming;
-          return g.favorite || (g.status && g.status !== 'none') || !g.owned || g.isUpcoming;
-        });
+        let list = [];
+        if (trackerSubTab !== 'NONE') {
+          list = all.filter((g) => {
+            if (trackerSubTab === 'FAV') return Boolean(g.favorite);
+            if (trackerSubTab === 'want') return g.status === 'want' || g.status === 'backlog';
+            if (trackerSubTab === 'playing') return g.status === 'playing';
+            if (trackerSubTab === 'played') return g.status === 'completed' || g.status === 'platinum';
+            if (trackerSubTab === 'upcoming') return g.isUpcoming && (g.favorite || (g.status && g.status !== 'none'));
+            return false;
+          });
 
-        // Aplicar también los multifiltros activos si el usuario los seleccionó
-        list = list.filter((g) => {
-          if (activePlatform !== 'ALL' && g.platform !== activePlatform) return false;
-          if (activeGenre !== 'ALL' && (!Array.isArray(g.genres) || !g.genres.includes(activeGenre))) return false;
-          if (activeType !== 'ALL' && (!Array.isArray(g.gameTypes) || !g.gameTypes.includes(activeType))) return false;
-          if (activeVrFilter === 'VR_ONLY' && !g.isVR) return false;
-          if (activeVrFilter === 'NON_VR' && g.isVR) return false;
-          if (activeOwnershipFilter === 'OWNED' && !g.owned) return false;
-          if (activeOwnershipFilter === 'UNOWNED' && g.owned) return false;
-          if (searchQuery.trim() && !(g._search || '').includes(searchQuery.trim().toLowerCase())) return false;
-          return true;
-        });
+          // Si el usuario además filtró por texto en el buscador global superior
+          if (searchQuery.trim()) {
+            const sq = searchQuery.trim().toLowerCase();
+            list = list.filter((g) => (g._search || '').includes(sq));
+          }
 
-        list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0) || a.title.localeCompare(b.title));
+          list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0) || a.title.localeCompare(b.title));
+        }
+
         const hasRawg = Boolean((localStorage.getItem(STORAGE_KEYS.RAWG) || '').trim());
+
+        const sectionTitles = {
+          FAV: '❤️ Mis Juegos Favoritos',
+          want: '🎯 Juegos que Quiero Jugar',
+          playing: '🎮 Jugando Actualmente',
+          played: '✅ Juegos Ya Jugados / Completados',
+          upcoming: '🚀 Próximos Lanzamientos en Seguimiento'
+        };
 
         return `
           <div class="discover-stage">
             <div class="discover-hero-box">
               <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap;">
                 <div>
-                  <h2 style="font-size:1.22rem; font-weight:800;">🌟 Mi Colección, Lista de Deseos y Descubrimiento</h2>
-                  <p style="font-size:0.82rem; color:var(--text-secondary); margin-top:0.18rem;">
-                    Escribe el nombre de cualquier juego (incluso futuros lanzamientos). Si no está en tu listado, se creará su ficha completa al instante indicando si lo tienes o no.
+                  <h2 style="font-size:1.18rem; font-weight:800;">🌟 Buscador Mundial y Listas Personales</h2>
+                  <p style="font-size:0.81rem; color:var(--text-secondary); margin-top:0.16rem;">
+                    Busca cualquier videojuego (lo tengas o no) para consultar o crear su ficha con estado inicial <strong>Sin estado</strong>. Solo se guardará en las secciones donde tú lo marques (<em>Favoritos</em>, <em>Quiero jugar</em>, <em>Jugando</em> o <em>Ya jugado</em>), sin mezclarse en tus consolas si no lo tienes.
                   </p>
                 </div>
-                ${!hasRawg ? `<button type="button" class="btn btn-sm btn-primary" data-action="open-settings">⚙️ Añade tu API RAWG para autocompletado mundial</button>` : ''}
+                ${!hasRawg ? `<button type="button" class="btn btn-sm btn-primary" data-action="open-settings">⚙️ Configura RAWG para autocompletado mundial</button>` : ''}
               </div>
 
               <div class="ac-wrapper">
                 <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
-                  <input id="discoverAutocompleteInput" class="input" type="search" value="${escapeHtml(discoverQuery)}" placeholder="🔎 Escribe para autocompletar (ej. GTA VI, Astro Bot, Resident Evil, Beat Saber VR...)" autocomplete="off" style="flex:1; min-width:240px; font-size:0.9rem; padding:0.62rem 0.95rem;" />
+                  <input id="discoverAutocompleteInput" class="input" type="search" value="${escapeHtml(discoverQuery)}" placeholder="🔎 Escribe un videojuego para autocompletar (ej. GTA VI, Astro Bot, Ghost of Yotei...)" autocomplete="off" style="flex:1; min-width:230px; font-size:0.9rem; padding:0.62rem 0.95rem;" />
                   <select id="discoverDefaultPlatform" class="select" style="width:auto; font-weight:700;">
                     <option value="AUTO">Plataforma: Auto-detectar</option>
                     <option value="PlayStation 5">PlayStation 5</option>
@@ -6594,33 +6615,58 @@
                     <option value="PC VR / Meta Quest">PC VR / Meta Quest</option>
                     <option value="Xbox Series X/S">Xbox Series X/S</option>
                   </select>
-                  <button type="button" class="btn btn-primary" data-action="create-custom-on-the-fly">➕ Crear Ficha Directa</button>
+                  <button type="button" class="btn btn-primary" data-action="create-custom-on-the-fly">🔎 Abrir Ficha</button>
                 </div>
                 <div id="discoverDropdown" class="ac-dropdown"></div>
               </div>
             </div>
 
-            ${isMobileViewportActive ? '' : buildMultifilterBarHtml(facets, true)}
-
-            <div class=" pills-row" style="display:flex; gap:0.45rem; flex-wrap:wrap;">
-              <button type="button" class="btn btn-sm ${trackerSubTab === 'ALL_TRACKED' ? 'btn-primary' : ''}" data-tracker-tab="ALL_TRACKED">📋 Mi Seguimiento (${counts.ALL_TRACKED})</button>
+            <!-- Selector de Secciones Específicas (Ninguna seleccionada por defecto en la portada de Descubrir) -->
+            <div class="pills-row" style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm ${trackerSubTab === 'NONE' ? 'btn-primary' : ''}" data-tracker-tab="NONE">🔎 Solo Buscador</button>
               <button type="button" class="btn btn-sm ${trackerSubTab === 'FAV' ? 'btn-primary' : ''}" data-tracker-tab="FAV">❤️ Favoritos (${counts.FAV})</button>
               <button type="button" class="btn btn-sm ${trackerSubTab === 'want' ? 'btn-primary' : ''}" data-tracker-tab="want">🎯 Quiero Jugar (${counts.want})</button>
               <button type="button" class="btn btn-sm ${trackerSubTab === 'playing' ? 'btn-primary' : ''}" data-tracker-tab="playing">🎮 Jugando (${counts.playing})</button>
               <button type="button" class="btn btn-sm ${trackerSubTab === 'played' ? 'btn-primary' : ''}" data-tracker-tab="played">✅ Ya Jugados (${counts.played})</button>
-              <button type="button" class="btn btn-sm ${trackerSubTab === 'unowned' ? 'btn-primary' : ''}" data-tracker-tab="unowned">🛒 No los tengo (${counts.unowned})</button>
-              <button type="button" class="btn btn-sm ${trackerSubTab === 'upcoming' ? 'btn-primary' : ''}" data-tracker-tab="upcoming">🚀 Próximos Lanzamientos (${counts.upcoming})</button>
+              ${counts.upcoming > 0 ? `<button type="button" class="btn btn-sm ${trackerSubTab === 'upcoming' ? 'btn-primary' : ''}" data-tracker-tab="upcoming">🚀 Próximos (${counts.upcoming})</button>` : ''}
             </div>
 
-            ${!list.length ? `
+            ${trackerSubTab === 'NONE' ? `
+              <!-- Tarjetas resumen de acceso directo a cada sección específica (sin listar juegos sueltos aquí) -->
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(155px, 1fr)); gap:0.75rem;">
+                <button type="button" class="studio-kpi-card" data-tracker-tab="FAV" style="text-align:left; cursor:pointer; transition:transform 0.14s ease;">
+                  <div class="studio-kpi-lbl">❤️ Favoritos</div>
+                  <div class="studio-kpi-val">${counts.FAV}</div>
+                  <div class="studio-kpi-sub">Ver mis favoritos →</div>
+                </button>
+                <button type="button" class="studio-kpi-card" data-tracker-tab="want" style="text-align:left; cursor:pointer; transition:transform 0.14s ease;">
+                  <div class="studio-kpi-lbl">🎯 Quiero Jugar</div>
+                  <div class="studio-kpi-val">${counts.want}</div>
+                  <div class="studio-kpi-sub">Lista de pendientes →</div>
+                </button>
+                <button type="button" class="studio-kpi-card" data-tracker-tab="playing" style="text-align:left; cursor:pointer; transition:transform 0.14s ease;">
+                  <div class="studio-kpi-lbl">🎮 Jugando</div>
+                  <div class="studio-kpi-val">${counts.playing}</div>
+                  <div class="studio-kpi-sub">En partida actual →</div>
+                </button>
+                <button type="button" class="studio-kpi-card" data-tracker-tab="played" style="text-align:left; cursor:pointer; transition:transform 0.14s ease;">
+                  <div class="studio-kpi-lbl">✅ Ya Jugados</div>
+                  <div class="studio-kpi-val">${counts.played}</div>
+                  <div class="studio-kpi-sub">Terminados y Platinos →</div>
+                </button>
+              </div>
+            ` : (!list.length ? `
               <div class="empty-state">
-                <div style="font-size:2.1rem; margin-bottom:0.35rem;">✨</div>
-                <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:0.3rem;">Aún no hay juegos en esta lista</h3>
-                <p style="font-size:0.84rem; color:var(--text-secondary); max-width:520px; margin:0 auto;">
-                  Usa el buscador con autocompletado de arriba para añadir cualquier juego del mercado (o pendiente de salir), o marca juegos de tu catálogo como Favorito / Quiero jugar / Ya jugado.
+                <div style="font-size:2rem; margin-bottom:0.35rem;">🗂️</div>
+                <h3 style="font-size:1.02rem; font-weight:800; margin-bottom:0.25rem;">${escapeHtml(sectionTitles[trackerSubTab] || 'Sección vacía')}</h3>
+                <p style="font-size:0.83rem; color:var(--text-secondary); max-width:480px; margin:0 auto;">
+                  Aún no has marcado ningún juego en esta sección. Búscalo arriba o márcalo desde su ficha.
                 </p>
               </div>
             ` : `
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:-0.4rem;">
+                <h3 style="font-size:0.98rem; font-weight:800;">${escapeHtml(sectionTitles[trackerSubTab] || '')} (${list.length})</h3>
+              </div>
               <div class="tracker-quick-grid">
                 ${list.slice(0, visibleLimit).map((g) => {
                   const sub = formatCleanCardSubtitle(g);
@@ -6641,7 +6687,7 @@
                       <div style="padding:0.75rem 0.85rem; display:flex; flex-direction:column; gap:0.28rem; flex:1;">
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.35rem;">
                           <span style="font-size:0.68rem; font-weight:800; color:var(--accent); text-transform:uppercase; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(g.platform)}</span>
-                          <button type="button" class="btn btn-sm" data-toggle-owned="${g._uid}" style="padding:0.12rem 0.42rem; font-size:0.67rem;" title="Cambiar si lo tienes o no">${g.owned ? '📦 En posesión' : '🛒 Sin comprar'}</button>
+                          <button type="button" class="btn btn-sm" data-toggle-owned="${g._uid}" style="padding:0.12rem 0.42rem; font-size:0.67rem;" title="Cambiar si lo tienes o no">${g.owned ? '📦 Lo tengo' : '🛒 No lo tengo'}</button>
                         </div>
 
                         <h3 style="font-size:0.9rem; font-weight:700; cursor:pointer; line-height:1.28;" data-open-game="${g._uid}">${escapeHtml(g.title)}</h3>
@@ -6658,7 +6704,7 @@
                   `;
                 }).join('')}
               </div>
-            `}
+            `)}
           </div>
         `;
       }
@@ -7986,7 +8032,7 @@
         return platformsArray?.[0] || 'PC';
       }
 
-      async function createOnTheFlyGameCard({ title, platform, rawgId = null, initialStatus = 'want', initialFav = false }) {
+      async function createOnTheFlyGameCard({ title, platform, rawgId = null, initialStatus = 'none', initialFav = false }) {
         const cleanTitle = normalizeTitleForSearch(title);
         const chosenPlatform = platform || 'PC';
         const uniqueKey = buildUniqueKey(chosenPlatform, title);
@@ -8591,13 +8637,12 @@
         if (activeSection === 'tracker') {
           const all = Object.values(gamesMap);
           list = all.filter((g) => {
-            if (trackerSubTab === 'FAV') return g.favorite;
+            if (trackerSubTab === 'FAV') return Boolean(g.favorite);
             if (trackerSubTab === 'want') return g.status === 'want' || g.status === 'backlog';
             if (trackerSubTab === 'playing') return g.status === 'playing';
             if (trackerSubTab === 'played') return g.status === 'completed' || g.status === 'platinum';
-            if (trackerSubTab === 'unowned') return !g.owned;
-            if (trackerSubTab === 'upcoming') return g.isUpcoming;
-            return g.favorite || (g.status && g.status !== 'none') || !g.owned || g.isUpcoming;
+            if (trackerSubTab === 'upcoming') return g.isUpcoming && (g.favorite || (g.status && g.status !== 'none'));
+            return false;
           });
           list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0) || a.title.localeCompare(b.title));
         } else if (activeSection === 'durations') {
@@ -8673,12 +8718,30 @@
       }
 
       function closeGameModal() {
+        const closingGame = resolveGame(currentModalUid);
         resetModalCardTransform(gameModal);
         gameModal.classList.remove('open');
         if (!settingsModal.classList.contains('open')) {
           document.body.style.overflow = '';
         }
         currentModalUid = null;
+
+        // Si es una ficha consultada de un juego que NO tienes y la dejaste en "Sin estado", sin Favorito y sin notas, descartarla limpiamente
+        if (
+          closingGame &&
+          !closingGame.owned &&
+          !closingGame.telegramUrl &&
+          !closingGame.favorite &&
+          (!closingGame.status || closingGame.status === 'none') &&
+          !(closingGame.userNotes && closingGame.userNotes.trim())
+        ) {
+          delete gamesMap[closingGame.key];
+          gamesByUid.delete(closingGame._uid);
+          idbDeleteOne(closingGame.key).then(() => {
+            syncLocalStorageMirrorOnce();
+            renderShell(false);
+          });
+        }
       }
 
       function openSettingsModal() {
@@ -9646,7 +9709,7 @@
               title: hit.title,
               platform: plat,
               rawgId: hit.rawgId || null,
-              initialStatus: 'want'
+              initialStatus: 'none'
             });
           }
           return;
@@ -9658,7 +9721,7 @@
           const drop = document.getElementById('discoverDropdown');
           if (drop) drop.classList.remove('open');
           const plat = inferPreferredPlatform([]);
-          await createOnTheFlyGameCard({ title: manualTitle, platform: plat, initialStatus: 'want' });
+          await createOnTheFlyGameCard({ title: manualTitle, platform: plat, initialStatus: 'none' });
           return;
         }
 
@@ -9881,7 +9944,7 @@
               return;
             }
             const plat = inferPreferredPlatform([]);
-            await createOnTheFlyGameCard({ title: titleVal, platform: plat, initialStatus: 'want' });
+            await createOnTheFlyGameCard({ title: titleVal, platform: plat, initialStatus: 'none' });
           } else if (act === 'random') {
             const pool = getFilteredAndSortedGames();
             if (!pool.length) showToast('No hay juegos en la vista actual.', 'info');
@@ -10485,7 +10548,7 @@
               try {
                 const cacheNames = await caches.keys();
                 await Promise.all(
-                  cacheNames.filter((n) => n.startsWith('gameslist-pwa-')).map((n) => caches.delete(n))
+                  cacheNames.filter((n) => n.startsWith('gameslist-pwa-') || n.startsWith('gameslist-covers-')).map((n) => caches.delete(n))
                 );
               } catch {}
             }

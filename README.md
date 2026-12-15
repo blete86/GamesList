@@ -56,3 +56,9 @@ Aplicación web **100% Client-Side** e instalable como **PWA** para gestionar tu
 - **Trofeos PlayStation desde `trofeospsn.com` (`worker.js v5.0`):** Extrae datos de Platino (*Dificultad, Horas, Partidas, PS Plus*), hoja de ruta en castellano y recuento/lista de trofeos PlayStation.
 - **Botón "Atrás" Nativo del Móvil (`History API`):** Vuelve atrás cerrando capturas, fichas, filtros, menús o secciones igual que una app instalada.
 - **Nuevas Funciones Móviles:** Menú rápido por **Pulsación Larga** en tarjetas, **Índice Alfabético Flotante `A–Z`**, gesto **Pull-to-Sync** activable/desactivable en Config, portadas uniformes `86×129 px` en *Duraciones*, botón `✕` en *Filtros* y corrección del salto del teclado en scroll rápido.
+
+## 🔒 Reglas Estrictas de Posesión y Caché Offline de Portadas (v3.8)
+
+- **Estado Inicial `Sin estado`:** Al buscar y abrir la ficha de cualquier juego que no tienes, su estado inicial es siempre **`Sin estado`** (y si cierras la ficha sin marcarlo en ninguna lista ni añadirle notas, se descarta automáticamente sin ensuciar tu base de datos).
+- **Plataformas 100% Exclusivas para Juegos que Tienes (`owned: true`):** Los juegos que no tienes jamás se registran ni suman en los contadores de tus consolas (ej. *PlayStation 5*) ni aparecen sueltos en la portada de *Mi Lista & Descubrir*; únicamente aparecen dentro de las secciones concretas donde tú los marques (*❤️ Favoritos*, *🎯 Quiero Jugar*, *🎮 Jugando* o *✅ Ya Jugados*).
+- **Modo Offline Real (Datos + Portadas):** Todos los textos/metadatos viven en `IndexedDB` local y el nuevo `sw.js` (`gameslist-covers-v1`) guarda automáticamente en caché local hasta 1.200 portadas y capturas externas (SteamGridDB / RAWG) para que se vean incluso sin conexión a Internet.
