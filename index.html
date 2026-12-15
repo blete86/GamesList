@@ -4949,6 +4949,112 @@
       line-height: 1.2 !important;
     }
 
+
+    /* =========================================================================
+       21. MEJORAS v4.3: BARRA ALFABÉTICA MÓVIL CON ONDA MAGNÉTICA (TIPO DOCK)
+           Y CÍRCULO EMERGENTE LATERAL + CERO REFERENCIAS DE PLATAFORMA EN TARJETAS
+       ========================================================================= */
+    .mpro-alpha-rail {
+      position: fixed !important;
+      right: 3px !important;
+      top: auto !important;
+      bottom: calc(var(--mob-nav-h, 64px) + env(safe-area-inset-bottom, 0px) + 0.55rem) !important;
+      transform: none !important;
+      transform-origin: right center !important;
+      z-index: 82 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      max-height: calc(100dvh - 305px) !important;
+      min-height: 250px !important;
+      padding: 0.34rem 0.16rem !important;
+      border-radius: 999px !important;
+      background: var(--mpro-glass, rgba(17, 23, 38, 0.76)) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+      border: 1px solid var(--border-subtle) !important;
+      user-select: none !important;
+      touch-action: none !important;
+      transition: padding 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+    }
+    .mpro-app.one-hand-mode .mpro-alpha-rail {
+      bottom: calc(var(--mob-nav-h, 64px) + env(safe-area-inset-bottom, 0px) + 4.35rem) !important;
+      max-height: calc(100dvh - 320px) !important;
+    }
+    /* Al mantener pulsado el dedo sobre la barra, se agranda suavemente */
+    .mpro-alpha-rail.scrubbing {
+      padding: 0.52rem 0.34rem !important;
+      background: rgba(15, 21, 36, 0.95) !important;
+      border-color: var(--mpro-accent, #6366f1) !important;
+      box-shadow: -6px 0 26px rgba(0, 0, 0, 0.58), 0 0 14px var(--mpro-accent-glow, rgba(99, 102, 241, 0.35)) !important;
+    }
+    :root[data-mob-surface="light"] .mpro-alpha-rail.scrubbing {
+      background: rgba(255, 255, 255, 0.96) !important;
+    }
+
+    .mpro-alpha-char {
+      font-size: 0.55rem !important;
+      font-weight: 800 !important;
+      line-height: 1.15 !important;
+      padding: 0.03rem 0.22rem !important;
+      color: var(--text-muted) !important;
+      cursor: pointer !important;
+      display: inline-block !important;
+      transform-origin: right center !important;
+      will-change: transform, color;
+      transition: transform 0.07s cubic-bezier(0.2, 0.85, 0.35, 1), color 0.08s ease !important;
+    }
+    .mpro-alpha-rail.scrubbing .mpro-alpha-char {
+      font-size: 0.62rem !important;
+      padding: 0.04rem 0.26rem !important;
+    }
+    .mpro-alpha-char.active-peak {
+      color: var(--mpro-accent-hover, #818cf8) !important;
+      text-shadow: 0 0 10px var(--mpro-accent-glow, rgba(99, 102, 241, 0.55));
+    }
+
+    /* Pequeño círculo emergente junto al dedo mientras se desliza por la barra A-Z */
+    .mpro-alpha-bubble {
+      position: fixed !important;
+      left: auto !important;
+      right: 54px !important;
+      top: 50%;
+      transform: translateY(-50%) scale(0.72) !important;
+      z-index: 9650 !important;
+      width: 46px !important;
+      height: 46px !important;
+      border-radius: 50% !important;
+      background: var(--mpro-accent, #6366f1) !important;
+      color: #ffffff !important;
+      font-size: 1.28rem !important;
+      font-weight: 800 !important;
+      display: grid !important;
+      place-items: center !important;
+      border: 2px solid rgba(255, 255, 255, 0.32) !important;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 16px var(--mpro-accent-glow, rgba(99, 102, 241, 0.45)) !important;
+      pointer-events: none !important;
+      opacity: 0 !important;
+      transition: opacity 0.12s ease, transform 0.12s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+    }
+    .mpro-alpha-bubble::after {
+      content: '';
+      position: absolute;
+      right: -6px;
+      top: 50%;
+      transform: translateY(-50%) rotate(45deg);
+      width: 10px;
+      height: 10px;
+      background: var(--mpro-accent, #6366f1);
+      border-top: 2px solid rgba(255, 255, 255, 0.32);
+      border-right: 2px solid rgba(255, 255, 255, 0.32);
+      border-radius: 1px;
+    }
+    .mpro-alpha-bubble.visible {
+      opacity: 1 !important;
+      transform: translateY(-50%) scale(1) !important;
+    }
+
   </style>
 </head>
 <body>
@@ -6594,7 +6700,7 @@
                         <img class="mpro-spot-bg" src="${escapeHtml(getBackdropForGame(g))}" alt="" loading="lazy" />
                         <div class="mpro-spot-grad"></div>
                         <div class="mpro-spot-info">
-                          <span class="mpro-spot-tag">${g.status === 'playing' ? '🎮 Jugando ahora' : '❤️ Favorito'} • ${escapeHtml(g.platform)}</span>
+                          <span class="mpro-spot-tag">${g.status === 'playing' ? '🎮 Jugando ahora' : '❤️ Favorito'}</span>
                           <div class="mpro-spot-title">${escapeHtml(g.title)}</div>
                         </div>
                       </div>
@@ -6635,11 +6741,12 @@
                         ${renderCoverImgHtml(g, 'js-card-img')}
                       </div>
                       <div class="mpro-list-main">
-                        <div style="display:flex; align-items:center; gap:0.32rem; flex-wrap:wrap;">
-                          <span class="mpro-card-plat">${escapeHtml(formatGamePlatformsText(g))}</span>
-                          ${g.isVR ? `<span class="badge-vr" style="font-size:0.58rem; padding:0.06rem 0.3rem;">VR</span>` : ''}
-                          ${!g.owned ? `<span class="badge-unowned" style="font-size:0.58rem; padding:0.06rem 0.32rem;">Deseo</span>` : ''}
-                        </div>
+                        ${(g.isVR || !g.owned) ? `
+                          <div style="display:flex; align-items:center; gap:0.32rem; flex-wrap:wrap;">
+                            ${g.isVR ? `<span class="badge-vr" style="font-size:0.58rem; padding:0.06rem 0.3rem;">VR</span>` : ''}
+                            ${!g.owned ? `<span class="badge-unowned" style="font-size:0.58rem; padding:0.06rem 0.32rem;">Deseo</span>` : ''}
+                          </div>
+                        ` : ''}
                         <h3 style="font-size:0.88rem; font-weight:800; line-height:1.24; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${escapeHtml(g.title)}</h3>
                         <div style="display:flex; align-items:center; gap:0.45rem; font-size:0.72rem; color:var(--text-muted); margin-top:0.1rem;">
                           ${typeof g.metacritic === 'number' ? `<span class="badge-mc ${getMetacriticClass(g.metacritic)}" style="font-size:0.65rem;">${g.metacritic}</span>` : ''}
@@ -6679,7 +6786,6 @@
                         <button type="button" class="mpro-fav-fab" data-fav-uid="${g._uid}" aria-label="Favorito">${g.favorite ? '❤️' : '🤍'}</button>
                       </div>
                       <div class="mpro-card-info">
-                        <div class="mpro-card-plat">${escapeHtml(formatGamePlatformsText(g))}</div>
                         <h3 class="mpro-card-title">${escapeHtml(g.title)}</h3>
                         ${sub ? `<div class="mpro-card-sub"><span>${escapeHtml(sub)}</span></div>` : ''}
                       </div>
@@ -6918,7 +7024,6 @@
           <div class="cover-fallback-overlay ${hasCover ? 'hidden' : ''}">
             <span style="font-size:1.5rem;">${game.isVR ? '🥽' : '🎮'}</span>
             <div class="cover-fallback-title">${escapeHtml(game.title)}</div>
-            <div class="cover-fallback-plat">${escapeHtml(game.platform)}</div>
           </div>
         `;
       }
@@ -7065,8 +7170,8 @@
         const isPs = meta.cls.startsWith('plat-ps');
         const isSw2 = meta.cls === 'plat-switch2';
 
-        // En modo 'sidebar' (listados laterales de plataformas): solo el cuadrado limpio 22x22 con el logo oficial porque el nombre completo ya está escrito justo al lado
-        if (mode === 'sidebar') {
+        // Modos 'logo' y 'sidebar': ÚNICAMENTE el logotipo oficial limpio (22x22 px) sin iniciales ni texto (sin NSW, PS4, PC...)
+        if (mode === 'logo' || mode === 'sidebar') {
           return `<span class="plat-official-pill ${meta.cls} icon-only" title="${escapeHtml(platform)}">${meta.svg}</span>`;
         }
         if (mode === 'icon') {
@@ -7737,7 +7842,7 @@
 
               <div class="dur-lane-posters">
                 ${items.map(({ game, hours }) => `
-                  <div class="dur-game-tile" data-open-game="${game._uid}" data-card-uid="${game._uid}" title="${escapeHtml(game.title)} (${escapeHtml(game.platform)})${hours ? ` — ${hours} h` : ''}">
+                  <div class="dur-game-tile" data-open-game="${game._uid}" data-card-uid="${game._uid}" title="${escapeHtml(game.title)}${hours ? ` — ${hours} h` : ''}">
                     ${renderCoverImgHtml(game, 'js-card-img')}
                     ${hours > 0 ? `<span class="dur-tile-badge">${hours}h</span>` : ''}
                     ${game.isVR ? `<span style="position:absolute; top:0.22rem; right:0.22rem; font-size:0.6rem; background:rgba(6,182,212,0.92); color:#fff; padding:0.05rem 0.25rem; border-radius:4px; font-weight:800;">VR</span>` : ''}
@@ -7920,8 +8025,7 @@
                       </div>
 
                       <div style="padding:0.75rem 0.85rem; display:flex; flex-direction:column; gap:0.28rem; flex:1;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.35rem;">
-                          <span style="font-size:0.68rem; font-weight:800; color:var(--accent); text-transform:uppercase; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(formatGamePlatformsText(g))}</span>
+                        <div style="display:flex; justify-content:flex-end; align-items:center; gap:0.35rem;">
                           <button type="button" class="btn btn-sm" data-toggle-owned="${g._uid}" style="padding:0.12rem 0.42rem; font-size:0.67rem;" title="Cambiar si lo tienes o no">${g.owned ? '📦 Lo tengo' : '🛒 No lo tengo'}</button>
                         </div>
 
@@ -8064,7 +8168,6 @@
                   <thead>
                     <tr>
                       <th>Título</th>
-                      <th>Plataforma</th>
                       <th>Géneros / VR</th>
                       <th>Metacritic</th>
                       <th>Duración</th>
@@ -8082,7 +8185,6 @@
                             ${g.isUpcoming ? `<span class="badge-upcoming">🚀 Próximo</span>` : ''}
                           </div>
                         </td>
-                        <td><span class="tag tag-platform">${escapeHtml(formatGamePlatformsText(g))}</span></td>
                         <td style="color:var(--text-secondary);">
                           ${g.isVR ? `<span class="badge-vr" style="margin-right:0.35rem;">🥽 VR</span>` : ''}
                           ${escapeHtml(g.genres?.slice(0, 2).join(', ') || '—')}
@@ -8119,12 +8221,9 @@
                             ${g.isUpcoming ? `<span class="badge-upcoming" style="background:rgba(9,13,22,0.88);">🚀 TBA</span>` : ''}
                           </div>
                         </div>
+                        <button type="button" data-fav-uid="${g._uid}" style="position:absolute; bottom:0.42rem; right:0.42rem; width:28px; height:28px; border-radius:50%; border:1px solid rgba(255,255,255,0.2); background:rgba(9,13,22,0.82); cursor:pointer; display:grid; place-items:center; font-size:0.82rem;" title="Favorito">${g.favorite ? '❤️' : '🤍'}</button>
                       </div>
                       <div class="studio-card-body">
-                        <div class="studio-card-plat">
-                          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(formatGamePlatformsText(g))}</span>
-                          <button type="button" data-fav-uid="${g._uid}" style="background:none; border:none; cursor:pointer; font-size:0.9rem; flex-shrink:0;" title="Favorito">${g.favorite ? '❤️' : '🤍'}</button>
-                        </div>
                         <h3 class="studio-card-title">${escapeHtml(g.title)}</h3>
                         <div class="studio-card-meta">
                           <span>${escapeHtml(sub)}</span>
@@ -8299,7 +8398,7 @@
             <div class="neon-grid grid-size-${neonGridSize}">
               ${!slice.length ? buildEmptyStateHtml(facets.total > 0) : slice.map((g) => {
                 const sub = formatCleanCardSubtitle(g, ' // ');
-                const neonBadgeMode = (neonGridSize === 'sm' || neonGridSize === 'xs') ? 'icon' : 'short';
+                const neonBadgeMode = 'logo';
                 return `
                   <article class="neon-card" data-open-game="${g._uid}" data-card-uid="${g._uid}">
                     <div style="position:relative; aspect-ratio:2/3; background:#0d1224; overflow:hidden;">
@@ -8477,7 +8576,7 @@
                     <img class="desktop-list-thumb js-card-img" src="${g.cover ? escapeHtml(g.cover) : TRANSPARENT_PIXEL}" alt="" loading="lazy" />
                     <div style="min-width:0; flex:1;">
                       <div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${g.favorite ? '❤️ ' : ''}${g.isVR ? '🥽 ' : ''}${escapeHtml(g.title)}</div>
-                      <div style="font-size:0.68rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(formatGamePlatformsText(g))}${!g.owned ? ' • 🛒 Deseo' : ''}</div>
+                      ${(formatCleanCardSubtitle(g) || !g.owned) ? `<div style="font-size:0.68rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(formatCleanCardSubtitle(g))}${!g.owned ? (formatCleanCardSubtitle(g) ? ' • 🛒 Deseo' : '🛒 Deseo') : ''}</div>` : ''}
                     </div>
                   </div>
                 `).join('')}
@@ -8564,7 +8663,7 @@
               <div class="ott-billboard-info">
                 <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
                   <span style="font-size:0.75rem; font-weight:800; letter-spacing:0.2em; color:#e50914; text-transform:uppercase;">COLECCIÓN PERSONAL</span>
-                  ${renderGamePlatformsIconsHtml(hero, 'short')}
+                  ${renderGamePlatformsIconsHtml(hero, 'logo')}
                   ${hero.isVR ? '<span class="badge-vr">🥽 VR</span>' : ''}
                 </div>
                 <h1 style="font-family:'Bebas Neue',sans-serif; font-size:clamp(2.3rem,5vw,4rem); letter-spacing:0.03em; color:#fff; line-height:0.98;">
@@ -8597,7 +8696,7 @@
                     ${r.list.map((g) => `
                       <div class="ott-poster" data-open-game="${g._uid}" data-card-uid="${g._uid}">
                         ${renderCoverImgHtml(g, 'js-card-img')}
-                        <div style="position:absolute; bottom:0.35rem; left:0.35rem; pointer-events:none;">${renderGamePlatformsIconsHtml(g, 'icon')}</div>
+                        <div style="position:absolute; bottom:0.35rem; left:0.35rem; pointer-events:none;">${renderGamePlatformsIconsHtml(g, 'logo')}</div>
                         ${g.isVR ? `<span class="badge-vr" style="position:absolute; top:0.35rem; right:0.35rem;">VR</span>` : ''}
                       </div>
                     `).join('')}
@@ -8669,7 +8768,7 @@
                     </div>
                     <div style="font-size:0.83rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(g.title)}</div>
                     <div style="font-size:0.73rem; color:var(--text-muted); margin-top:-0.22rem;">
-                      ${escapeHtml(g.released ? g.released.slice(0, 4) : g.platform)}${g.metacritic ? ` • ★ ${g.metacritic}` : ''}
+                      ${escapeHtml(g.released ? g.released.slice(0, 4) : (g.genres?.[0] || ''))}${g.metacritic ? `${(g.released || g.genres?.[0]) ? ' • ' : ''}★ ${g.metacritic}` : ''}
                     </div>
                   </div>
                 `;
@@ -8795,7 +8894,6 @@
               <div class="os-spotlight">
                 <div style="display:flex; gap:0.45rem; align-items:center; margin-bottom:0.4rem; flex-wrap:wrap;">
                   <span class="tag" style="background:rgba(34,211,238,0.25); color:#67e8f9; border-color:rgba(34,211,238,0.45); font-family:'JetBrains Mono',monospace;">${consoleFocusedIndex + 1} / ${games.length}</span>
-                  <span class="tag" style="background:rgba(34,211,238,0.2); color:#22d3ee; border-color:#22d3ee;">${escapeHtml(formatGamePlatformsText(focused))}</span>
                   ${focused.isVR ? `<span class="badge-vr">🥽 VR</span>` : ''}
                   <span class="${focused.owned ? 'badge-owned' : 'badge-unowned'}">${focused.owned ? '✅ Lo tengo' : '🛒 No lo tengo'}</span>
                   ${typeof focused.metacritic === 'number' ? `<span class="badge-mc ${getMetacriticClass(focused.metacritic)}">Metacritic ${focused.metacritic}</span>` : ''}
@@ -9603,7 +9701,6 @@
                   <div style="flex:1; min-width:0;">
                     <div style="font-size:0.87rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(g.title)}</div>
                     <div style="font-size:0.74rem; color:var(--text-secondary); display:flex; gap:0.4rem; align-items:center; margin-top:0.12rem;">
-                      <span class="tag tag-platform" style="font-size:0.66rem; padding:0.08rem 0.42rem;">${escapeHtml(g.platform)}</span>
                       <span class="${g.owned ? 'badge-owned' : 'badge-unowned'}">${g.owned ? '✅ Ya lo tienes' : '🛒 En tu lista (No lo tienes)'}</span>
                     </div>
                   </div>
@@ -9626,8 +9723,7 @@
                       </div>
                       <div style="font-size:0.73rem; color:var(--text-secondary); display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap; margin-top:0.14rem;">
                         ${isFuture ? `<span class="badge-upcoming">🚀 Próximo (${escapeHtml(m.released || 'TBA')})</span>` : (m.released ? `<span>📅 ${escapeHtml(m.released.slice(0, 4))}</span>` : '')}
-                        ${m.platforms?.length ? `<span>• ${escapeHtml(m.platforms.slice(0, 3).join(', '))}</span>` : ''}
-                        ${alreadyOwned ? `<span class="badge-owned">Ya registrado en ${escapeHtml(alreadyOwned.platform)}</span>` : `<span class="badge-unowned">🛒 No está en tu listado</span>`}
+                        ${alreadyOwned ? `<span class="badge-owned">✅ Ya registrado</span>` : `<span class="badge-unowned">🛒 No está en tu listado</span>`}
                       </div>
                     </div>
                     <span class="btn btn-sm btn-primary" style="pointer-events:none;">➕ Crear Ficha</span>
@@ -13629,7 +13725,6 @@
           <div style="display:flex; align-items:center; gap:0.75rem; padding-bottom:0.45rem; border-bottom:1px solid var(--border-subtle);">
             <img src="${g.cover ? escapeHtml(g.cover) : TRANSPARENT_PIXEL}" alt="" style="width:46px; height:68px; border-radius:8px; object-fit:cover; background:var(--bg-elevated); flex-shrink:0;" />
             <div style="flex:1; min-width:0;">
-              <div style="font-size:0.68rem; font-weight:800; color:var(--mpro-accent-hover); text-transform:uppercase;">${escapeHtml(g.platform)}</div>
               <div style="font-size:0.95rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(g.title)}</div>
               <div style="font-size:0.74rem; color:var(--text-secondary);">${g.owned ? '✅ En tu colección' : '🛒 En lista de deseos'}</div>
             </div>
@@ -13780,17 +13875,24 @@
         }, { passive: true });
       })();
 
-      // Índice Alfabético Flotante A-Z (Touch Scrubbing + Salto Instantáneo)
-      function jumpCatalogToLetter(letter) {
+      // Índice Alfabético Flotante A-Z con Onda Magnética (tipo Dock) y Círculo Emergente Dinámico
+      function jumpCatalogToLetter(letter, bubbleY = null, keepBubbleOpen = false) {
         if (!letter) return;
         if (mproAlphaBubble) {
           mproAlphaBubble.textContent = letter;
+          if (typeof bubbleY === 'number') {
+            const clampedY = Math.max(85, Math.min(window.innerHeight - 95, bubbleY));
+            mproAlphaBubble.style.top = `${Math.round(clampedY)}px`;
+          } else {
+            mproAlphaBubble.style.top = '55%';
+          }
           mproAlphaBubble.classList.add('visible');
           clearTimeout(mproAlphaBubble._hideTimer);
-          mproAlphaBubble._hideTimer = setTimeout(() => mproAlphaBubble.classList.remove('visible'), 550);
+          if (!keepBubbleOpen) {
+            mproAlphaBubble._hideTimer = setTimeout(() => mproAlphaBubble.classList.remove('visible'), 520);
+          }
         }
 
-        // Asegurar que estén cargados suficientes juegos hasta esa letra
         const allFiltered = getFilteredAndSortedGames();
         const matchIdx = allFiltered.findIndex((g) => {
           const ch = (g.title || '').trim().charAt(0).toUpperCase();
@@ -13814,38 +13916,120 @@
       }
 
       (() => {
+        let isAlphaScrubbing = false;
         let lastAlphaChar = '';
-        function handleAlphaTouch(e) {
+
+        function applyWaveMagnification(rail, touchY) {
+          const chars = Array.from(rail.querySelectorAll('.mpro-alpha-char'));
+          if (!chars.length) return null;
+
+          const railRect = rail.getBoundingClientRect();
+          // Calcular índice flotante continuo según la posición Y exacta del dedo sobre la barra
+          const relY = Math.max(0, Math.min(railRect.height, touchY - railRect.top));
+          const floatIdx = (relY / Math.max(1, railRect.height)) * (chars.length - 1);
+          const peakIdx = Math.max(0, Math.min(chars.length - 1, Math.round(floatIdx)));
+
+          for (let i = 0; i < chars.length; i++) {
+            const el = chars[i];
+            const dist = Math.abs(i - floatIdx);
+            if (dist < 3.6) {
+              // Curva gaussiana suave: máximo aumento bajo el dedo, intermedio en letras contiguas y normal al alejarse
+              const wave = Math.exp(-(dist * dist) / 2.35);
+              const scale = 1 + 0.92 * wave;       // Hasta ~1.92x en la letra exacta
+              const shiftLeft = -15 * wave;        // Se proyecta ligeramente a la izquierda en arco suave
+              el.style.transform = `translateX(${shiftLeft.toFixed(1)}px) scale(${scale.toFixed(3)})`;
+            } else {
+              el.style.transform = '';
+            }
+            el.classList.toggle('active-peak', i === peakIdx);
+          }
+
+          const activeEl = chars[peakIdx];
+          const activeRect = activeEl.getBoundingClientRect();
+          return {
+            letter: activeEl.getAttribute('data-alpha-jump'),
+            centerY: activeRect.top + activeRect.height / 2
+          };
+        }
+
+        function resetWaveMagnification() {
           const rail = document.getElementById('mproAlphaRail');
-          if (!rail || !e.touches.length) return;
-          if (e.cancelable) e.preventDefault();
-          const touch = e.touches[0];
-          const el = document.elementFromPoint(touch.clientX, touch.clientY);
-          const ch = el?.getAttribute?.('data-alpha-jump');
-          if (ch && ch !== lastAlphaChar) {
-            lastAlphaChar = ch;
-            triggerHaptic(6);
-            jumpCatalogToLetter(ch);
+          if (rail) {
+            rail.classList.remove('scrubbing');
+            rail.querySelectorAll('.mpro-alpha-char').forEach((el) => {
+              el.style.transform = '';
+              el.classList.remove('active-peak');
+            });
+          }
+          if (mproAlphaBubble) {
+            clearTimeout(mproAlphaBubble._hideTimer);
+            mproAlphaBubble._hideTimer = setTimeout(() => {
+              mproAlphaBubble.classList.remove('visible');
+            }, 180);
           }
         }
 
-        appRoot.addEventListener('touchstart', (e) => {
-          if (e.target.closest('#mproAlphaRail')) {
-            lastAlphaChar = '';
-            handleAlphaTouch(e);
+        function processAlphaScrubMove(clientY) {
+          const rail = document.getElementById('mproAlphaRail');
+          if (!rail) return;
+          rail.classList.add('scrubbing');
+
+          const hit = applyWaveMagnification(rail, clientY);
+          if (!hit || !hit.letter) return;
+
+          // Actualizar siempre la altura del círculo emergente siguiendo al dedo en tiempo real
+          if (mproAlphaBubble) {
+            const clampedY = Math.max(85, Math.min(window.innerHeight - 95, hit.centerY));
+            mproAlphaBubble.style.top = `${Math.round(clampedY)}px`;
+            mproAlphaBubble.textContent = hit.letter;
+            mproAlphaBubble.classList.add('visible');
+            clearTimeout(mproAlphaBubble._hideTimer);
           }
+
+          if (hit.letter !== lastAlphaChar) {
+            lastAlphaChar = hit.letter;
+            triggerHaptic(6);
+            jumpCatalogToLetter(hit.letter, hit.centerY, true);
+            // Si renderShell recreó el DOM al ampliar visibleLimit, re-aplicar estado visual de onda inmediatamente
+            const freshRail = document.getElementById('mproAlphaRail');
+            if (freshRail) {
+              freshRail.classList.add('scrubbing');
+              applyWaveMagnification(freshRail, clientY);
+            }
+          }
+        }
+
+        document.addEventListener('touchstart', (e) => {
+          if (!isMobileViewportActive || e.touches.length !== 1) return;
+          if (!e.target.closest('#mproAlphaRail')) return;
+          if (e.cancelable) e.preventDefault();
+          isAlphaScrubbing = true;
+          lastAlphaChar = '';
+          processAlphaScrubMove(e.touches[0].clientY);
         }, { passive: false });
 
-        appRoot.addEventListener('touchmove', (e) => {
-          if (e.target.closest('#mproAlphaRail')) {
-            handleAlphaTouch(e);
-          }
+        // Escuchar en document para que aunque el dedo se desplace ligeramente a la izquierda mientras sube/baja sin soltar, la onda continúe fluida
+        document.addEventListener('touchmove', (e) => {
+          if (!isAlphaScrubbing || !e.touches.length) return;
+          if (e.cancelable) e.preventDefault();
+          processAlphaScrubMove(e.touches[0].clientY);
         }, { passive: false });
+
+        const finishAlphaScrub = () => {
+          if (!isAlphaScrubbing) return;
+          isAlphaScrubbing = false;
+          lastAlphaChar = '';
+          resetWaveMagnification();
+        };
+
+        document.addEventListener('touchend', finishAlphaScrub, { passive: true });
+        document.addEventListener('touchcancel', finishAlphaScrub, { passive: true });
 
         appRoot.addEventListener('click', (e) => {
           const chEl = e.target.closest('[data-alpha-jump]');
           if (chEl) {
-            jumpCatalogToLetter(chEl.getAttribute('data-alpha-jump'));
+            const rect = chEl.getBoundingClientRect();
+            jumpCatalogToLetter(chEl.getAttribute('data-alpha-jump'), rect.top + rect.height / 2, false);
           }
         });
       })();

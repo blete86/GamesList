@@ -91,3 +91,9 @@ Aplicación web **100% Client-Side** e instalable como **PWA** para gestionar tu
 - **Plataformas de Lanzamiento en Juegos Buscados (No Poseídos):** Al consultar o seguir un juego que no tienes en tu colección, muestra automáticamente todas las consolas/plataformas donde va a salir o está publicado.
 - **Tamaños `XL · L · M · S` en `Diseño Neon`:** Añadido selector de densidad de cuadrícula en *Neon* idéntico al de *Studio*.
 - **Cabecera Móvil Limpia y Botones en 1 Línea en `⚙️ Config`:** Eliminado el icono superior derecho de apariencia móvil para evitar cualquier solape con `☁️` y ajustados los botones *Oscuro Slate / Negro OLED / Claro Pro* para mostrarse siempre en una única línea dentro de *Config*.
+
+## 🎯 Limpieza Total de Plataformas en Tarjetas y Barra A–Z con Onda Magnética (v4.3)
+
+- **Solo Iconos Oficiales en `Neon` y `Cinema` (Sin Iniciales):** En las portadas de *Neon* y *Cinema* se muestra exclusivamente el logotipo oficial limpio (`22×22 px`) sin siglas como `NSW`, `PS4` o `PC`.
+- **Cero Referencias a Plataformas Fuera de las Fichas:** Eliminadas todas las menciones textuales o etiquetas de plataforma en las tarjetas/tablas de *Studio*, *Mobile*, *Desktop* (lista central), *Media*, *Consola*, *Duraciones* y *Mi Lista*. La plataforma de un juego solo se muestra **dentro de su ficha** (salvo los iconos de *Neon* y *Cinema*).
+- **Barra Alfabética Móvil (`A–Z`) Reposicionada + Efecto Onda y Círculo Emergente:** Situada más abajo para no solaparse con los botones de vista (`2 / 3 / ☰`). Al mantener el dedo pulsado se agranda, permite deslizar arriba y abajo creando un efecto onda progresivo (letra bajo el dedo más grande, letras contiguas medianas y resto normal) y muestra un círculo emergente lateral con la letra seleccionada en tiempo real.
