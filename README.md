@@ -48,3 +48,11 @@ Aplicación web **100% Client-Side** e instalable como **PWA** para gestionar tu
   - **5 Acentos de Color:** *Índigo*, *Cobalto*, *Esmeralda*, *Ámbar* y *Coral*.
   - **3 Densidades Nativas de Catálogo:** *2 Columnas Editorial*, *3 Columnas Compacto* y *Lista Ejecutiva Horizontal* (con botón directo a Telegram).
   - **Ergonomía Táctil:** *Modo Una Mano* (búsqueda flotante inferior junto al pulgar), estante horizontal *En Curso & Destacados*, hoja inferior dedicada **`🌪️ Filtrar y Ordenar`** y micro-vibración háptica.
+
+## 🏆 Novedades v3.7: Ficha Móvil Fullscreen, TrofeosPSN.com, Sinopsis en Español y Botón Atrás Nativo
+
+- **Ficha Móvil a Pantalla Completa (`100dvh`) con *Hero Split*:** Ocupa toda la pantalla sin huecos vacíos ni botones duplicados (portada interactiva a la izquierda + metadatos a la derecha y barra inferior única para abrir Telegram).
+- **Sinopsis 100% en Español Automáticas y Plegables (*Leer más*):** Traducción automática al importar/sincronizar y actualización silenciosa en segundo plano de cualquier sinopsis previa en inglés (sin botones manuales).
+- **Trofeos PlayStation desde `trofeospsn.com` (`worker.js v5.0`):** Extrae datos de Platino (*Dificultad, Horas, Partidas, PS Plus*), hoja de ruta en castellano y recuento/lista de trofeos PlayStation.
+- **Botón "Atrás" Nativo del Móvil (`History API`):** Vuelve atrás cerrando capturas, fichas, filtros, menús o secciones igual que una app instalada.
+- **Nuevas Funciones Móviles:** Menú rápido por **Pulsación Larga** en tarjetas, **Índice Alfabético Flotante `A–Z`**, gesto **Pull-to-Sync** activable/desactivable en Config, portadas uniformes `86×129 px` en *Duraciones*, botón `✕` en *Filtros* y corrección del salto del teclado en scroll rápido.

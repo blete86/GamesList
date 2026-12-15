@@ -1,34 +1,31 @@
 /**
- * GamesList — Micro-Proxy + Bóveda Cifrada Zero-Knowledge (Cloudflare Worker + KV)
- * --------------------------------------------------------------------------------
- * Funciones incluidas en un único Worker gratuito (100.000 peticiones/día):
+ * GamesList — Micro-Proxy + TrofeosPSN + Traductor ES + Bóveda Cifrada KV (v5.0)
+ * ------------------------------------------------------------------------------
+ * Servicios incluidos en un único Cloudflare Worker gratuito (100.000 req/día):
  *   1. Proxy CORS seguro para SteamGridDB (reenvía Authorization: Bearer).
- *   2. Consulta rápida de tiempos de duración en HowLongToBeat (?hltb=...).
- *   3. Bóveda en la nube cifrada E2EE (Cloudflare KV) para sincronizar PC ↔ Móvil:
- *      - Binding KV requerido: GAMESLIST_KV
- *      - Variable Secreta requerida: SYNC_SECRET
- *      - Opcional Variable de entorno: ALLOWED_ORIGIN (ej. https://tu-usuario.github.io)
- *
- * Seguridad de Doble Cerradura:
- *   - Cerradura 1 (Edge): Cabecera X-Sync-Token verificada en tiempo constante contra env.SYNC_SECRET.
- *   - Cerradura 2 (Cliente): Lo almacenado en KV es un bloque cifrado AES-256-GCM; ni Cloudflare puede leerlo.
+ *   2. Extractor en español de Trofeos PlayStation desde trofeospsn.com (?trofeospsn=...).
+ *   3. Traductor automático EN -> ES de sinopsis y trofeos (?translate=1).
+ *   4. Consulta rápida de tiempos de duración en HowLongToBeat (?hltb=...).
+ *   5. Bóveda en la nube cifrada E2EE (Cloudflare KV: GAMESLIST_KV + SYNC_SECRET).
  */
 
 const ALLOWED_HOSTS = new Set([
   'www.steamgriddb.com',
   'steamgriddb.com',
   'howlongtobeat.com',
-  'www.howlongtobeat.com'
+  'www.howlongtobeat.com',
+  'trofeospsn.com',
+  'www.trofeospsn.com',
+  'es.wikipedia.org',
+  'translate.googleapis.com'
 ]);
 
 const VAULT_PRIMARY_KEY = 'gameslist_vault_v1';
 const VAULT_BACKUP_KEY  = 'gameslist_vault_v1_prev';
 
 function buildCorsHeaders(request, env) {
-  const reqOrigin = request.headers.get('Origin') || '*';
   const configuredOrigin = (env && env.ALLOWED_ORIGIN) ? env.ALLOWED_ORIGIN.trim() : '*';
   const allowOrigin = configuredOrigin === '*' ? '*' : configuredOrigin;
-
   return {
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
@@ -38,7 +35,6 @@ function buildCorsHeaders(request, env) {
   };
 }
 
-// Comparación resistente a ataques de tiempo (Timing-Safe)
 function timingSafeEqualStr(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string') return false;
   const enc = new TextEncoder();
@@ -46,22 +42,15 @@ function timingSafeEqualStr(a, b) {
   const bBytes = enc.encode(b);
   if (aBytes.length !== bBytes.length || aBytes.length === 0) return false;
   let diff = 0;
-  for (let i = 0; i < aBytes.length; i++) {
-    diff |= (aBytes[i] ^ bBytes[i]);
-  }
+  for (let i = 0; i < aBytes.length; i++) diff |= (aBytes[i] ^ bBytes[i]);
   return diff === 0;
 }
 
 export default {
   async fetch(request, env) {
     const corsHeaders = buildCorsHeaders(request, env);
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders });
 
-    // 1. Preflight CORS
-    if (request.method === 'OPTIONS') {
-      return new Response(null, { status: 204, headers: corsHeaders });
-    }
-
-    // Validación opcional estricta de Origen si ALLOWED_ORIGIN está definido en Cloudflare
     if (env && env.ALLOWED_ORIGIN && env.ALLOWED_ORIGIN.trim() !== '*') {
       const origin = request.headers.get('Origin');
       if (origin && origin !== env.ALLOWED_ORIGIN.trim()) {
@@ -71,38 +60,40 @@ export default {
 
     const reqUrl = new URL(request.url);
 
-    // 2. Endpoint de Salud / Diagnóstico (?ping=1)
     if (reqUrl.searchParams.get('ping') === '1') {
       return jsonResponse({
         ok: true,
-        service: 'GamesList Cloudflare Micro-Proxy + Vault v4.0',
+        version: '5.0',
+        service: 'GamesList Cloudflare Micro-Proxy + TrofeosPSN + Vault v5.0',
         kvBound: Boolean(env && env.GAMESLIST_KV),
         secretConfigured: Boolean(env && env.SYNC_SECRET),
+        trofeosPsnReady: true,
+        translateReady: true,
         timestamp: new Date().toISOString()
       }, 200, corsHeaders);
     }
 
-    // 3. Endpoint de Bóveda Cifrada KV (?vault=1 o ruta /vault)
     if (reqUrl.searchParams.get('vault') === '1' || reqUrl.pathname.endsWith('/vault')) {
       return handleEncryptedVault(request, reqUrl, env, corsHeaders);
     }
 
-    // 4. Endpoint de consulta HowLongToBeat (?hltb=...)
-    const hltbQuery = reqUrl.searchParams.get('hltb');
-    if (hltbQuery) {
-      return handleHltbSearch(hltbQuery, corsHeaders);
+    const psnQuery = reqUrl.searchParams.get('trofeospsn');
+    if (psnQuery) return handleTrofeosPsnLookup(psnQuery, corsHeaders);
+
+    if (reqUrl.searchParams.get('translate') === '1') {
+      return handleTranslateToSpanish(request, reqUrl, corsHeaders);
     }
 
-    // 5. Proxy CORS para SteamGridDB (?url=https://www.steamgriddb.com/...)
+    const hltbQuery = reqUrl.searchParams.get('hltb');
+    if (hltbQuery) return handleHltbSearch(hltbQuery, corsHeaders);
+
     const targetParam = reqUrl.searchParams.get('url');
     if (!targetParam) {
-      return jsonResponse({ ok: false, error: 'Falta parámetro ?url=, ?vault=1 o ?ping=1' }, 400, corsHeaders);
+      return jsonResponse({ ok: false, error: 'Falta parámetro ?url=, ?trofeospsn=, ?translate=1, ?vault=1 o ?ping=1' }, 400, corsHeaders);
     }
 
     let targetUrl;
-    try {
-      targetUrl = new URL(targetParam);
-    } catch {
+    try { targetUrl = new URL(targetParam); } catch {
       return jsonResponse({ ok: false, error: 'URL inválida' }, 400, corsHeaders);
     }
 
@@ -113,199 +104,313 @@ export default {
     const forwardHeaders = new Headers();
     const authHeader = request.headers.get('Authorization');
     if (authHeader) forwardHeaders.set('Authorization', authHeader);
-    forwardHeaders.set('Accept', 'application/json');
-    forwardHeaders.set('User-Agent', 'GamesList-ClientProxy/4.0');
+    forwardHeaders.set('Accept', request.headers.get('Accept') || 'application/json, text/html, */*');
+    forwardHeaders.set('User-Agent', 'Mozilla/5.0 (compatible; GamesList-Worker/5.0)');
 
     try {
-      const upstream = await fetch(targetUrl.toString(), {
-        method: request.method,
-        headers: forwardHeaders
-      });
-
+      const upstream = await fetch(targetUrl.toString(), { method: request.method, headers: forwardHeaders });
       const responseHeaders = new Headers(corsHeaders);
-      responseHeaders.set(
-        'Content-Type',
-        upstream.headers.get('Content-Type') || 'application/json; charset=utf-8'
-      );
-
-      return new Response(upstream.body, {
-        status: upstream.status,
-        headers: responseHeaders
-      });
+      responseHeaders.set('Content-Type', upstream.headers.get('Content-Type') || 'application/json; charset=utf-8');
+      return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
     } catch (err) {
       return jsonResponse({ ok: false, error: String(err) }, 502, corsHeaders);
     }
   }
 };
 
-async function handleEncryptedVault(request, reqUrl, env, corsHeaders) {
-  if (!env || !env.GAMESLIST_KV) {
-    return jsonResponse({
-      ok: false,
-      code: 'KV_NOT_BOUND',
-      error: 'Falta vincular el KV Namespace con el nombre exacto GAMESLIST_KV en Settings → Bindings de tu Worker.'
-    }, 500, corsHeaders);
-  }
-
-  if (!env.SYNC_SECRET || String(env.SYNC_SECRET).trim().length < 6) {
-    return jsonResponse({
-      ok: false,
-      code: 'SECRET_NOT_SET',
-      error: 'Falta configurar la variable secreta SYNC_SECRET (mínimo 6 caracteres) en Settings → Variables and Secrets de tu Worker.'
-    }, 500, corsHeaders);
-  }
-
-  const clientToken = request.headers.get('X-Sync-Token') || '';
-  if (!timingSafeEqualStr(clientToken, String(env.SYNC_SECRET).trim())) {
-    return jsonResponse({
-      ok: false,
-      code: 'INVALID_TOKEN',
-      error: 'Token de acceso (SYNC_SECRET) incorrecto o no proporcionado.'
-    }, 401, corsHeaders);
-  }
-
-  const usePrevBackup = reqUrl.searchParams.get('backup') === '1';
-  const targetKey = usePrevBackup ? VAULT_BACKUP_KEY : VAULT_PRIMARY_KEY;
-
-  // GET: Descargar el contenedor cifrado desde Cloudflare KV
-  if (request.method === 'GET') {
-    const rawEnvelope = await env.GAMESLIST_KV.get(targetKey);
-    if (!rawEnvelope) {
-      return jsonResponse({ ok: true, empty: true, envelope: null }, 200, corsHeaders);
+async function handleTranslateToSpanish(request, reqUrl, corsHeaders) {
+  try {
+    let text = reqUrl.searchParams.get('q') || '';
+    if (!text && (request.method === 'POST' || request.method === 'PUT')) {
+      const body = await request.json().catch(() => ({}));
+      text = body.text || body.q || '';
     }
-    try {
-      const parsed = JSON.parse(rawEnvelope);
-      return jsonResponse({ ok: true, empty: false, envelope: parsed }, 200, corsHeaders);
-    } catch {
-      return jsonResponse({ ok: false, error: 'Datos en KV corruptos.' }, 500, corsHeaders);
-    }
-  }
+    text = String(text || '').trim();
+    if (!text) return jsonResponse({ ok: false, error: 'Texto vacío' }, 400, corsHeaders);
 
-  // PUT / POST: Guardar nuevo contenedor cifrado (rotando antes la versión previa como respaldo automático)
-  if (request.method === 'PUT' || request.method === 'POST') {
-    let bodyText = '';
-    try {
-      bodyText = await request.text();
-    } catch {
-      return jsonResponse({ ok: false, error: 'No se pudo leer el cuerpo de la petición.' }, 400, corsHeaders);
-    }
-
-    if (!bodyText || bodyText.length > 24 * 1024 * 1024) {
-      return jsonResponse({ ok: false, error: 'Tamaño de bóveda inválido (máximo 24 MB).' }, 413, corsHeaders);
-    }
-
-    let parsed;
-    try {
-      parsed = JSON.parse(bodyText);
-    } catch {
-      return jsonResponse({ ok: false, error: 'Formato JSON de bóveda inválido.' }, 400, corsHeaders);
-    }
-
-    if (!parsed || parsed.alg !== 'AES-256-GCM' || !parsed.ct || !parsed.iv || !parsed.salt) {
-      return jsonResponse({
-        ok: false,
-        error: 'Rechazado por seguridad: el Worker solo acepta paquetes cifrados con AES-256-GCM.'
-      }, 400, corsHeaders);
-    }
-
-    const existing = await env.GAMESLIST_KV.get(VAULT_PRIMARY_KEY);
-    if (existing) {
-      await env.GAMESLIST_KV.put(VAULT_BACKUP_KEY, existing);
-    }
-
-    const envelopeToStore = JSON.stringify({
-      ...parsed,
-      serverSavedAt: new Date().toISOString()
+    const gUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=es&dt=t&q=${encodeURIComponent(text.slice(0, 4800))}`;
+    const resp = await fetch(gUrl, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
     });
+    if (!resp.ok) return jsonResponse({ ok: false, status: resp.status }, 200, corsHeaders);
+    const data = await resp.json();
+    const translated = Array.isArray(data?.[0])
+      ? data[0].map((seg) => seg?.[0] || '').join('').trim()
+      : '';
+    return jsonResponse({ ok: Boolean(translated), translated, detectedLang: data?.[2] || 'auto' }, 200, corsHeaders);
+  } catch (err) {
+    return jsonResponse({ ok: false, error: String(err) }, 200, corsHeaders);
+  }
+}
 
-    await env.GAMESLIST_KV.put(VAULT_PRIMARY_KEY, envelopeToStore);
+function slugifyForTrofeosPsn(str) {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/['’™®©]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function decodeHtmlEntities(str) {
+  return String(str || '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#039;|&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&#8211;|&ndash;/gi, '–')
+    .replace(/&#8212;|&mdash;/gi, '—')
+    .replace(/&#8217;|&rsquo;/gi, '’')
+    .replace(/&#8220;|&#8221;/gi, '"')
+    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)));
+}
+
+function stripTags(html) {
+  return decodeHtmlEntities(String(html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+}
+
+function parseTrofeosPsnHtml(html, guideUrl) {
+  const cleanText = stripTags(html);
+
+  const metaDescMatch = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']+)["']/i)
+    || html.match(/<meta\s+property=["']og:description["']\s+content=["']([^"']+)["']/i);
+  const roadmapEs = metaDescMatch ? decodeHtmlEntities(metaDescMatch[1].trim()) : '';
+
+  const titleMatch = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+  const guideTitle = titleMatch ? stripTags(titleMatch[1]) : '';
+
+  const platCnt = cleanText.match(/Trofeo\s+Platino\s*[:.]?\s*(\d+)/i);
+  const goldCnt = cleanText.match(/Trofeo\s+Oro\s*[:.]?\s*(\d+)/i);
+  const silvCnt = cleanText.match(/Trofeo\s+Plata\s*[:.]?\s*(\d+)/i);
+  const bronCnt = cleanText.match(/Trofeo\s+Bronce\s*[:.]?\s*(\d+)/i);
+
+  const hoursM = cleanText.match(/Horas\s+([+<>\d\s\-–a-zA-Z]{1,16}?)(?=\s+(?:Dificultad|M[íi]n\.|Partidas|PS\s*Plus|Trofeo|Gu[íi]a|$))/i);
+  const diffM  = cleanText.match(/Dificultad\s+(\d+(?:\s*\/\s*10)?)/i);
+  const runsM  = cleanText.match(/(?:M[íi]n\.\s*)?Partidas\s+([^\n.]{1,35}?)(?=\s+(?:PS\s*Plus|Trofeo|Gu[íi]a|Datos|$))/i);
+  const plusM  = cleanText.match(/PS\s*Plus\s+(S[íi]|No)/i);
+
+  const trophies = [];
+  const seenNames = new Set();
+
+  const contentAreaMatch = html.match(/<article[\s\S]*?<\/article>/i) || html.match(/<main[\s\S]*?<\/main>/i);
+  const scopeHtml = contentAreaMatch ? contentAreaMatch[0] : html;
+
+  const headingRegex = /<(h[234])[^>]*>([\s\S]*?)<\/\1>([\s\S]*?)(?=<h[234][^>]*>|<\/article>|<\/main>|$)/gi;
+  let m;
+  while ((m = headingRegex.exec(scopeHtml)) !== null) {
+    const rawHeading = stripTags(m[2]);
+    if (!rawHeading || rawHeading.length < 2 || rawHeading.length > 95) continue;
+    if (/^(datos de platino|informaci[óo]n|hoja de ruta|consejos|introducci[óo]n|comentarios|deja un|gu[íi]as similares|compartir|índice|indice|paso \d)/i.test(rawHeading)) {
+      continue;
+    }
+
+    const blockHtml = m[3] || '';
+    const blockText = stripTags(blockHtml);
+    if (!blockText || blockText.length < 8) continue;
+
+    const combinedCheck = `${rawHeading} ${blockHtml.slice(0, 380)}`.toLowerCase();
+    let tier = null;
+    if (/platino|platinum/.test(combinedCheck)) tier = 'platinum';
+    else if (/\boro\b|trofeo[-_ ]oro|gold/.test(combinedCheck)) tier = 'gold';
+    else if (/\bplata\b|trofeo[-_ ]plata|silver/.test(combinedCheck)) tier = 'silver';
+    else if (/\bbronce\b|trofeo[-_ ]bronce|bronze/.test(combinedCheck)) tier = 'bronze';
+
+    const pMatch = blockHtml.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
+    const descText = pMatch ? stripTags(pMatch[1]) : blockText.slice(0, 260);
+    if (!descText || descText.length < 6) continue;
+
+    const imgMatch = blockHtml.match(/<img[^>]+(?:data-src|src)=["'](https?:\/\/[^"']+)["']/i);
+    const hasTrophyCue = Boolean(tier || /trofeo|desbloquea|consigue|completa|derrota|obt[ée]n|colecciona/i.test(blockText));
+    if (!hasTrophyCue) continue;
+
+    const cleanName = rawHeading.replace(/^(trofeo\s+(de\s+)?(platino|oro|plata|bronce)\s*[:\-–]\s*)/i, '').trim();
+    const keyLow = cleanName.toLowerCase();
+    if (!cleanName || seenNames.has(keyLow)) continue;
+    seenNames.add(keyLow);
+
+    trophies.push({
+      id: `psn_${trophies.length + 1}_${slugifyForTrofeosPsn(cleanName).slice(0, 24)}`,
+      name: cleanName,
+      description: descText.slice(0, 320),
+      tier: tier || (trophies.length === 0 ? 'platinum' : 'bronze'),
+      image: imgMatch ? imgMatch[1] : ''
+    });
+    if (trophies.length >= 65) break;
+  }
+
+  return {
+    ok: true,
+    source: 'trofeospsn.com',
+    guideUrl,
+    guideTitle,
+    roadmapEs,
+    platinumData: {
+      hours: hoursM ? hoursM[1].trim() : '',
+      difficulty: diffM ? diffM[1].trim() : '',
+      playthroughs: runsM ? runsM[1].trim() : '',
+      psPlus: plusM ? plusM[1].trim() : ''
+    },
+    counts: {
+      platinum: platCnt ? Number(platCnt[1]) : 1,
+      gold: goldCnt ? Number(goldCnt[1]) : trophies.filter((t) => t.tier === 'gold').length,
+      silver: silvCnt ? Number(silvCnt[1]) : trophies.filter((t) => t.tier === 'silver').length,
+      bronze: bronCnt ? Number(bronCnt[1]) : trophies.filter((t) => t.tier === 'bronze').length
+    },
+    hasExplicitCounts: Boolean(platCnt || goldCnt || silvCnt || bronCnt),
+    trophies
+  };
+}
+
+async function handleTrofeosPsnLookup(gameTitle, corsHeaders) {
+  const uaHeaders = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36',
+    'Accept': 'text/html,application/json;q=0.9,*/*;q=0.8',
+    'Accept-Language': 'es-ES,es;q=0.9'
+  };
+
+  try {
+    const baseSlug = slugifyForTrofeosPsn(gameTitle);
+    const shortSlug = slugifyForTrofeosPsn(gameTitle.split(/[:\-–(]/)[0]);
+    const candidateUrls = [];
+
+    if (baseSlug) candidateUrls.push(`https://trofeospsn.com/guia-platino/${baseSlug}/`);
+    if (shortSlug && shortSlug !== baseSlug) candidateUrls.push(`https://trofeospsn.com/guia-platino/${shortSlug}/`);
+
+    try {
+      const wpSearchUrl = `https://trofeospsn.com/wp-json/wp/v2/search?search=${encodeURIComponent(gameTitle)}&per_page=5`;
+      const sResp = await fetch(wpSearchUrl, { headers: uaHeaders });
+      if (sResp.ok) {
+        const hits = await sResp.json();
+        if (Array.isArray(hits)) {
+          for (const h of hits) {
+            if (h && typeof h.url === 'string' && h.url.includes('trofeospsn.com')) {
+              if (!candidateUrls.includes(h.url)) {
+                if (h.url.includes('/guia-platino/')) candidateUrls.unshift(h.url);
+                else candidateUrls.push(h.url);
+              }
+            }
+          }
+        }
+      }
+    } catch {}
+
+    if (candidateUrls.length <= 2) {
+      try {
+        const htmlSearchResp = await fetch(`https://trofeospsn.com/?s=${encodeURIComponent(gameTitle)}`, { headers: uaHeaders });
+        if (htmlSearchResp.ok) {
+          const sHtml = await htmlSearchResp.text();
+          const linkMatches = sHtml.match(/https:\/\/trofeospsn\.com\/guia-platino\/[a-z0-9\-]+\//gi) || [];
+          for (const lnk of linkMatches.slice(0, 4)) {
+            if (!candidateUrls.includes(lnk)) candidateUrls.push(lnk);
+          }
+        }
+      } catch {}
+    }
+
+    for (const url of candidateUrls.slice(0, 4)) {
+      try {
+        const pageResp = await fetch(url, { headers: uaHeaders, redirect: 'follow' });
+        if (!pageResp.ok) continue;
+        const html = await pageResp.text();
+        if (!html || html.length < 1500 || /p[áa]gina no encontrada|error 404/i.test(stripTags(html.slice(0, 2500)))) {
+          continue;
+        }
+        const parsed = parseTrofeosPsnHtml(html, pageResp.url || url);
+        if (parsed.hasExplicitCounts || parsed.trophies.length > 0 || parsed.roadmapEs) {
+          return jsonResponse(parsed, 200, corsHeaders);
+        }
+      } catch {}
+    }
+
     return jsonResponse({
-      ok: true,
-      savedAt: new Date().toISOString(),
-      hadPreviousBackup: Boolean(existing)
+      ok: false,
+      notFound: true,
+      searchUrl: `https://trofeospsn.com/?s=${encodeURIComponent(gameTitle)}`
+    }, 200, corsHeaders);
+  } catch (err) {
+    return jsonResponse({
+      ok: false,
+      error: String(err),
+      searchUrl: `https://trofeospsn.com/?s=${encodeURIComponent(gameTitle)}`
     }, 200, corsHeaders);
   }
+}
 
-  // DELETE: Vaciar bóveda en la nube (mantiene copia previa salvo ?all=1)
-  if (request.method === 'DELETE') {
-    await env.GAMESLIST_KV.delete(VAULT_PRIMARY_KEY);
-    if (reqUrl.searchParams.get('all') === '1') {
-      await env.GAMESLIST_KV.delete(VAULT_BACKUP_KEY);
-    }
-    return jsonResponse({ ok: true, deleted: true }, 200, corsHeaders);
+async function handleEncryptedVault(request, reqUrl, env, corsHeaders) {
+  if (!env || !env.GAMESLIST_KV) {
+    return jsonResponse({ ok: false, code: 'KV_NOT_BOUND', error: 'Falta vincular GAMESLIST_KV en Bindings.' }, 500, corsHeaders);
+  }
+  if (!env.SYNC_SECRET || String(env.SYNC_SECRET).trim().length < 6) {
+    return jsonResponse({ ok: false, code: 'SECRET_NOT_SET', error: 'Falta SYNC_SECRET en Variables and Secrets.' }, 500, corsHeaders);
+  }
+  const clientToken = request.headers.get('X-Sync-Token') || '';
+  if (!timingSafeEqualStr(clientToken, String(env.SYNC_SECRET).trim())) {
+    return jsonResponse({ ok: false, code: 'INVALID_TOKEN', error: 'SYNC_SECRET incorrecto.' }, 401, corsHeaders);
   }
 
-  return jsonResponse({ ok: false, error: 'Método HTTP no soportado' }, 405, corsHeaders);
+  const targetKey = reqUrl.searchParams.get('backup') === '1' ? VAULT_BACKUP_KEY : VAULT_PRIMARY_KEY;
+  if (request.method === 'GET') {
+    const rawEnvelope = await env.GAMESLIST_KV.get(targetKey);
+    if (!rawEnvelope) return jsonResponse({ ok: true, empty: true, envelope: null }, 200, corsHeaders);
+    return jsonResponse({ ok: true, empty: false, envelope: JSON.parse(rawEnvelope) }, 200, corsHeaders);
+  }
+  if (request.method === 'PUT' || request.method === 'POST') {
+    const bodyText = await request.text();
+    if (!bodyText || bodyText.length > 24 * 1024 * 1024) {
+      return jsonResponse({ ok: false, error: 'Tamaño de bóveda inválido.' }, 413, corsHeaders);
+    }
+    const parsed = JSON.parse(bodyText);
+    if (!parsed || parsed.alg !== 'AES-256-GCM' || !parsed.ct || !parsed.iv || !parsed.salt) {
+      return jsonResponse({ ok: false, error: 'Se requiere paquete cifrado AES-256-GCM.' }, 400, corsHeaders);
+    }
+    const existing = await env.GAMESLIST_KV.get(VAULT_PRIMARY_KEY);
+    if (existing) await env.GAMESLIST_KV.put(VAULT_BACKUP_KEY, existing);
+    await env.GAMESLIST_KV.put(VAULT_PRIMARY_KEY, JSON.stringify({ ...parsed, serverSavedAt: new Date().toISOString() }));
+    return jsonResponse({ ok: true, savedAt: new Date().toISOString(), hadPreviousBackup: Boolean(existing) }, 200, corsHeaders);
+  }
+  if (request.method === 'DELETE') {
+    await env.GAMESLIST_KV.delete(VAULT_PRIMARY_KEY);
+    if (reqUrl.searchParams.get('all') === '1') await env.GAMESLIST_KV.delete(VAULT_BACKUP_KEY);
+    return jsonResponse({ ok: true, deleted: true }, 200, corsHeaders);
+  }
+  return jsonResponse({ ok: false, error: 'Método no soportado' }, 405, corsHeaders);
 }
 
 async function handleHltbSearch(gameTitle, corsHeaders) {
   try {
     const searchTerms = gameTitle.trim().split(/\s+/).filter(Boolean);
     const payload = {
-      searchType: 'games',
-      searchTerms,
-      searchPage: 1,
-      size: 1,
+      searchType: 'games', searchTerms, searchPage: 1, size: 1,
       searchOptions: {
-        games: {
-          userId: 0,
-          platform: '',
-          sortCategory: 'popular',
-          rangeCategory: 'main',
-          rangeTime: { min: null, max: null },
-          gameplay: { perspective: '', flow: '', genre: '', difficulty: '' },
-          rangeYear: { min: '', max: '' },
-          modifier: ''
-        },
-        users: { sortCategory: 'postcount' },
-        lists: { sortCategory: 'follows' },
-        filter: '',
-        sort: 0,
-        randomizer: 0
+        games: { userId: 0, platform: '', sortCategory: 'popular', rangeCategory: 'main', rangeTime: { min: null, max: null }, gameplay: { perspective: '', flow: '', genre: '', difficulty: '' }, rangeYear: { min: '', max: '' }, modifier: '' },
+        users: { sortCategory: 'postcount' }, lists: { sortCategory: 'follows' }, filter: '', sort: 0, randomizer: 0
       },
       useCache: true
     };
-
     let apiPath = '/api/search';
     try {
-      const homeResp = await fetch('https://howlongtobeat.com/', {
-        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
-      });
+      const homeResp = await fetch('https://howlongtobeat.com/', { headers: { 'User-Agent': 'Mozilla/5.0' } });
       const html = await homeResp.text();
       const scriptMatch = html.match(/src="(\/_next\/static\/chunks\/pages\/_app-[^"]+\.js)"/);
       if (scriptMatch) {
-        const jsResp = await fetch(`https://howlongtobeat.com${scriptMatch[1]}`);
-        const jsText = await jsResp.text();
+        const jsText = await (await fetch(`https://howlongtobeat.com${scriptMatch[1]}`)).text();
         const endpointMatch = jsText.match(/fetch\s*\(\s*["'](\/api\/[a-zA-Z0-9_/]+)["']/);
-        if (endpointMatch && endpointMatch[1]) apiPath = endpointMatch[1];
+        if (endpointMatch?.[1]) apiPath = endpointMatch[1];
       }
     } catch {}
-
     const resp = await fetch(`https://howlongtobeat.com${apiPath}`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Origin': 'https://howlongtobeat.com',
-        'Referer': 'https://howlongtobeat.com/',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-      },
+      headers: { 'Content-Type': 'application/json', 'Origin': 'https://howlongtobeat.com', 'Referer': 'https://howlongtobeat.com/', 'User-Agent': 'Mozilla/5.0' },
       body: JSON.stringify(payload)
     });
-
     if (!resp.ok) return jsonResponse({ ok: false, status: resp.status }, 200, corsHeaders);
-    const data = await resp.json();
-    const hit = data && Array.isArray(data.data) && data.data[0];
+    const hit = (await resp.json())?.data?.[0];
     if (!hit) return jsonResponse({ ok: false, notFound: true }, 200, corsHeaders);
-
-    const toHours = (sec) => (sec && sec > 0 ? Math.round((sec / 3600) * 10) / 10 : null);
-    return jsonResponse({
-      ok: true,
-      hltbId: hit.game_id,
-      name: hit.game_name,
-      main: toHours(hit.comp_main),
-      extra: toHours(hit.comp_plus),
-      completionist: toHours(hit.comp_100)
-    }, 200, corsHeaders);
+    const toH = (s) => (s && s > 0 ? Math.round((s / 3600) * 10) / 10 : null);
+    return jsonResponse({ ok: true, hltbId: hit.game_id, name: hit.game_name, main: toH(hit.comp_main), extra: toH(hit.comp_plus), completionist: toH(hit.comp_100) }, 200, corsHeaders);
   } catch (err) {
     return jsonResponse({ ok: false, error: String(err) }, 200, corsHeaders);
   }

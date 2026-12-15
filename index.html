@@ -4058,11 +4058,364 @@
       font-weight: 600;
     }
 
+
+    /* =========================================================================
+       16. MEJORAS MÓVILES v3.7: FICHA FULLSCREEN HERO-SPLIT, DURACIONES UNIFORMES,
+           LONG-PRESS MENU, SCRUBBER A-Z, PULL-TO-SYNC Y SINOPSIS PLEGABLE
+       ========================================================================= */
+    html, body {
+      overflow-x: clip;
+    }
+
+    /* Garantizar barra inferior móvil SIEMPRE visible en data-device="mobile" (incluso en Mi Lista o tablets táctiles) */
+    :root[data-device="mobile"] #mobileBottomNav {
+      position: fixed !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      z-index: 9200 !important;
+      height: calc(var(--mob-nav-h, 64px) + env(safe-area-inset-bottom, 0px)) !important;
+      padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+      background: var(--mpro-glass, rgba(15, 21, 35, 0.95)) !important;
+      backdrop-filter: blur(18px) !important;
+      -webkit-backdrop-filter: blur(18px) !important;
+      border-top: 1px solid var(--border-strong) !important;
+      display: grid !important;
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+      align-items: center !important;
+      box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    /* Contención de anchura en Mi Lista & Descubrir en móvil para que nunca empuje ni oculte la barra inferior */
+    :root[data-device="mobile"] .discover-stage {
+      max-width: 100%;
+      overflow-x: hidden;
+      padding-bottom: 1rem;
+    }
+    :root[data-device="mobile"] .discover-hero-box {
+      padding: 1rem;
+    }
+    :root[data-device="mobile"] .pills-row {
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 0.25rem;
+    }
+    :root[data-device="mobile"] .pills-row::-webkit-scrollbar { display: none; }
+    :root[data-device="mobile"] .pills-row .btn { flex-shrink: 0; }
+
+    /* Portadas 100% IDÉNTICAS en tamaño en Duraciones (Móvil y PC) */
+    .mpro-dur-item {
+      flex: 0 0 86px !important;
+      width: 86px !important;
+      max-width: 86px !important;
+    }
+    .mpro-dur-cover {
+      width: 86px !important;
+      height: 129px !important;
+      min-width: 86px !important;
+      max-width: 86px !important;
+      min-height: 129px !important;
+      max-height: 129px !important;
+      aspect-ratio: 2 / 3 !important;
+      position: relative !important;
+      overflow: hidden !important;
+      border-radius: 10px !important;
+      background: var(--bg-elevated) !important;
+      flex-shrink: 0 !important;
+    }
+    .mpro-dur-cover img,
+    .dur-game-tile img {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      object-position: center top !important;
+      display: block !important;
+    }
+    .dur-game-tile {
+      width: 86px !important;
+      height: 129px !important;
+      min-width: 86px !important;
+      max-width: 86px !important;
+      min-height: 129px !important;
+      max-height: 129px !important;
+    }
+
+    /* FICHA DE JUEGO A PANTALLA COMPLETA REAL EN MÓVIL (100dvh, Hero Split, Cero Huecos, Cero Duplicados) */
+    :root[data-device="mobile"] #gameModal {
+      padding: 0 !important;
+      align-items: stretch !important;
+      z-index: 9550 !important;
+    }
+    :root[data-device="mobile"] #gameModal .modal-card {
+      width: 100vw !important;
+      max-width: 100vw !important;
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      border-radius: 0 !important;
+      border: none !important;
+      margin: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      background: var(--bg-base) !important;
+    }
+    :root[data-device="mobile"] #gameModal .modal-card::before,
+    :root[data-device="mobile"] #gameModal #btnCloseModal {
+      display: none !important;
+    }
+    :root[data-device="mobile"] #modalDynamicRoot {
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+      flex: 1;
+    }
+
+    .mob-ficha-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: calc(0.55rem + env(safe-area-inset-top, 0px)) 0.9rem 0.55rem;
+      background: var(--mpro-glass, rgba(15, 21, 35, 0.92));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .mob-ficha-hero {
+      position: relative;
+      padding: 0.95rem 0.95rem 1rem;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+    }
+    .mob-ficha-hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(18px) brightness(0.32);
+      transform: scale(1.12);
+      pointer-events: none;
+    }
+    .mob-ficha-hero-split {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 108px 1fr;
+      gap: 0.9rem;
+      align-items: start;
+    }
+    .mob-ficha-cover-box {
+      position: relative;
+      width: 108px;
+      height: 162px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+      background: var(--bg-elevated);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .mob-ficha-cover-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .mob-ficha-cover-hint {
+      position: absolute;
+      inset: auto 0 0 0;
+      background: rgba(9, 13, 22, 0.82);
+      color: #e2e8f0;
+      font-size: 0.58rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 0.18rem 0.2rem;
+      letter-spacing: 0.02em;
+    }
+    .mob-ficha-hero-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+    .mob-ficha-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.22;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    :root[data-mob-surface="light"] .mob-ficha-hero-bg {
+      filter: blur(20px) brightness(0.95) opacity(0.25);
+    }
+    :root[data-mob-surface="light"] .mob-ficha-title {
+      color: #0f172a;
+      text-shadow: none;
+    }
+
+    /* Sinopsis Plegable Inteligente (Propuesta 2: Leer más / Leer menos) */
+    .synopsis-clamp-wrap {
+      position: relative;
+    }
+    .synopsis-text-body {
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+    .synopsis-text-body.clamped {
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .synopsis-readmore-btn {
+      margin-top: 0.38rem;
+      background: none;
+      border: none;
+      color: var(--accent-hover);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0.15rem 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    /* Menú Contextual Rápido por Pulsación Larga (Propuesta 1: Long-Press) */
+    .mpro-longpress-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9650;
+      background: rgba(3, 6, 14, 0.76);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .mpro-longpress-overlay.open {
+      display: flex;
+    }
+    .mpro-longpress-sheet {
+      width: 100%;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-strong);
+      border-radius: 22px 22px 0 0;
+      padding: 0.65rem 1rem calc(1.1rem + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      animation: mobSheetUp 0.18s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    /* Índice Alfabético Flotante A-Z en Catálogo Móvil (Propuesta 4) */
+    .mpro-alpha-rail {
+      position: fixed;
+      right: 2px;
+      top: 52%;
+      transform: translateY(-50%);
+      z-index: 75;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0.3rem 0.14rem;
+      border-radius: 999px;
+      background: var(--mpro-glass, rgba(17, 23, 38, 0.78));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border-subtle);
+      user-select: none;
+      touch-action: none;
+    }
+    .mpro-alpha-char {
+      font-size: 0.56rem;
+      font-weight: 800;
+      line-height: 1.26;
+      padding: 0.04rem 0.24rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .mpro-alpha-char.active {
+      color: var(--mpro-accent-hover);
+      transform: scale(1.25);
+    }
+    .mpro-alpha-bubble {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.85);
+      z-index: 9600;
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: var(--mpro-accent, #6366f1);
+      color: #ffffff;
+      font-size: 2rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+    .mpro-alpha-bubble.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Indicador Superior de Pull-to-Sync (Propuesta 6) */
+    .mpro-pull-indicator {
+      position: fixed;
+      top: calc(0.6rem + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translate(-50%, -75px);
+      z-index: 9400;
+      background: var(--bg-surface);
+      border: 1px solid var(--mpro-accent, #6366f1);
+      color: var(--text-primary);
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+    .mpro-pull-indicator.visible {
+      opacity: 1;
+    }
+
   </style>
 </head>
 <body>
   <!-- CONTENEDOR RAÍZ DE LAS 6 ARQUITECTURAS DE DISEÑO -->
   <div id="appRoot"></div>
+
+  <!-- COMPONENTES NATIVOS MÓVILES v3.7: PULL-TO-SYNC, BURBUJA A-Z Y MENÚ LONG-PRESS -->
+  <div id="mproPullIndicator" class="mpro-pull-indicator" aria-hidden="true">☁️ Suelta para sincronizar</div>
+  <div id="mproAlphaBubble" class="mpro-alpha-bubble" aria-hidden="true">A</div>
+  <div id="mproLongPressOverlay" class="mpro-longpress-overlay" role="dialog" aria-modal="true" aria-label="Acciones rápidas del juego">
+    <div id="mproLongPressSheet" class="mpro-longpress-sheet"></div>
+  </div>
 
   <!-- HOJA INFERIOR EXCLUSIVA MÓVIL (FILTROS AVANZADOS Y PERSONALIZACIÓN MOBILE PRO) -->
   <div id="mobileFilterSheetOverlay" class="mpro-sheet-overlay" role="dialog" aria-modal="true" aria-label="Filtros y personalización móvil">
@@ -4342,7 +4695,8 @@
         MOB_ONEHAND: `${STORAGE_PREFIX}mob_onehand`,
         MOB_SPOTLIGHT: `${STORAGE_PREFIX}mob_spotlight`,
         MOB_BADGES: `${STORAGE_PREFIX}mob_badges`,
-        MOB_HAPTIC: `${STORAGE_PREFIX}mob_haptic`
+        MOB_HAPTIC: `${STORAGE_PREFIX}mob_haptic`,
+        MOB_PULLSYNC: `${STORAGE_PREFIX}mob_pullsync`
       };
 
       const OLD_GAMESLIST_ONLY_KEYS = [
@@ -4436,6 +4790,7 @@
       let mobileShowSpotlight = true;  // Estante horizontal En Curso / Favoritos
       let mobileShowBadges = true;     // Mostrar Metacritic / VR / HLTB sobre portadas
       let mobileHaptics = true;        // Micro-vibración táctil
+      let mobilePullToSync = true;     // Gesto tirar hacia abajo para Cloud Sync (configurable)
       let mobileSheetMode = null;      // null | 'filters' | 'appearance'
 
       let mobileFiltersExpanded = false;
@@ -4476,6 +4831,10 @@
       const mobileFilterSheetOverlay = document.getElementById('mobileFilterSheetOverlay');
       const mobileFilterSheetBody = document.getElementById('mobileFilterSheetBody');
       const mobileSettingsInlineMount = document.getElementById('mobileSettingsInlineMount');
+      const mproPullIndicator = document.getElementById('mproPullIndicator');
+      const mproAlphaBubble = document.getElementById('mproAlphaBubble');
+      const mproLongPressOverlay = document.getElementById('mproLongPressOverlay');
+      const mproLongPressSheet = document.getElementById('mproLongPressSheet');
 
       const floatingProgress = document.getElementById('floatingProgress');
       const fpText = document.getElementById('fpText');
@@ -4863,6 +5222,7 @@
         mobileShowSpotlight = localStorage.getItem(STORAGE_KEYS.MOB_SPOTLIGHT) !== '0';
         mobileShowBadges = localStorage.getItem(STORAGE_KEYS.MOB_BADGES) !== '0';
         mobileHaptics = localStorage.getItem(STORAGE_KEYS.MOB_HAPTIC) !== '0';
+        mobilePullToSync = localStorage.getItem(STORAGE_KEYS.MOB_PULLSYNC) !== '0';
 
         syncDeviceEnvironmentAttributes();
 
@@ -5065,6 +5425,7 @@
         localStorage.setItem(STORAGE_KEYS.MOB_SPOTLIGHT, mobileShowSpotlight ? '1' : '0');
         localStorage.setItem(STORAGE_KEYS.MOB_BADGES, mobileShowBadges ? '1' : '0');
         localStorage.setItem(STORAGE_KEYS.MOB_HAPTIC, mobileHaptics ? '1' : '0');
+        localStorage.setItem(STORAGE_KEYS.MOB_PULLSYNC, mobilePullToSync ? '1' : '0');
         syncDeviceEnvironmentAttributes();
       }
 
@@ -5114,6 +5475,10 @@
                 <input type="checkbox" data-mpro-toggle="badges" ${mobileShowBadges ? 'checked' : ''} style="width:18px; height:18px;" />
               </label>
               <label class="mpro-switch-row">
+                <span>☁️ Tirar hacia abajo para sincronizar (Pull-to-Sync)</span>
+                <input type="checkbox" data-mpro-toggle="pullsync" ${mobilePullToSync ? 'checked' : ''} style="width:18px; height:18px;" />
+              </label>
+              <label class="mpro-switch-row">
                 <span>📳 Respuesta háptica táctil</span>
                 <input type="checkbox" data-mpro-toggle="haptic" ${mobileHaptics ? 'checked' : ''} style="width:18px; height:18px;" />
               </label>
@@ -5129,9 +5494,11 @@
 
       function openMobileSheet(mode = 'filters') {
         if (!mobileFilterSheetOverlay || !mobileFilterSheetBody) return;
+        const wasOpen = mobileFilterSheetOverlay.classList.contains('open');
         mobileSheetMode = mode;
         renderMobileSheetContents();
         mobileFilterSheetOverlay.classList.add('open');
+        if (!wasOpen) pushVirtualBackLayer('sheet');
       }
 
       function closeMobileSheet() {
@@ -5153,7 +5520,7 @@
                 <h3 style="font-size:1.02rem; font-weight:800;">🎛️ Tema Móvil Profesional</h3>
                 <p style="font-size:0.74rem; color:var(--text-secondary);">Diseño exclusivo optimizado para tu smartphone</p>
               </div>
-              <button type="button" class="btn btn-sm" data-msheet-close="1">Listo</button>
+              <button type="button" class="btn btn-sm" data-msheet-close="1" aria-label="Cerrar" style="width:34px; height:34px; padding:0; border-radius:50%; font-size:0.95rem;">✕</button>
             </div>
             ${buildMobileAppearanceControlsHtml()}
           `;
@@ -5181,9 +5548,12 @@
 
         mobileFilterSheetBody.innerHTML = `
           <div class="mpro-sheet-handle"></div>
-          <div style="display:flex; align-items:center; justify-content:space-between;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
             <h3 style="font-size:1.02rem; font-weight:800;">🌪️ Filtrar y Ordenar</h3>
-            <button type="button" class="btn btn-sm" data-msheet-reset="1" style="color:var(--danger);">Limpiar todo</button>
+            <div style="display:flex; align-items:center; gap:0.4rem;">
+              <button type="button" class="btn btn-sm" data-msheet-reset="1" style="color:var(--danger);">Limpiar</button>
+              <button type="button" class="btn btn-sm" data-msheet-close="1" aria-label="Cerrar filtros" style="width:34px; height:34px; padding:0; border-radius:50%; font-size:0.95rem;">✕</button>
+            </div>
           </div>
 
           <div style="display:flex; flex-direction:column; gap:0.72rem;">
@@ -5253,11 +5623,13 @@
       }
 
       function toggleMobileDrawer(forceState) {
+        const prev = mobileDrawerOpen;
         mobileDrawerOpen = typeof forceState === 'boolean' ? forceState : !mobileDrawerOpen;
         if (mobileNavDrawer && mobileDrawerBackdrop) {
           mobileNavDrawer.classList.toggle('open', mobileDrawerOpen);
           mobileDrawerBackdrop.classList.toggle('open', mobileDrawerOpen);
         }
+        if (!prev && mobileDrawerOpen) pushVirtualBackLayer('drawer');
       }
 
       function renderMobileChrome(facets) {
@@ -5370,7 +5742,7 @@
       // =========================================================================
       // RENDERIZADOR EXCLUSIVO DESDE CERO PARA MÓVIL: "GAMESLIST MOBILE PRO"
       // =========================================================================
-      function buildMobileProSearchBarHtml(activeFilterCount) {
+      function buildMobileProSearchBarHtml() {
         return `
           <div class="mpro-search-row">
             <div class="mpro-search-capsule">
@@ -5378,10 +5750,6 @@
               <input class="js-global-search" type="search" value="${escapeHtml(searchQuery)}" placeholder="Buscar juego, género, estudio..." autocomplete="off" />
               ${searchQuery ? `<button type="button" class="mpro-search-clear" data-action="clear-search" aria-label="Borrar búsqueda">✕</button>` : ''}
             </div>
-            <button type="button" class="mpro-filter-trigger ${activeFilterCount > 0 ? 'active' : ''}" data-action="open-mobile-filters">
-              <span>🌪️</span>
-              <span>${activeFilterCount > 0 ? activeFilterCount : 'Filtros'}</span>
-            </button>
           </div>
         `;
       }
@@ -5550,7 +5918,7 @@
             cardsCollectionHtml = `
               <div class="mpro-grid-3">
                 ${slice.map((g) => `
-                  <article class="mpro-tile-3" data-open-game="${g._uid}" data-card-uid="${g._uid}">
+                  <article class="mpro-tile-3" data-open-game="${g._uid}" data-card-uid="${g._uid}" data-first-letter="${escapeHtml((g.title || '#').trim().charAt(0).toUpperCase())}">
                     <div class="mpro-tile-3-poster">
                       ${renderCoverImgHtml(g, 'js-card-img')}
                       ${mobileShowBadges && typeof g.metacritic === 'number' ? `<span class="badge-mc ${getMetacriticClass(g.metacritic)}" style="position:absolute; top:0.28rem; right:0.28rem; font-size:0.62rem; padding:0.08rem 0.3rem;">${g.metacritic}</span>` : ''}
@@ -5568,7 +5936,7 @@
                 ${slice.map((g) => {
                   const sub = formatCleanCardSubtitle(g);
                   return `
-                    <article class="mpro-list-row" data-open-game="${g._uid}" data-card-uid="${g._uid}">
+                    <article class="mpro-list-row" data-open-game="${g._uid}" data-card-uid="${g._uid}" data-first-letter="${escapeHtml((g.title || '#').trim().charAt(0).toUpperCase())}">
                       <div class="mpro-list-thumb">
                         ${renderCoverImgHtml(g, 'js-card-img')}
                       </div>
@@ -5601,7 +5969,7 @@
                 ${slice.map((g) => {
                   const sub = formatCleanCardSubtitle(g);
                   return `
-                    <article class="mpro-card" data-open-game="${g._uid}" data-card-uid="${g._uid}">
+                    <article class="mpro-card" data-open-game="${g._uid}" data-card-uid="${g._uid}" data-first-letter="${escapeHtml((g.title || '#').trim().charAt(0).toUpperCase())}">
                       <div class="mpro-card-poster">
                         ${renderCoverImgHtml(g, 'js-card-img')}
                         ${mobileShowBadges ? `
@@ -5709,6 +6077,14 @@
               ${sectionContentHtml}
             </main>
 
+            ${activeSection === 'catalog' && games.length >= 16 && sortBy.startsWith('title-') ? `
+              <nav id="mproAlphaRail" class="mpro-alpha-rail" aria-label="Índice rápido A-Z">
+                ${['#','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'].map((ch) =>
+                  `<span class="mpro-alpha-char" data-alpha-jump="${ch}">${ch}</span>`
+                ).join('')}
+              </nav>
+            ` : ''}
+
             ${mobileOneHand && activeSection !== 'tracker' ? `
               <div class="mpro-onehand-bar">
                 ${buildMobileProSearchBarHtml(activeFilterCount)}
@@ -5805,9 +6181,12 @@
       function switchSection(sec) {
         if (!['catalog', 'durations', 'tracker'].includes(sec)) return;
         closeCustomLayoutMenu();
+        if (isMobileViewportActive && activeSection === 'catalog' && sec !== 'catalog') {
+          pushVirtualBackLayer('section');
+        }
         activeSection = sec;
         localStorage.setItem(STORAGE_KEYS.SECTION, activeSection);
-        renderShell();
+        renderShell(false);
       }
 
       function buildLayoutSelectHtml(extraStyle = '') {
@@ -6034,7 +6413,8 @@
         infiniteObserver = new IntersectionObserver((entries) => {
           if (entries[0]?.isIntersecting) {
             visibleLimit += PAGE_CHUNK;
-            renderShell(true);
+            // IMPORTANTE: false para NO forzar .focus() en el buscador ni abrir el teclado móvil al hacer scroll rápido
+            renderShell(false);
           }
         }, { rootMargin: '320px' });
         infiniteObserver.observe(sentinel);
@@ -6220,7 +6600,7 @@
               </div>
             </div>
 
-            ${buildMultifilterBarHtml(facets, true)}
+            ${isMobileViewportActive ? '' : buildMultifilterBarHtml(facets, true)}
 
             <div class=" pills-row" style="display:flex; gap:0.45rem; flex-wrap:wrap;">
               <button type="button" class="btn btn-sm ${trackerSubTab === 'ALL_TRACKED' ? 'btn-primary' : ''}" data-tracker-tab="ALL_TRACKED">📋 Mi Seguimiento (${counts.ALL_TRACKED})</button>
@@ -6348,12 +6728,12 @@
         setupInfiniteScrollSentinel();
         bindDiscoverAutocompleteIfPresent();
 
-        if (preserveSearchFocus || focusedClass) {
+        if (preserveSearchFocus && focusedClass) {
           const target = focusedClass === 'discoverAutocompleteInput'
             ? document.getElementById('discoverAutocompleteInput')
             : appRoot.querySelector('.js-global-search');
           if (target) {
-            target.focus();
+            target.focus({ preventScroll: true });
             if (caretPos !== null) {
               try { target.setSelectionRange(caretPos, caretPos); } catch {}
             }
@@ -6743,7 +7123,7 @@
                   ${activeGame.telegramUrl ? `<a class="btn btn-telegram" href="${escapeHtml(activeGame.telegramUrl)}" target="_blank" rel="noopener noreferrer">▶ JUGAR / TELEGRAM</a>` : ''}
                   <button class="btn btn-primary" type="button" data-open-game="${activeGame._uid}" data-open-tab="ficha">📋 Ficha Completa</button>
                   <button class="btn" type="button" data-open-game="${activeGame._uid}" data-open-tab="covers">🖼️ Portadas SGDB</button>
-                  <button class="btn btn-psn" type="button" data-open-game="${activeGame._uid}" data-open-tab="trophies">🏆 ${isPlayStationPlatform(activeGame.platform) ? 'Trofeos PSN' : 'Logros'}</button>
+                  <button class="btn btn-psn" type="button" data-open-game="${activeGame._uid}" data-open-tab="trophies">🏆 ${'Trofeos PSN'}</button>
                   <button class="btn" type="button" data-fav-uid="${activeGame._uid}">${activeGame.favorite ? '❤️ Favorito' : '🤍 Favorito'}</button>
                 </div>
 
@@ -7142,7 +7522,7 @@
                 ${focused && activeSection === 'catalog' ? `
                   ${focused.telegramUrl ? `<a class="os-prompt-btn" style="background:#24A1DE; border-color:transparent;" href="${escapeHtml(focused.telegramUrl)}" target="_blank" rel="noopener noreferrer">✕ Iniciar en Telegram</a>` : ''}
                   <button class="os-prompt-btn" type="button" data-open-game="${focused._uid}" data-open-tab="ficha">△ Ficha y HLTB</button>
-                  <button class="os-prompt-btn" type="button" data-open-game="${focused._uid}" data-open-tab="trophies">○ ${isPlayStationPlatform(focused.platform) ? 'Trofeos PSN' : 'Logros'}</button>
+                  <button class="os-prompt-btn" type="button" data-open-game="${focused._uid}" data-open-tab="trophies">○ ${'Trofeos PSN'}</button>
                   <button class="os-prompt-btn" type="button" data-open-game="${focused._uid}" data-open-tab="covers">□ Cambiar Portada</button>
                 ` : ''}
               </div>
@@ -7251,6 +7631,195 @@
         };
       }
 
+
+      // =========================================================================
+      // MOTOR AUTOMÁTICO DE SINOPSIS EN ESPAÑOL Y TROFEOS PLAYSTATION (TROFEOSPSN.COM)
+      // =========================================================================
+      function isLikelyEnglishText(txt) {
+        if (!txt || typeof txt !== 'string' || txt.trim().length < 25) return false;
+        const sample = ` ${txt.slice(0, 650).toLowerCase()} `;
+        const enHits = (sample.match(/\b(the|and|with|from|your|that|this|world|players|game|story|through|into|which|their|will|have|more|explore|experience|take|control|against|battle|must)\b/g) || []).length;
+        const esHits = (sample.match(/\b(el|la|los|las|del|una|para|con|como|juego|mundo|historia|jugadores|donde|sobre|contra|pero|este|esta|sus|más|aventura|través|puede|debe)\b/g) || []).length;
+        const hasSpanishChars = /[áéíóúñ¿¡]/i.test(sample);
+        if (enHits >= 4 && enHits > esHits * 1.6 && !hasSpanishChars) return true;
+        if (enHits >= 7 && enHits > esHits * 1.3) return true;
+        return false;
+      }
+
+      async function fetchSpanishSummaryFromWikipedia(title) {
+        if (!title) return '';
+        try {
+          const searchUrl = `https://es.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(title + ' videojuego')}&utf8=1&format=json&origin=*&srlimit=2`;
+          const sResp = await fetch(searchUrl);
+          if (!sResp.ok) return '';
+          const sJson = await sResp.json();
+          const firstHit = sJson?.query?.search?.[0];
+          if (!firstHit?.title) return '';
+
+          // Verificar que el título del artículo tenga relación razonable con el juego
+          const normQuery = normalizeTitleForSearch(title).toLowerCase();
+          const normHit = normalizeTitleForSearch(firstHit.title).toLowerCase();
+          const firstWord = normQuery.split(' ')[0];
+          if (firstWord && firstWord.length >= 3 && !normHit.includes(firstWord)) return '';
+
+          const sumResp = await fetch(`https://es.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(firstHit.title)}`);
+          if (!sumResp.ok) return '';
+          const sumJson = await sumResp.json();
+          const extract = (sumJson?.extract || '').trim();
+          if (extract.length >= 65 && /videojuego|juego|desarrollado|publicado|consola|lanzado|jugador/i.test(extract)) {
+            return extract;
+          }
+        } catch {}
+        return '';
+      }
+
+      async function translateTextToSpanishAuto(text) {
+        const clean = String(text || '').trim();
+        if (!clean) return '';
+        if (!isLikelyEnglishText(clean)) return clean;
+
+        const workerUrl = getCleanWorkerUrl();
+        // Vía 1: Micro-Proxy Cloudflare Worker v5 (?translate=1)
+        if (workerUrl) {
+          try {
+            const resp = await fetch(`${workerUrl}?translate=1`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ text: clean.slice(0, 4200) })
+            });
+            if (resp.ok) {
+              const data = await resp.json();
+              if (data?.ok && data.translated) return data.translated;
+            }
+          } catch {}
+        }
+
+        // Vía 2: Fallback directo cliente GTX
+        try {
+          const gUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=es&dt=t&q=${encodeURIComponent(clean.slice(0, 3600))}`;
+          const gResp = await fetch(gUrl);
+          if (gResp.ok) {
+            const gData = await gResp.json();
+            const out = Array.isArray(gData?.[0]) ? gData[0].map((s) => s?.[0] || '').join('').trim() : '';
+            if (out) return out;
+          }
+        } catch {}
+
+        return clean;
+      }
+
+      async function resolveSpanishSynopsis(title, rawDescription) {
+        const raw = String(rawDescription || '').trim();
+        if (raw && !isLikelyEnglishText(raw)) {
+          return raw;
+        }
+        if (raw && isLikelyEnglishText(raw)) {
+          const translated = await translateTextToSpanishAuto(raw);
+          if (translated && !isLikelyEnglishText(translated)) return translated;
+        }
+        const wikiEs = await fetchSpanishSummaryFromWikipedia(title);
+        if (wikiEs) return wikiEs;
+        return raw;
+      }
+
+      // Actualización automática silenciosa en segundo plano de todas las sinopsis existentes que estén en inglés
+      let bgSynopsisUpgradeRunning = false;
+      async function ensureGameSynopsisInSpanishNow(game) {
+        if (!game || !game.description || !isLikelyEnglishText(game.description)) return false;
+        const esText = await resolveSpanishSynopsis(game.cleanTitle || game.title, game.description);
+        if (esText && esText !== game.description && !isLikelyEnglishText(esText)) {
+          game.description = esText;
+          game.descLang = 'es';
+          game.updatedAt = Date.now();
+          await persistSingleGame(game, false);
+          return true;
+        }
+        return false;
+      }
+
+      async function autoUpgradeEnglishSynopsesInBackground() {
+        if (bgSynopsisUpgradeRunning) return;
+        const candidates = Object.values(gamesMap).filter((g) => g.description && isLikelyEnglishText(g.description));
+        if (!candidates.length) return;
+
+        bgSynopsisUpgradeRunning = true;
+        let updatedAny = false;
+        for (let i = 0; i < candidates.length; i++) {
+          const g = candidates[i];
+          if (!g.description || !isLikelyEnglishText(g.description)) continue;
+          const changed = await ensureGameSynopsisInSpanishNow(g);
+          if (changed) {
+            updatedAny = true;
+            if (currentModalUid === g._uid && gameModal.classList.contains('open')) {
+              const synNode = modalDynamicRoot.querySelector('.js-live-synopsis-text');
+              if (synNode) synNode.textContent = g.description;
+            }
+          }
+          await sleep(260);
+        }
+        if (updatedAny) syncLocalStorageMirrorOnce();
+        bgSynopsisUpgradeRunning = false;
+      }
+
+      // Consulta de Trofeos PlayStation desde trofeospsn.com (vía Worker v5 o proxy HTML fallback)
+      async function fetchTrofeosPsnData(game) {
+        const cleanTitle = game.cleanTitle || normalizeTitleForSearch(game.title);
+        const workerUrl = getCleanWorkerUrl();
+        const searchFallbackUrl = `https://trofeospsn.com/?s=${encodeURIComponent(cleanTitle)}`;
+
+        if (workerUrl) {
+          try {
+            const resp = await fetch(`${workerUrl}?trofeospsn=${encodeURIComponent(cleanTitle)}`);
+            if (resp.ok) {
+              const data = await resp.json();
+              if (data && data.ok) return data;
+            }
+          } catch {}
+        }
+
+        // Si no hay Worker v5 o no existe guía específica en trofeospsn.com,
+        // convertir/traducir la lista de trofeos de RAWG al formato PlayStation en español
+        const rawgList = await fetchGameAchievementsFromRAWG(game);
+        if (rawgList.length > 0) {
+          // Traducir nombres/descripciones en bloque compacto al español
+          const joined = rawgList.slice(0, 35).map((a) => `${a.name} ||| ${a.description || ''}`).join('\n');
+          const translatedBlock = await translateTextToSpanishAuto(joined);
+          const lines = translatedBlock.split('\n');
+          const mapped = rawgList.slice(0, 35).map((a, idx) => {
+            const parts = (lines[idx] || '').split('|||');
+            return {
+              ...a,
+              name: (parts[0] || a.name).trim(),
+              description: (parts[1] || a.description || '').trim()
+            };
+          });
+
+          return {
+            ok: true,
+            source: 'psn-es',
+            guideUrl: searchFallbackUrl,
+            guideTitle: `Trofeos de ${game.title}`,
+            roadmapEs: '',
+            platinumData: { hours: game.hltb?.completionist ? `${game.hltb.completionist}h` : '', difficulty: '', playthroughs: '', psPlus: '' },
+            counts: {
+              platinum: 1,
+              gold: mapped.filter((t) => t.tier === 'platinum' || t.tier === 'gold').length,
+              silver: mapped.filter((t) => t.tier === 'silver').length,
+              bronze: mapped.filter((t) => t.tier === 'bronze').length
+            },
+            trophies: mapped
+          };
+        }
+
+        return {
+          ok: false,
+          source: 'trofeospsn.com',
+          guideUrl: searchFallbackUrl,
+          counts: { platinum: 1, gold: 0, silver: 0, bronze: 0 },
+          trophies: []
+        };
+      }
+
       async function fetchCompleteMetadataFromRAWG(cleanTitle, rawgKey, knownRawgId = null) {
         if (!rawgKey || (!cleanTitle && !knownRawgId)) return null;
         try {
@@ -7290,7 +7859,7 @@
               officialName = dJson.name || officialName;
               developers = Array.isArray(dJson.developers) ? dJson.developers.map((d) => d.name).filter(Boolean) : [];
               publishers = Array.isArray(dJson.publishers) ? dJson.publishers.map((p) => p.name).filter(Boolean) : [];
-              description = dJson.description_raw || '';
+              description = await resolveSpanishSynopsis(officialName || cleanTitle, dJson.description_raw || '');
               website = dJson.website || '';
               redditUrl = dJson.reddit_url || '';
               achievementsCount = dJson.parent_achievements_count || dJson.achievements_count || 0;
@@ -7595,7 +8164,8 @@
       function gameMissingAnyKeyData(g, hasSgdb, hasRawg, hasWorker) {
         if (!g) return false;
         if (hasSgdb && !g.cover) return true;
-        if (hasRawg && (!g.description || !Array.isArray(g.genres) || g.genres.length === 0 || !g.rawgId)) return true;
+        if (hasRawg && (!g.description || isLikelyEnglishText(g.description) || !Array.isArray(g.genres) || g.genres.length === 0 || !g.rawgId)) return true;
+        if (g.description && isLikelyEnglishText(g.description)) return true;
         if ((hasWorker || hasRawg) && (!g.hltb || (!g.hltb.main && g.hltb.source !== 'manual')) && !g.isUpcoming) return true;
         return false;
       }
@@ -7685,6 +8255,13 @@
             let changed = false;
 
             const needCover = sgdbKey && !rec.cover;
+            if (rec.description && isLikelyEnglishText(rec.description)) {
+              const esDesc = await resolveSpanishSynopsis(cleanTitle, rec.description);
+              if (esDesc && esDesc !== rec.description) {
+                rec.description = esDesc;
+                changed = true;
+              }
+            }
             const needRawg = rawgKey && (!rec.description || !rec.genres?.length || !rec.rawgId);
             const needHltb = (!rec.hltb || !rec.hltb.main) && !rec.isUpcoming;
 
@@ -7718,7 +8295,7 @@
               rec.redditUrl = rec.redditUrl || rawgData.redditUrl || '';
               if (!rec.developers?.length && rawgData.developers?.length) rec.developers = rawgData.developers;
               if (!rec.publishers?.length && rawgData.publishers?.length) rec.publishers = rawgData.publishers;
-              if (!rec.description && rawgData.description) rec.description = rawgData.description;
+              if ((!rec.description || isLikelyEnglishText(rec.description)) && rawgData.description) rec.description = rawgData.description;
               if (!rec.screenshots?.length && rawgData.screenshots?.length) rec.screenshots = rawgData.screenshots;
               rec.backgroundImage = rec.backgroundImage || rawgData.backgroundImage || null;
               if (!rec.cover && rawgData.backgroundImage) {
@@ -8071,10 +8648,13 @@
             showToast('No se encontró la referencia del juego seleccionado.', 'error');
             return;
           }
+          const wasAlreadyOpen = gameModal.classList.contains('open');
           currentModalUid = game._uid;
           activeModalTab = initialTab || 'ficha';
+          synopsisExpandedState = false;
           renderModalContents();
           gameModal.classList.add('open');
+          if (!wasAlreadyOpen) pushVirtualBackLayer('ficha');
           document.body.style.overflow = 'hidden';
         } catch (err) {
           console.error('Error abriendo ficha:', err);
@@ -8102,10 +8682,12 @@
       }
 
       function openSettingsModal() {
+        const wasOpen = settingsModal.classList.contains('open');
         resetModalCardTransform(settingsModal);
         renderMobileSettingsInlineMount();
         settingsModal.classList.add('open');
         document.body.style.overflow = 'hidden';
+        if (!wasOpen) pushVirtualBackLayer('settings');
       }
 
       function closeSettingsModal() {
@@ -8116,19 +8698,28 @@
         }
       }
 
+      let synopsisExpandedState = false;
+
       function renderModalContents(slideDir = '') {
         const game = resolveGame(currentModalUid);
         if (!game) return;
 
-        const isPS = isPlayStationPlatform(game.platform);
-        const backdrop = getBackdropForGame(game);
+        // Si por cualquier motivo esta sinopsis antigua sigue en inglés, traducirla en caliente sin botones
+        if (game.description && isLikelyEnglishText(game.description)) {
+          ensureGameSynopsisInSpanishNow(game).then((changed) => {
+            if (changed && currentModalUid === game._uid && gameModal.classList.contains('open')) {
+              const synEl = modalDynamicRoot.querySelector('.js-live-synopsis-text');
+              if (synEl) synEl.textContent = game.description;
+            }
+          });
+        }
 
+        const backdrop = getBackdropForGame(game);
         const ytQuery = `${encodeURIComponent(game.title)}+${encodeURIComponent(game.platform)}+gameplay`;
         const youtubeUrl = `https://www.youtube.com/results?search_query=${ytQuery}`;
         const hltbUrl = `https://howlongtobeat.com/?q=${encodeURIComponent(game.title)}`;
+        const trofeosPsnSearchUrl = game.trofeosPsnData?.guideUrl || `https://trofeospsn.com/?s=${encodeURIComponent(game.cleanTitle || game.title)}`;
         const psnProfilesUrl = `https://psnprofiles.com/search/games?q=${encodeURIComponent(game.title)}`;
-        const trueTrophiesUrl = `https://www.truetrophies.com/searchresults.aspx?search=${encodeURIComponent(game.title)}`;
-        const retroAchUrl = `https://retroachievements.org/searchresults.php?s=${encodeURIComponent(game.title)}`;
 
         const hltbMain = game.hltb?.main ? `${game.hltb.main} h` : '--';
         const hltbExtra = game.hltb?.extra ? `${game.hltb.extra} h` : '--';
@@ -8139,126 +8730,139 @@
         const navTotal = navList.length;
         const canNavigateSiblings = navTotal > 1 && navIdx !== -1;
 
+        const synopsisText = game.description || 'Sin sinopsis disponible todavía. Pulsa Actualizar / Completar con tus claves configuradas para obtener la descripción en español.';
+        const needsReadMore = synopsisText.length > 210;
+
         modalDynamicRoot.className = slideDir === 'next' ? 'ficha-anim-next' : (slideDir === 'prev' ? 'ficha-anim-prev' : '');
 
-        modalDynamicRoot.innerHTML = `
-          <div class="modal-banner">
-            <img src="${escapeHtml(backdrop)}" alt="" />
-            <div class="modal-banner-fade"></div>
-          </div>
+        if (isMobileViewportActive) {
+          // ===================================================================
+          // DISEÑO DE FICHA MÓVIL A PANTALLA COMPLETA (HERO SPLIT, CERO HUECOS, CERO DUPLICADOS)
+          // ===================================================================
+          modalDynamicRoot.innerHTML = `
+            <!-- Topbar fija de pantalla completa -->
+            <div class="mob-ficha-topbar">
+              <button type="button" id="mobFichaBackBtn" class="btn btn-sm" style="font-weight:800; padding:0.38rem 0.72rem; border-radius:10px;">
+                ← Volver
+              </button>
 
-          <div class="modal-header-strip">
-            <div>
-              <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap; margin-bottom:0.3rem;">
-                <span class="tag tag-platform">${escapeHtml(game.platform)}</span>
-                ${game.isVR ? `<span class="badge-vr">🥽 Realidad Virtual (VR)</span>` : ''}
-                <span class="${game.owned ? 'badge-owned' : 'badge-unowned'}">${game.owned ? '✅ Lo tengo en colección' : '🛒 No lo tengo (Lista de deseos)'}</span>
-                ${game.isUpcoming ? `<span class="badge-upcoming">🚀 Próximo lanzamiento (${escapeHtml(game.released || 'TBA')})</span>` : ''}
-                ${typeof game.metacritic === 'number' ? `<span class="badge-mc ${getMetacriticClass(game.metacritic)}" style="font-size:0.8rem; padding:0.2rem 0.55rem;">Metacritic: ${game.metacritic}</span>` : ''}
-                ${game.rating ? `<span class="tag">⭐ ${game.rating}/5 (${game.ratingsCount || 0})</span>` : ''}
-              </div>
-              <h2 style="font-size:1.45rem; font-weight:800; line-height:1.2;">${escapeHtml(game.title)}</h2>
-            </div>
-
-            <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap;">
               ${canNavigateSiblings ? `
-                <div class="ficha-nav-pill" title="Desliza a izquierda/derecha o usa las flechas para cambiar de juego">
+                <div class="ficha-nav-pill">
                   <button type="button" class="ficha-nav-arrow js-ficha-prev" aria-label="Juego anterior">‹</button>
-                  <span class="ficha-nav-pos">${navIdx + 1}/${navTotal}</span>
+                  <span class="ficha-nav-pos">${navIdx + 1} / ${navTotal}</span>
                   <button type="button" class="ficha-nav-arrow js-ficha-next" aria-label="Siguiente juego">›</button>
                 </div>
-              ` : ''}
-              <button id="modalOwnedBtn" class="btn btn-sm" type="button" title="Alternar posesión">${game.owned ? '✅ Lo tengo' : '🛒 No lo tengo'}</button>
-              <button id="modalVrToggleBtn" class="btn btn-sm" type="button" title="Marcar/Desmarcar como VR">${game.isVR ? '🥽 Es VR' : '📺 Estándar'}</button>
-              <button id="modalFavBtn" class="btn btn-sm" type="button">${game.favorite ? '❤️ Favorito' : '🤍 Favorito'}</button>
-              <select id="modalStatusSelect" class="select" style="width:auto; font-weight:700; padding:0.35rem 0.65rem;">
-                ${Object.entries(STATUS_LABELS).map(([val, lbl]) =>
-                  `<option value="${val}" ${(game.status || 'none') === val ? 'selected' : ''}>${lbl}</option>`
-                ).join('')}
-              </select>
+              ` : '<span style="font-size:0.78rem; font-weight:800; color:var(--text-muted);">Ficha del Juego</span>'}
+
+              <button type="button" id="btnDeleteSingleGame" class="btn btn-danger btn-sm" style="width:36px; height:36px; padding:0; border-radius:10px;" aria-label="Eliminar ficha" title="Eliminar ficha">
+                🗑️
+              </button>
             </div>
-          </div>
 
-          <div class="modal-tabs">
-            <button class="modal-tab-btn ${activeModalTab === 'ficha' ? 'active' : ''}" data-modal-tab="ficha" type="button">📋 Ficha Completa y HLTB</button>
-            <button class="modal-tab-btn ${activeModalTab === 'trophies' ? 'active' : ''}" data-modal-tab="trophies" type="button">🏆 ${isPS ? 'Trofeos PlayStation' : 'Logros'}</button>
-            <button class="modal-tab-btn ${activeModalTab === 'covers' ? 'active' : ''}" data-modal-tab="covers" type="button">🖼️ Elegir Portada (SteamGridDB)</button>
-          </div>
-
-          <!-- PESTAÑA 1: FICHA -->
-          <div class="modal-tab-panel ${activeModalTab === 'ficha' ? 'active' : ''}">
-            <div class="ficha-grid">
-              <div style="display:flex; flex-direction:column; gap:0.7rem;">
-                <div style="position:relative; width:100%; aspect-ratio:2/3; border-radius:10px; overflow:hidden;">
+            <!-- Cabecera Hero Split (Portada a la izquierda + Metadatos clave a la derecha sin huecos vacíos) -->
+            <div class="mob-ficha-hero">
+              <img class="mob-ficha-hero-bg" src="${escapeHtml(backdrop)}" alt="" />
+              <div class="mob-ficha-hero-split">
+                <div class="mob-ficha-cover-box" data-modal-tab="covers" title="Toca para elegir otra portada">
                   ${renderCoverImgHtml(game, 'modal-cover')}
+                  <div class="mob-ficha-cover-hint">🖼️ Portadas</div>
                 </div>
-                <button class="btn btn-sm" type="button" data-modal-tab="covers">🖼️ Cambiar Portada...</button>
 
-                <div style="display:flex; flex-direction:column; gap:0.45rem;">
-                  ${game.telegramUrl
-                    ? `<a class="btn btn-telegram" href="${escapeHtml(game.telegramUrl)}" target="_blank" rel="noopener noreferrer">✈️ Abrir en Telegram</a>`
-                    : `<div style="font-size:0.75rem; color:var(--text-muted); text-align:center; padding:0.45rem; border:1px dashed var(--border-subtle); border-radius:8px;">Sin enlace Telegram (Ficha de seguimiento)</div>`}
-                  <a class="btn btn-youtube" href="${escapeHtml(youtubeUrl)}" target="_blank" rel="noopener noreferrer">▶️ Gameplay en YouTube</a>
-                  <a class="btn btn-hltb" href="${escapeHtml(hltbUrl)}" target="_blank" rel="noopener noreferrer">⏱️ Ver en HowLongToBeat</a>
-                  ${isPS
-                    ? `<a class="btn btn-psn" href="${escapeHtml(psnProfilesUrl)}" target="_blank" rel="noopener noreferrer">🏆 Guía en PSNProfiles</a>`
-                    : `<a class="btn" href="${escapeHtml(retroAchUrl)}" target="_blank" rel="noopener noreferrer">🏅 RetroAchievements</a>`}
-                  ${game.website ? `<a class="btn btn-sm" href="${escapeHtml(game.website)}" target="_blank" rel="noopener noreferrer">🌐 Web Oficial</a>` : ''}
-                  <button id="btnDeleteSingleGame" class="btn btn-danger btn-sm" type="button" style="margin-top:0.35rem;">🗑️ Eliminar esta ficha</button>
+                <div class="mob-ficha-hero-meta">
+                  <div style="display:flex; gap:0.32rem; align-items:center; flex-wrap:wrap;">
+                    <span class="tag tag-platform" style="font-size:0.68rem; padding:0.14rem 0.5rem;">${escapeHtml(game.platform)}</span>
+                    ${typeof game.metacritic === 'number' ? `<span class="badge-mc ${getMetacriticClass(game.metacritic)}">MC ${game.metacritic}</span>` : ''}
+                    ${game.isVR ? `<span class="badge-vr">🥽 VR</span>` : ''}
+                  </div>
+
+                  <h2 class="mob-ficha-title">${escapeHtml(game.title)}</h2>
+
+                  <div style="font-size:0.74rem; color:var(--text-secondary); line-height:1.3;">
+                    ${escapeHtml(game.developers?.[0] || game.publishers?.[0] || (game.released ? `Lanzamiento: ${game.released}` : 'Colección GamesList'))}
+                    ${game.released && game.developers?.[0] ? ` • ${escapeHtml(game.released.slice(0, 4))}` : ''}
+                  </div>
+
+                  <div style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-top:0.1rem;">
+                    <button id="modalOwnedBtn" class="btn btn-sm" type="button" style="font-size:0.7rem; padding:0.24rem 0.52rem; min-height:30px;">
+                      ${game.owned ? '✅ Lo tengo' : '🛒 Deseo'}
+                    </button>
+                    <button id="modalVrToggleBtn" class="btn btn-sm" type="button" style="font-size:0.7rem; padding:0.24rem 0.52rem; min-height:30px;">
+                      ${game.isVR ? '🥽 VR' : '📺 TV'}
+                    </button>
+                  </div>
+
+                  <select id="modalStatusSelect" class="select" style="width:100%; font-weight:700; padding:0.36rem 0.55rem; min-height:34px; margin-top:0.1rem;">
+                    ${Object.entries(STATUS_LABELS).map(([val, lbl]) =>
+                      `<option value="${val}" ${(game.status || 'none') === val ? 'selected' : ''}>${lbl}</option>`
+                    ).join('')}
+                  </select>
                 </div>
               </div>
+            </div>
 
-              <div style="display:flex; flex-direction:column; gap:1.05rem; min-width:0;">
+            <!-- Pestañas limpias -->
+            <div class="modal-tabs" style="top:53px;">
+              <button class="modal-tab-btn ${activeModalTab === 'ficha' ? 'active' : ''}" data-modal-tab="ficha" type="button">📋 Detalles y HLTB</button>
+              <button class="modal-tab-btn ${activeModalTab === 'trophies' ? 'active' : ''}" data-modal-tab="trophies" type="button">🏆 Trofeos PSN</button>
+              <button class="modal-tab-btn ${activeModalTab === 'covers' ? 'active' : ''}" data-modal-tab="covers" type="button">🖼️ Portadas</button>
+            </div>
+
+            <!-- PESTAÑA 1 MÓVIL: DETALLES Y HLTB (Sin botones duplicados de Telegram ni Cambiar Portada) -->
+            <div class="modal-tab-panel ${activeModalTab === 'ficha' ? 'active' : ''}" style="flex:1;">
+              <div style="display:flex; flex-direction:column; gap:0.95rem;">
+                <!-- Duración HLTB -->
                 <div class="hltb-box">
                   <div class="section-subtitle" style="margin-bottom:0;">
-                    <span>⏱️ Duración HowLongToBeat</span>
-                    <div style="display:flex; gap:0.35rem;">
-                      <button id="btnSyncHltbWorker" class="btn btn-sm" type="button">🔄 Auto HLTB</button>
-                      <button id="btnEditHltb" class="btn btn-sm" type="button">✏️ Editar</button>
+                    <span>⏱️ Duración (HowLongToBeat)</span>
+                    <div style="display:flex; gap:0.3rem;">
+                      <button id="btnSyncHltbWorker" class="btn btn-sm" type="button" style="min-height:30px; padding:0.2rem 0.5rem;">🔄 Auto</button>
+                      <button id="btnEditHltb" class="btn btn-sm" type="button" style="min-height:30px; padding:0.2rem 0.5rem;">✏️</button>
                     </div>
                   </div>
                   <div class="hltb-grid">
                     <div class="hltb-stat"><div class="hltb-stat-lbl">Historia</div><div class="hltb-stat-val">${escapeHtml(hltbMain)}</div></div>
-                    <div class="hltb-stat"><div class="hltb-stat-lbl">Historia + Extras</div><div class="hltb-stat-val">${escapeHtml(hltbExtra)}</div></div>
-                    <div class="hltb-stat"><div class="hltb-stat-lbl">Completista 100%</div><div class="hltb-stat-val">${escapeHtml(hltbComp)}</div></div>
+                    <div class="hltb-stat"><div class="hltb-stat-lbl">+ Extras</div><div class="hltb-stat-val">${escapeHtml(hltbExtra)}</div></div>
+                    <div class="hltb-stat"><div class="hltb-stat-lbl">100%</div><div class="hltb-stat-val">${escapeHtml(hltbComp)}</div></div>
                   </div>
-                  <div id="hltbEditRow" style="display:none; margin-top:0.7rem; gap:0.45rem; flex-wrap:wrap;">
-                    <input id="inHltbMain" class="input" type="number" step="0.5" min="0" placeholder="Historia (h)" value="${game.hltb?.main || ''}" style="width:115px;" />
-                    <input id="inHltbExtra" class="input" type="number" step="0.5" min="0" placeholder="Extras (h)" value="${game.hltb?.extra || ''}" style="width:115px;" />
-                    <input id="inHltbComp" class="input" type="number" step="0.5" min="0" placeholder="100% (h)" value="${game.hltb?.completionist || ''}" style="width:115px;" />
+                  <div id="hltbEditRow" style="display:none; margin-top:0.65rem; gap:0.4rem; flex-wrap:wrap;">
+                    <input id="inHltbMain" class="input" type="number" step="0.5" min="0" placeholder="Historia" value="${game.hltb?.main || ''}" style="flex:1; min-width:80px;" />
+                    <input id="inHltbExtra" class="input" type="number" step="0.5" min="0" placeholder="Extras" value="${game.hltb?.extra || ''}" style="flex:1; min-width:80px;" />
+                    <input id="inHltbComp" class="input" type="number" step="0.5" min="0" placeholder="100%" value="${game.hltb?.completionist || ''}" style="flex:1; min-width:80px;" />
                     <button id="btnSaveHltbManual" class="btn btn-primary btn-sm" type="button">Guardar</button>
                   </div>
                 </div>
 
-                <div class="meta-grid">
-                  <div><div class="meta-item-label">Desarrollador</div><div class="meta-item-val">${escapeHtml(game.developers?.length ? game.developers.join(', ') : 'No especificado')}</div></div>
-                  <div><div class="meta-item-label">Editor</div><div class="meta-item-val">${escapeHtml(game.publishers?.length ? game.publishers.join(', ') : 'No especificado')}</div></div>
-                  <div><div class="meta-item-label">Lanzamiento</div><div class="meta-item-val">${escapeHtml(game.released || (game.tba ? 'Por anunciar (TBA)' : 'No especificada'))}</div></div>
-                  <div><div class="meta-item-label">Disponibilidad</div><div class="meta-item-val">${game.owned ? '✅ En mi colección' : '🛒 Pendiente de adquirir'}</div></div>
-                </div>
-
-                <div style="display:flex; flex-wrap:wrap; gap:0.4rem;">
-                  ${(Array.isArray(game.genres) && game.genres.length ? game.genres : ['Videojuego']).map((g) => `<span class="tag">${escapeHtml(g)}</span>`).join('')}
-                  ${(Array.isArray(game.tags) ? game.tags : []).map((t) => `<span class="tag" style="opacity:0.8;">#${escapeHtml(t)}</span>`).join('')}
-                </div>
-
-                <div>
-                  <div class="section-subtitle">Sinopsis</div>
-                  <div class="modal-synopsis">${escapeHtml(game.description || 'Sin sinopsis almacenada. Añade tu clave de RAWG.io en Configuración o usa la pestaña de Portadas para sincronizar metadatos.')}</div>
-                </div>
-
-                <div>
-                  <div class="section-subtitle">
-                    <span>📝 Notas Personales (Edición, Update, DLCs, Enlace...)</span>
-                    <button id="btnSaveUserNotes" class="btn btn-primary btn-sm" type="button">Guardar Nota</button>
+                <!-- Sinopsis Plegable en Español -->
+                <div style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:12px; padding:0.85rem 0.95rem;">
+                  <div class="section-subtitle">📖 Sinopsis</div>
+                  <div class="synopsis-clamp-wrap">
+                    <div id="mobSynopsisBody" class="synopsis-text-body js-live-synopsis-text ${needsReadMore && !synopsisExpandedState ? 'clamped' : ''}">${escapeHtml(synopsisText)}</div>
+                    ${needsReadMore ? `
+                      <button type="button" id="btnToggleSynopsisClamp" class="synopsis-readmore-btn">
+                        ${synopsisExpandedState ? '▲ Leer menos' : '▼ Leer más'}
+                      </button>
+                    ` : ''}
                   </div>
-                  <textarea id="inputUserNotes" class="textarea" placeholder="Apunta versión, DLCs incluidos, impresiones o fecha prevista...">${escapeHtml(game.userNotes || '')}</textarea>
                 </div>
 
+                <!-- Géneros y ficha técnica compacta -->
+                <div style="display:flex; flex-wrap:wrap; gap:0.35rem;">
+                  ${(Array.isArray(game.genres) && game.genres.length ? game.genres : ['Videojuego']).map((g) => `<span class="tag">${escapeHtml(g)}</span>`).join('')}
+                  ${game.isUpcoming ? `<span class="badge-upcoming">🚀 Sale: ${escapeHtml(game.released || 'TBA')}</span>` : ''}
+                </div>
+
+                <div class="meta-grid" style="grid-template-columns:1fr 1fr;">
+                  <div><div class="meta-item-label">Desarrollador</div><div class="meta-item-val">${escapeHtml(game.developers?.length ? game.developers.join(', ') : 'N/D')}</div></div>
+                  <div><div class="meta-item-label">Editor</div><div class="meta-item-val">${escapeHtml(game.publishers?.length ? game.publishers.join(', ') : 'N/D')}</div></div>
+                  <div><div class="meta-item-label">Lanzamiento</div><div class="meta-item-val">${escapeHtml(game.released || (game.tba ? 'TBA' : 'N/D'))}</div></div>
+                  <div><div class="meta-item-label">Valoración</div><div class="meta-item-val">${game.rating ? `⭐ ${game.rating} / 5` : 'N/D'}</div></div>
+                </div>
+
+                <!-- Galería de Capturas -->
                 ${Array.isArray(game.screenshots) && game.screenshots.length ? `
                   <div>
-                    <div class="section-subtitle">Capturas (Clic para ampliar)</div>
-                    <div class="screenshots-grid">
+                    <div class="section-subtitle">🖼️ Capturas (${game.screenshots.length})</div>
+                    <div class="screenshots-grid" style="grid-template-columns:repeat(2, 1fr);">
                       ${game.screenshots.map((url, idx) => `
                         <a class="screenshot-item" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" data-lightbox="${escapeHtml(url)}">
                           <img src="${escapeHtml(url)}" alt="Captura ${idx + 1}" loading="lazy" />
@@ -8267,74 +8871,276 @@
                     </div>
                   </div>
                 ` : ''}
-              </div>
-            </div>
-          </div>
 
-          <!-- PESTAÑA 2: TROFEOS -->
-          <div class="modal-tab-panel ${activeModalTab === 'trophies' ? 'active' : ''}">
-            <div id="trophiesContainer"></div>
-          </div>
+                <!-- Accesos Externos Útiles (Sin repetir Telegram) -->
+                <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:0.45rem;">
+                  <a class="btn btn-youtube btn-sm" href="${escapeHtml(youtubeUrl)}" target="_blank" rel="noopener noreferrer">▶️ Gameplay</a>
+                  <a class="btn btn-hltb btn-sm" href="${escapeHtml(hltbUrl)}" target="_blank" rel="noopener noreferrer">⏱️ HLTB</a>
+                  <a class="btn btn-psn btn-sm" href="${escapeHtml(trofeosPsnSearchUrl)}" target="_blank" rel="noopener noreferrer">🏆 Guía PSN</a>
+                </div>
 
-          <!-- PESTAÑA 3: PORTADAS STEAMGRIDDB -->
-          <div class="modal-tab-panel ${activeModalTab === 'covers' ? 'active' : ''}">
-            <div style="display:flex; flex-direction:column; gap:1rem;">
-              <div class="settings-box">
-                <div class="section-subtitle">🔍 Galería Multi-Portada de SteamGridDB</div>
-                <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                  <input id="inputSgdbSearchQuery" class="input" type="text" value="${escapeHtml(game.cleanTitle || normalizeTitleForSearch(game.title))}" style="flex:1; min-width:200px;" />
-                  <select id="selectSgdbCoverType" class="select" style="width:auto;">
-                    <option value="static600">Verticales 600x900</option>
-                    <option value="animated">Animadas (WebP/APNG)</option>
-                    <option value="all">Todas</option>
-                  </select>
-                  <button id="btnSearchSgdbCovers" class="btn btn-primary" type="button">🖼️ Buscar Portadas</button>
-                </div>
-                <div id="sgdbGamesSelectWrap" style="display:none; margin-top:0.5rem;">
-                  <select id="selectSgdbMatchedGame" class="select"></select>
-                </div>
-                <div id="sgdbCoversStatus" style="font-size:0.82rem; color:var(--text-secondary);">Pulsa "Buscar Portadas" para elegir entre todas las carátulas disponibles.</div>
-                <div id="sgdbCoversGallery" class="sgdb-picker-grid"></div>
-              </div>
-
-              <div class="settings-box">
-                <div class="section-subtitle">🔗 URL Manual de Portada, Enlace Telegram o Re-Sincronización RAWG</div>
-                <div class="field-row">
-                  <input id="inputCustomCoverUrl" class="input" type="url" placeholder="URL de imagen de portada (https://...)" value="${escapeHtml(game.cover || '')}" />
-                  <button id="btnApplyCustomCover" class="btn btn-primary" type="button">Aplicar Portada</button>
-                </div>
-                <div class="field-row">
-                  <input id="inputCustomTelegramUrl" class="input" type="url" placeholder="Enlace opcional de Telegram (https://t.me/...)" value="${escapeHtml(game.telegramUrl || '')}" />
-                  <button id="btnApplyTelegramUrl" class="btn" type="button">Guardar Enlace</button>
-                </div>
-                <div class="field-row">
-                  <input id="inputRematchRawgTitle" class="input" type="text" value="${escapeHtml(game.cleanTitle || normalizeTitleForSearch(game.title))}" placeholder="Nombre exacto en RAWG..." />
-                  <button id="btnRematchRawg" class="btn" type="button">🔄 Re-sincronizar RAWG</button>
+                <!-- Notas Personales -->
+                <div>
+                  <div class="section-subtitle">
+                    <span>📝 Mis Notas</span>
+                    <button id="btnSaveUserNotes" class="btn btn-primary btn-sm" type="button" style="min-height:30px;">Guardar</button>
+                  </div>
+                  <textarea id="inputUserNotes" class="textarea" placeholder="Edición, DLCs incluidos, idioma, apuntes...">${escapeHtml(game.userNotes || '')}</textarea>
                 </div>
               </div>
             </div>
-          </div>
 
-          <!-- BARRA INFERIOR FIJA EN MÓVIL PARA ACCIÓN A UNA MANO + NAVEGACIÓN RÁPIDA -->
-          <div class="mobile-ficha-sticky-cta">
-            ${canNavigateSiblings ? `<button type="button" class="btn js-ficha-prev" style="width:42px; padding:0; font-size:1.15rem;" aria-label="Juego anterior">‹</button>` : ''}
-            ${game.telegramUrl
-              ? `<a class="btn btn-telegram" style="flex:1; font-weight:800;" href="${escapeHtml(game.telegramUrl)}" target="_blank" rel="noopener noreferrer">✈️ Abrir en Telegram</a>`
-              : `<button type="button" id="mobStickyOwnedBtn" class="btn btn-primary" style="flex:1; font-weight:800;">${game.owned ? '✅ En mi colección' : '🛒 Marcar que lo tengo'}</button>`}
-            <button type="button" id="mobStickyFavBtn" class="btn" style="width:42px; padding:0; font-size:1.08rem;" aria-label="Favorito">${game.favorite ? '❤️' : '🤍'}</button>
-            ${canNavigateSiblings ? `<button type="button" class="btn js-ficha-next" style="width:42px; padding:0; font-size:1.15rem;" aria-label="Siguiente juego">›</button>` : ''}
-          </div>
-        `;
+            <!-- PESTAÑA 2 MÓVIL: TROFEOS PLAYSTATION (TROFEOSPSN.COM) -->
+            <div class="modal-tab-panel ${activeModalTab === 'trophies' ? 'active' : ''}" style="flex:1;">
+              <div id="trophiesContainer"></div>
+            </div>
 
-        // Eventos internos del modal
+            <!-- PESTAÑA 3 MÓVIL: PORTADAS STEAMGRIDDB -->
+            <div class="modal-tab-panel ${activeModalTab === 'covers' ? 'active' : ''}" style="flex:1;">
+              <div style="display:flex; flex-direction:column; gap:0.95rem;">
+                <div class="settings-box">
+                  <div class="section-subtitle">🔍 Galería de Portadas (SteamGridDB)</div>
+                  <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                    <input id="inputSgdbSearchQuery" class="input" type="text" value="${escapeHtml(game.cleanTitle || normalizeTitleForSearch(game.title))}" style="flex:1; min-width:170px;" />
+                    <select id="selectSgdbCoverType" class="select" style="width:auto;">
+                      <option value="static600">600x900</option>
+                      <option value="animated">Animadas</option>
+                      <option value="all">Todas</option>
+                    </select>
+                    <button id="btnSearchSgdbCovers" class="btn btn-primary" type="button">Buscar</button>
+                  </div>
+                  <div id="sgdbGamesSelectWrap" style="display:none; margin-top:0.45rem;">
+                    <select id="selectSgdbMatchedGame" class="select"></select>
+                  </div>
+                  <div id="sgdbCoversStatus" style="font-size:0.8rem; color:var(--text-secondary);">Toca una carátula para aplicarla al instante.</div>
+                  <div id="sgdbCoversGallery" class="sgdb-picker-grid" style="grid-template-columns:repeat(3, 1fr); gap:0.55rem;"></div>
+                </div>
+
+                <div class="settings-box">
+                  <div class="section-subtitle">🔗 URL Manual o Re-sincronizar Datos</div>
+                  <div class="field-row">
+                    <input id="inputCustomCoverUrl" class="input" type="url" placeholder="URL de portada (https://...)" value="${escapeHtml(game.cover || '')}" />
+                    <button id="btnApplyCustomCover" class="btn btn-primary" type="button">Aplicar</button>
+                  </div>
+                  <div class="field-row">
+                    <input id="inputCustomTelegramUrl" class="input" type="url" placeholder="Enlace Telegram (https://t.me/...)" value="${escapeHtml(game.telegramUrl || '')}" />
+                    <button id="btnApplyTelegramUrl" class="btn" type="button">Guardar</button>
+                  </div>
+                  <div class="field-row">
+                    <input id="inputRematchRawgTitle" class="input" type="text" value="${escapeHtml(game.cleanTitle || normalizeTitleForSearch(game.title))}" placeholder="Nombre exacto del juego..." />
+                    <button id="btnRematchRawg" class="btn" type="button">🔄 Datos</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ÚNICA BARRA INFERIOR DE ACCIÓN PRINCIPAL EN MÓVIL -->
+            <div class="mobile-ficha-sticky-cta">
+              ${canNavigateSiblings ? `<button type="button" class="btn js-ficha-prev" style="width:42px; padding:0; font-size:1.15rem;" aria-label="Juego anterior">‹</button>` : ''}
+              ${game.telegramUrl
+                ? `<a class="btn btn-telegram" style="flex:1; font-weight:800;" href="${escapeHtml(game.telegramUrl)}" target="_blank" rel="noopener noreferrer">✈️ Abrir en Telegram</a>`
+                : `<button type="button" id="mobStickyOwnedBtn" class="btn btn-primary" style="flex:1; font-weight:800;">${game.owned ? '✅ En mi colección' : '🛒 Marcar que lo tengo'}</button>`}
+              <button type="button" id="mobStickyFavBtn" class="btn" style="width:42px; padding:0; font-size:1.08rem;" aria-label="Favorito">${game.favorite ? '❤️' : '🤍'}</button>
+              ${canNavigateSiblings ? `<button type="button" class="btn js-ficha-next" style="width:42px; padding:0; font-size:1.15rem;" aria-label="Siguiente juego">›</button>` : ''}
+            </div>
+          `;
+        } else {
+          // ===================================================================
+          // DISEÑO DE FICHA EN ESCRITORIO (PC) CON TROFEOS PLAYSTATION Y SINOPSIS ES
+          // ===================================================================
+          modalDynamicRoot.innerHTML = `
+            <div class="modal-banner">
+              <img src="${escapeHtml(backdrop)}" alt="" />
+              <div class="modal-banner-fade"></div>
+            </div>
+
+            <div class="modal-header-strip">
+              <div>
+                <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap; margin-bottom:0.3rem;">
+                  <span class="tag tag-platform">${escapeHtml(game.platform)}</span>
+                  ${game.isVR ? `<span class="badge-vr">🥽 Realidad Virtual (VR)</span>` : ''}
+                  <span class="${game.owned ? 'badge-owned' : 'badge-unowned'}">${game.owned ? '✅ Lo tengo en colección' : '🛒 No lo tengo (Lista de deseos)'}</span>
+                  ${game.isUpcoming ? `<span class="badge-upcoming">🚀 Próximo lanzamiento (${escapeHtml(game.released || 'TBA')})</span>` : ''}
+                  ${typeof game.metacritic === 'number' ? `<span class="badge-mc ${getMetacriticClass(game.metacritic)}" style="font-size:0.8rem; padding:0.2rem 0.55rem;">Metacritic: ${game.metacritic}</span>` : ''}
+                  ${game.rating ? `<span class="tag">⭐ ${game.rating}/5 (${game.ratingsCount || 0})</span>` : ''}
+                </div>
+                <h2 style="font-size:1.45rem; font-weight:800; line-height:1.2;">${escapeHtml(game.title)}</h2>
+              </div>
+
+              <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap;">
+                ${canNavigateSiblings ? `
+                  <div class="ficha-nav-pill" title="Usa las flechas para cambiar de juego">
+                    <button type="button" class="ficha-nav-arrow js-ficha-prev" aria-label="Juego anterior">‹</button>
+                    <span class="ficha-nav-pos">${navIdx + 1}/${navTotal}</span>
+                    <button type="button" class="ficha-nav-arrow js-ficha-next" aria-label="Siguiente juego">›</button>
+                  </div>
+                ` : ''}
+                <button id="modalOwnedBtn" class="btn btn-sm" type="button">${game.owned ? '✅ Lo tengo' : '🛒 No lo tengo'}</button>
+                <button id="modalVrToggleBtn" class="btn btn-sm" type="button">${game.isVR ? '🥽 Es VR' : '📺 Estándar'}</button>
+                <button id="modalFavBtn" class="btn btn-sm" type="button">${game.favorite ? '❤️ Favorito' : '🤍 Favorito'}</button>
+                <select id="modalStatusSelect" class="select" style="width:auto; font-weight:700; padding:0.35rem 0.65rem;">
+                  ${Object.entries(STATUS_LABELS).map(([val, lbl]) =>
+                    `<option value="${val}" ${(game.status || 'none') === val ? 'selected' : ''}>${lbl}</option>`
+                  ).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="modal-tabs">
+              <button class="modal-tab-btn ${activeModalTab === 'ficha' ? 'active' : ''}" data-modal-tab="ficha" type="button">📋 Ficha Completa y HLTB</button>
+              <button class="modal-tab-btn ${activeModalTab === 'trophies' ? 'active' : ''}" data-modal-tab="trophies" type="button">🏆 Trofeos PlayStation (TrofeosPSN)</button>
+              <button class="modal-tab-btn ${activeModalTab === 'covers' ? 'active' : ''}" data-modal-tab="covers" type="button">🖼️ Elegir Portada (SteamGridDB)</button>
+            </div>
+
+            <div class="modal-tab-panel ${activeModalTab === 'ficha' ? 'active' : ''}">
+              <div class="ficha-grid">
+                <div style="display:flex; flex-direction:column; gap:0.7rem;">
+                  <div style="position:relative; width:100%; aspect-ratio:2/3; border-radius:10px; overflow:hidden; cursor:pointer;" data-modal-tab="covers" title="Cambiar portada">
+                    ${renderCoverImgHtml(game, 'modal-cover')}
+                  </div>
+
+                  <div style="display:flex; flex-direction:column; gap:0.45rem;">
+                    ${game.telegramUrl
+                      ? `<a class="btn btn-telegram" href="${escapeHtml(game.telegramUrl)}" target="_blank" rel="noopener noreferrer">✈️ Abrir en Telegram</a>`
+                      : `<div style="font-size:0.75rem; color:var(--text-muted); text-align:center; padding:0.45rem; border:1px dashed var(--border-subtle); border-radius:8px;">Sin enlace Telegram</div>`}
+                    <a class="btn btn-youtube" href="${escapeHtml(youtubeUrl)}" target="_blank" rel="noopener noreferrer">▶️ Gameplay en YouTube</a>
+                    <a class="btn btn-hltb" href="${escapeHtml(hltbUrl)}" target="_blank" rel="noopener noreferrer">⏱️ Ver en HowLongToBeat</a>
+                    <a class="btn btn-psn" href="${escapeHtml(trofeosPsnSearchUrl)}" target="_blank" rel="noopener noreferrer">🏆 Guía en TrofeosPSN.com</a>
+                    ${game.website ? `<a class="btn btn-sm" href="${escapeHtml(game.website)}" target="_blank" rel="noopener noreferrer">🌐 Web Oficial</a>` : ''}
+                    <button id="btnDeleteSingleGame" class="btn btn-danger btn-sm" type="button" style="margin-top:0.35rem;">🗑️ Eliminar esta ficha</button>
+                  </div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:1.05rem; min-width:0;">
+                  <div class="hltb-box">
+                    <div class="section-subtitle" style="margin-bottom:0;">
+                      <span>⏱️ Duración HowLongToBeat</span>
+                      <div style="display:flex; gap:0.35rem;">
+                        <button id="btnSyncHltbWorker" class="btn btn-sm" type="button">🔄 Auto HLTB</button>
+                        <button id="btnEditHltb" class="btn btn-sm" type="button">✏️ Editar</button>
+                      </div>
+                    </div>
+                    <div class="hltb-grid">
+                      <div class="hltb-stat"><div class="hltb-stat-lbl">Historia</div><div class="hltb-stat-val">${escapeHtml(hltbMain)}</div></div>
+                      <div class="hltb-stat"><div class="hltb-stat-lbl">Historia + Extras</div><div class="hltb-stat-val">${escapeHtml(hltbExtra)}</div></div>
+                      <div class="hltb-stat"><div class="hltb-stat-lbl">Completista 100%</div><div class="hltb-stat-val">${escapeHtml(hltbComp)}</div></div>
+                    </div>
+                    <div id="hltbEditRow" style="display:none; margin-top:0.7rem; gap:0.45rem; flex-wrap:wrap;">
+                      <input id="inHltbMain" class="input" type="number" step="0.5" min="0" placeholder="Historia (h)" value="${game.hltb?.main || ''}" style="width:115px;" />
+                      <input id="inHltbExtra" class="input" type="number" step="0.5" min="0" placeholder="Extras (h)" value="${game.hltb?.extra || ''}" style="width:115px;" />
+                      <input id="inHltbComp" class="input" type="number" step="0.5" min="0" placeholder="100% (h)" value="${game.hltb?.completionist || ''}" style="width:115px;" />
+                      <button id="btnSaveHltbManual" class="btn btn-primary btn-sm" type="button">Guardar</button>
+                    </div>
+                  </div>
+
+                  <div class="meta-grid">
+                    <div><div class="meta-item-label">Desarrollador</div><div class="meta-item-val">${escapeHtml(game.developers?.length ? game.developers.join(', ') : 'No especificado')}</div></div>
+                    <div><div class="meta-item-label">Editor</div><div class="meta-item-val">${escapeHtml(game.publishers?.length ? game.publishers.join(', ') : 'No especificado')}</div></div>
+                    <div><div class="meta-item-label">Lanzamiento</div><div class="meta-item-val">${escapeHtml(game.released || (game.tba ? 'Por anunciar (TBA)' : 'No especificada'))}</div></div>
+                    <div><div class="meta-item-label">Disponibilidad</div><div class="meta-item-val">${game.owned ? '✅ En mi colección' : '🛒 Pendiente de adquirir'}</div></div>
+                  </div>
+
+                  <div style="display:flex; flex-wrap:wrap; gap:0.4rem;">
+                    ${(Array.isArray(game.genres) && game.genres.length ? game.genres : ['Videojuego']).map((g) => `<span class="tag">${escapeHtml(g)}</span>`).join('')}
+                    ${(Array.isArray(game.tags) ? game.tags : []).map((t) => `<span class="tag" style="opacity:0.8;">#${escapeHtml(t)}</span>`).join('')}
+                  </div>
+
+                  <div>
+                    <div class="section-subtitle">Sinopsis</div>
+                    <div class="modal-synopsis js-live-synopsis-text">${escapeHtml(synopsisText)}</div>
+                  </div>
+
+                  <div>
+                    <div class="section-subtitle">
+                      <span>📝 Notas Personales</span>
+                      <button id="btnSaveUserNotes" class="btn btn-primary btn-sm" type="button">Guardar Nota</button>
+                    </div>
+                    <textarea id="inputUserNotes" class="textarea" placeholder="Apunta versión, DLCs incluidos, impresiones o fecha prevista...">${escapeHtml(game.userNotes || '')}</textarea>
+                  </div>
+
+                  ${Array.isArray(game.screenshots) && game.screenshots.length ? `
+                    <div>
+                      <div class="section-subtitle">Capturas (Clic para ampliar)</div>
+                      <div class="screenshots-grid">
+                        ${game.screenshots.map((url, idx) => `
+                          <a class="screenshot-item" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" data-lightbox="${escapeHtml(url)}">
+                            <img src="${escapeHtml(url)}" alt="Captura ${idx + 1}" loading="lazy" />
+                          </a>
+                        `).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+
+            <div class="modal-tab-panel ${activeModalTab === 'trophies' ? 'active' : ''}">
+              <div id="trophiesContainer"></div>
+            </div>
+
+            <div class="modal-tab-panel ${activeModalTab === 'covers' ? 'active' : ''}">
+              <div style="display:flex; flex-direction:column; gap:1rem;">
+                <div class="settings-box">
+                  <div class="section-subtitle">🔍 Galería Multi-Portada de SteamGridDB</div>
+                  <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                    <input id="inputSgdbSearchQuery" class="input" type="text" value="${escapeHtml(game.cleanTitle || normalizeTitleForSearch(game.title))}" style="flex:1; min-width:200px;" />
+                    <select id="selectSgdbCoverType" class="select" style="width:auto;">
+                      <option value="static600">Verticales 600x900</option>
+                      <option value="animated">Animadas (WebP/APNG)</option>
+                      <option value="all">Todas</option>
+                    </select>
+                    <button id="btnSearchSgdbCovers" class="btn btn-primary" type="button">🖼️ Buscar Portadas</button>
+                  </div>
+                  <div id="sgdbGamesSelectWrap" style="display:none; margin-top:0.5rem;">
+                    <select id="selectSgdbMatchedGame" class="select"></select>
+                  </div>
+                  <div id="sgdbCoversStatus" style="font-size:0.82rem; color:var(--text-secondary);">Pulsa "Buscar Portadas" para elegir entre todas las carátulas disponibles.</div>
+                  <div id="sgdbCoversGallery" class="sgdb-picker-grid"></div>
+                </div>
+
+                <div class="settings-box">
+                  <div class="section-subtitle">🔗 URL Manual de Portada, Enlace Telegram o Re-Sincronización RAWG</div>
+                  <div class="field-row">
+                    <input id="inputCustomCoverUrl" class="input" type="url" placeholder="URL de imagen de portada (https://...)" value="${escapeHtml(game.cover || '')}" />
+                    <button id="btnApplyCustomCover" class="btn btn-primary" type="button">Aplicar Portada</button>
+                  </div>
+                  <div class="field-row">
+                    <input id="inputCustomTelegramUrl" class="input" type="url" placeholder="Enlace opcional de Telegram (https://t.me/...)" value="${escapeHtml(game.telegramUrl || '')}" />
+                    <button id="btnApplyTelegramUrl" class="btn" type="button">Guardar Enlace</button>
+                  </div>
+                  <div class="field-row">
+                    <input id="inputRematchRawgTitle" class="input" type="text" value="${escapeHtml(game.cleanTitle || normalizeTitleForSearch(game.title))}" placeholder="Nombre exacto en RAWG..." />
+                    <button id="btnRematchRawg" class="btn" type="button">🔄 Re-sincronizar RAWG</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // Eventos internos del modal (compartidos por Móvil y PC)
+        modalDynamicRoot.querySelector('#mobFichaBackBtn')?.addEventListener('click', () => {
+          closeGameModal();
+        });
+
+        modalDynamicRoot.querySelector('#btnToggleSynopsisClamp')?.addEventListener('click', () => {
+          synopsisExpandedState = !synopsisExpandedState;
+          const bodyEl = modalDynamicRoot.querySelector('#mobSynopsisBody');
+          const btnEl = modalDynamicRoot.querySelector('#btnToggleSynopsisClamp');
+          if (bodyEl && btnEl) {
+            bodyEl.classList.toggle('clamped', !synopsisExpandedState);
+            btnEl.textContent = synopsisExpandedState ? '▲ Leer menos' : '▼ Leer más';
+          }
+        });
+
         modalDynamicRoot.querySelectorAll('.js-ficha-prev').forEach((b) => {
-          b.addEventListener('click', () => navigateModalRelative(-1));
+          b.addEventListener('click', () => { synopsisExpandedState = false; navigateModalRelative(-1); });
         });
         modalDynamicRoot.querySelectorAll('.js-ficha-next').forEach((b) => {
-          b.addEventListener('click', () => navigateModalRelative(1));
+          b.addEventListener('click', () => { synopsisExpandedState = false; navigateModalRelative(1); });
         });
 
-        modalDynamicRoot.querySelector('#modalOwnedBtn').addEventListener('click', async () => {
+        modalDynamicRoot.querySelector('#modalOwnedBtn')?.addEventListener('click', async () => {
           game.owned = !game.owned;
           game.updatedAt = Date.now();
           await persistSingleGame(game);
@@ -8343,7 +9149,7 @@
           showToast(game.owned ? 'Marcado como: ✅ Lo tengo' : 'Marcado como: 🛒 No lo tengo', 'success');
         });
 
-        modalDynamicRoot.querySelector('#modalVrToggleBtn').addEventListener('click', async () => {
+        modalDynamicRoot.querySelector('#modalVrToggleBtn')?.addEventListener('click', async () => {
           game.isVR = !game.isVR;
           game.updatedAt = Date.now();
           await persistSingleGame(game);
@@ -8369,7 +9175,7 @@
           renderShell();
         });
 
-        modalDynamicRoot.querySelector('#modalFavBtn').addEventListener('click', async () => {
+        modalDynamicRoot.querySelector('#modalFavBtn')?.addEventListener('click', async () => {
           game.favorite = !game.favorite;
           game.updatedAt = Date.now();
           await persistSingleGame(game);
@@ -8377,7 +9183,7 @@
           renderShell();
         });
 
-        modalDynamicRoot.querySelector('#modalStatusSelect').addEventListener('change', async (e) => {
+        modalDynamicRoot.querySelector('#modalStatusSelect')?.addEventListener('change', async (e) => {
           game.status = e.target.value;
           game.updatedAt = Date.now();
           await persistSingleGame(game);
@@ -8467,76 +9273,116 @@
         });
 
         if (activeModalTab === 'trophies') {
-          renderTrophiesTab(game, psnProfilesUrl, trueTrophiesUrl);
+          renderTrophiesTab(game, psnProfilesUrl);
         } else if (activeModalTab === 'covers') {
           initSteamGridDBPickerTab(game);
         }
       }
 
-      async function renderTrophiesTab(game, psnProfilesUrl, trueTrophiesUrl) {
+      // PESTAÑA DE TROFEOS PLAYSTATION CON DATOS EN ESPAÑOL DESDE TROFEOSPSN.COM
+      async function renderTrophiesTab(game, psnProfilesUrl) {
         const container = modalDynamicRoot.querySelector('#trophiesContainer');
         if (!container) return;
-        const isPS = isPlayStationPlatform(game.platform);
 
-        if (!Array.isArray(game.achievementsList) && game.rawgId && localStorage.getItem(STORAGE_KEYS.RAWG)) {
-          container.innerHTML = `<div style="padding:2rem; text-align:center; color:var(--text-secondary);">⏳ Descargando lista de ${isPS ? 'trofeos' : 'logros'}...</div>`;
-          game.achievementsList = await fetchGameAchievementsFromRAWG(game);
+        if (!game.trofeosPsnData || (!game.trofeosPsnData.trophies?.length && !game.trofeosPsnData.checkedAt)) {
+          container.innerHTML = `<div style="padding:2rem 1rem; text-align:center; color:var(--text-secondary);">⏳ Consultando guía de Trofeos PlayStation en <strong>trofeospsn.com</strong>...</div>`;
+          const psnData = await fetchTrofeosPsnData(game);
+          game.trofeosPsnData = { ...psnData, checkedAt: Date.now() };
           await persistSingleGame(game);
         }
 
-        const list = Array.isArray(game.achievementsList) ? game.achievementsList : [];
+        const psn = game.trofeosPsnData || {};
+        const list = Array.isArray(psn.trophies) ? psn.trophies : [];
         const unlocked = new Set(game.unlockedTrophies || []);
-        const counts = { gold: 0, silver: 0, bronze: 0 };
-        list.forEach((a) => {
-          if (a.tier === 'platinum' || a.tier === 'gold') counts.gold++;
-          else if (a.tier === 'silver') counts.silver++;
-          else counts.bronze++;
-        });
+        const counts = psn.counts || {
+          platinum: 1,
+          gold: list.filter((a) => a.tier === 'gold' || a.tier === 'platinum').length,
+          silver: list.filter((a) => a.tier === 'silver').length,
+          bronze: list.filter((a) => a.tier === 'bronze').length
+        };
+        const platInfo = psn.platinumData || {};
+        const guideUrl = psn.guideUrl || `https://trofeospsn.com/?s=${encodeURIComponent(game.cleanTitle || game.title)}`;
+
         const unlCount = list.filter((a) => unlocked.has(a.id)).length;
+        const totalRef = list.length || (counts.gold + counts.silver + counts.bronze) || game.achievementsCount || 0;
         const pct = list.length ? Math.round((unlCount / list.length) * 100) : (game.status === 'platinum' ? 100 : 0);
+
+        const tierBadgeLabel = (tier) => {
+          if (tier === 'platinum') return '💎 Platino';
+          if (tier === 'gold') return '🥇 Oro';
+          if (tier === 'silver') return '🥈 Plata';
+          return '🥉 Bronce';
+        };
 
         container.innerHTML = `
           <div class="trophy-cabinet">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.7rem;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.65rem;">
               <div>
-                <h3 style="font-size:1.05rem; font-weight:800;">${isPS ? '🏆 Vitrina de Trofeos PlayStation' : '🏅 Logros del Juego'}</h3>
-                <p style="font-size:0.8rem; color:var(--text-secondary);">Progreso local: ${unlCount} / ${list.length || game.achievementsCount || 0} (${pct}%)</p>
+                <h3 style="font-size:1.04rem; font-weight:800;">🏆 Trofeos PlayStation Network</h3>
+                <p style="font-size:0.78rem; color:var(--text-secondary); margin-top:0.1rem;">
+                  Fuente: <strong>trofeospsn.com</strong> • Progreso: ${unlCount} / ${totalRef} (${pct}%)
+                </p>
               </div>
-              <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
-                ${isPS ? `
-                  <a class="btn btn-psn btn-sm" href="${escapeHtml(psnProfilesUrl)}" target="_blank" rel="noopener noreferrer">PSNProfiles ↗</a>
-                  <a class="btn btn-sm" href="${escapeHtml(trueTrophiesUrl)}" target="_blank" rel="noopener noreferrer">TrueTrophies ↗</a>
-                ` : ''}
-                <button id="btnMarkPlatinum" class="btn btn-primary btn-sm" type="button">${game.status === 'platinum' ? '💎 Platino Activo' : '💎 Marcar 100% / Platino'}</button>
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                <a class="btn btn-psn btn-sm" href="${escapeHtml(guideUrl)}" target="_blank" rel="noopener noreferrer">📖 Guía TrofeosPSN ↗</a>
+                <button id="btnRefreshTrofeosPsn" class="btn btn-sm" type="button" title="Volver a consultar trofeospsn.com">🔄</button>
+                <button id="btnMarkPlatinum" class="btn btn-primary btn-sm" type="button">${game.status === 'platinum' ? '💎 Platino Conseguido' : '💎 Marcar Platino'}</button>
               </div>
             </div>
-            <div class="fp-track" style="margin-top:0.75rem; height:9px;"><div class="fp-fill" style="width:${pct}%;"></div></div>
-            ${isPS ? `
-              <div class="trophy-counts-row">
-                <div class="trophy-pill-box"><span>💎</span><div><div class="meta-item-label">Platino</div><div class="meta-item-val">${game.status === 'platinum' ? '1/1' : '0/1'}</div></div></div>
-                <div class="trophy-pill-box"><span>🥇</span><div><div class="meta-item-label">Oro</div><div class="meta-item-val">${counts.gold}</div></div></div>
-                <div class="trophy-pill-box"><span>🥈</span><div><div class="meta-item-label">Plata</div><div class="meta-item-val">${counts.silver}</div></div></div>
-                <div class="trophy-pill-box"><span>🥉</span><div><div class="meta-item-label">Bronce</div><div class="meta-item-val">${counts.bronze}</div></div></div>
+
+            ${(platInfo.difficulty || platInfo.hours || platInfo.playthroughs || platInfo.psPlus) ? `
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(105px, 1fr)); gap:0.45rem; margin-top:0.75rem; padding:0.6rem; border-radius:10px; background:rgba(0,0,0,0.22);">
+                ${platInfo.difficulty ? `<div><div class="meta-item-label">Dificultad</div><div class="meta-item-val">${escapeHtml(platInfo.difficulty)}</div></div>` : ''}
+                ${platInfo.hours ? `<div><div class="meta-item-label">Horas Platino</div><div class="meta-item-val">${escapeHtml(platInfo.hours)}</div></div>` : ''}
+                ${platInfo.playthroughs ? `<div><div class="meta-item-label">Partidas</div><div class="meta-item-val">${escapeHtml(platInfo.playthroughs)}</div></div>` : ''}
+                ${platInfo.psPlus ? `<div><div class="meta-item-label">PS Plus</div><div class="meta-item-val">${escapeHtml(platInfo.psPlus)}</div></div>` : ''}
               </div>
             ` : ''}
+
+            ${psn.roadmapEs ? `<p style="font-size:0.79rem; color:var(--text-secondary); margin-top:0.65rem; line-height:1.45;">${escapeHtml(psn.roadmapEs)}</p>` : ''}
+
+            <div class="fp-track" style="margin-top:0.75rem; height:9px;"><div class="fp-fill" style="width:${pct}%;"></div></div>
+
+            <div class="trophy-counts-row">
+              <div class="trophy-pill-box"><span>💎</span><div><div class="meta-item-label">Platino</div><div class="meta-item-val">${game.status === 'platinum' ? '1 / 1' : `0 / ${counts.platinum ?? 1}`}</div></div></div>
+              <div class="trophy-pill-box"><span>🥇</span><div><div class="meta-item-label">Oro</div><div class="meta-item-val">${counts.gold || 0}</div></div></div>
+              <div class="trophy-pill-box"><span>🥈</span><div><div class="meta-item-label">Plata</div><div class="meta-item-val">${counts.silver || 0}</div></div></div>
+              <div class="trophy-pill-box"><span>🥉</span><div><div class="meta-item-label">Bronce</div><div class="meta-item-val">${counts.bronze || 0}</div></div></div>
+            </div>
           </div>
+
           ${list.length ? `
             <div class="trophy-list">
               ${list.map((a) => `
                 <div class="trophy-row ${unlocked.has(a.id) ? 'unlocked' : ''}" data-ach-id="${escapeHtml(a.id)}">
-                  ${a.image ? `<img class="trophy-img" src="${escapeHtml(a.image)}" alt="" loading="lazy" />` : `<div class="trophy-img" style="display:grid;place-items:center;">🏆</div>`}
+                  ${a.image ? `<img class="trophy-img" src="${escapeHtml(a.image)}" alt="" loading="lazy" />` : `<div class="trophy-img" style="display:grid;place-items:center;font-size:1.25rem;">${a.tier === 'platinum' ? '💎' : (a.tier === 'gold' ? '🥇' : (a.tier === 'silver' ? '🥈' : '🥉'))}</div>`}
                   <div style="min-width:0; flex:1;">
                     <div style="font-size:0.82rem; font-weight:700; display:flex; justify-content:space-between; gap:0.35rem;">
                       <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${unlocked.has(a.id) ? '✅ ' : ''}${escapeHtml(a.name)}</span>
-                      <span style="font-size:0.7rem; color:var(--accent-cyan);">${a.percent}%</span>
+                      <span style="font-size:0.69rem; color:var(--accent-cyan); white-space:nowrap;">${tierBadgeLabel(a.tier)}</span>
                     </div>
-                    <div style="font-size:0.74rem; color:var(--text-secondary); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${escapeHtml(a.description)}</div>
+                    <div style="font-size:0.74rem; color:var(--text-secondary); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; margin-top:0.12rem;">${escapeHtml(a.description)}</div>
                   </div>
                 </div>
               `).join('')}
             </div>
-          ` : `<div class="empty-state" style="padding:1.8rem;"><p style="font-size:0.84rem; color:var(--text-secondary);">Usa el enlace superior a PSNProfiles o configura tu clave RAWG en Configuración para ver el desglose individual.</p></div>`}
+          ` : `
+            <div class="empty-state" style="padding:1.6rem;">
+              <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:0.85rem;">
+                Abre directamente la búsqueda o guía oficial en castellano de <strong>${escapeHtml(game.title)}</strong> en TrofeosPSN.com (y asegúrate de tener desplegado el nuevo <code>worker.js v5.0</code> en Cloudflare para extracción automática).
+              </p>
+              <div style="display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap;">
+                <a class="btn btn-psn btn-sm" href="${escapeHtml(guideUrl)}" target="_blank" rel="noopener noreferrer">🏆 Buscar en TrofeosPSN.com ↗</a>
+                <a class="btn btn-sm" href="${escapeHtml(psnProfilesUrl)}" target="_blank" rel="noopener noreferrer">PSNProfiles ↗</a>
+              </div>
+            </div>
+          `}
         `;
+
+        container.querySelector('#btnRefreshTrofeosPsn')?.addEventListener('click', async () => {
+          game.trofeosPsnData = null;
+          renderTrophiesTab(game, psnProfilesUrl);
+        });
 
         container.querySelector('#btnMarkPlatinum')?.addEventListener('click', async () => {
           game.status = game.status === 'platinum' ? 'completed' : 'platinum';
@@ -8554,7 +9400,7 @@
             game.unlockedTrophies = Array.from(set);
             if (list.length && set.size === list.length) game.status = 'platinum';
             await persistSingleGame(game);
-            renderTrophiesTab(game, psnProfilesUrl, trueTrophiesUrl);
+            renderTrophiesTab(game, psnProfilesUrl);
             renderShell();
           });
         });
@@ -8730,8 +9576,10 @@
           : [url];
         currentLightboxList = shots;
         currentLightboxIndex = Math.max(0, shots.indexOf(url));
+        const wasOpen = lightboxOverlay.classList.contains('open');
         renderLightboxFrame();
         lightboxOverlay.classList.add('open');
+        if (!wasOpen) pushVirtualBackLayer('lightbox');
       }
 
       btnLbPrev?.addEventListener('click', (e) => { e.stopPropagation(); stepLightbox(-1); });
@@ -9142,6 +9990,7 @@
         else if (toggleAttr === 'spotlight') mobileShowSpotlight = checked;
         else if (toggleAttr === 'badges') mobileShowBadges = checked;
         else if (toggleAttr === 'haptic') mobileHaptics = checked;
+        else if (toggleAttr === 'pullsync') mobilePullToSync = checked;
         triggerHaptic(10);
         saveMobilePreferences();
         renderShell();
@@ -9668,6 +10517,7 @@
             mobileShowSpotlight = true;
             mobileShowBadges = true;
             mobileHaptics = true;
+            mobilePullToSync = true;
 
             sessionMasterPass = '';
             inputSgdbKey.value = '';
@@ -10540,13 +11390,380 @@
         );
       });
 
+
+      // =========================================================================
+      // 17. BOTÓN ATRÁS NATIVO (HISTORY API), MENÚ LONG-PRESS, ÍNDICE A-Z,
+      //     PULL-TO-SYNC CONFIGURABLE Y PREVENCIÓN DE TECLADO EN SCROLL RÁPIDO
+      // =========================================================================
+      let handlingPopState = false;
+      let navStackDepth = 0;
+
+      function pushVirtualBackLayer(layerName) {
+        if (handlingPopState) return;
+        try {
+          navStackDepth++;
+          window.history.pushState({ glLayer: layerName, depth: navStackDepth }, '');
+        } catch {}
+      }
+
+      function closeLongPressMenu(fromPop = false) {
+        if (!mproLongPressOverlay || !mproLongPressOverlay.classList.contains('open')) return;
+        mproLongPressOverlay.classList.remove('open');
+        if (!fromPop && navStackDepth > 0 && window.history.state?.glLayer === 'longpress') {
+          handlingPopState = true;
+          window.history.back();
+          setTimeout(() => { handlingPopState = false; }, 60);
+        }
+      }
+
+      function openLongPressMenu(uid) {
+        const g = resolveGame(uid);
+        if (!g || !mproLongPressOverlay || !mproLongPressSheet) return;
+        triggerHaptic(18);
+
+        const isWant = g.status === 'want' || g.status === 'backlog';
+        const isPlay = g.status === 'playing';
+        const isDone = g.status === 'completed' || g.status === 'platinum';
+
+        mproLongPressSheet.innerHTML = `
+          <div class="mpro-sheet-handle"></div>
+          <div style="display:flex; align-items:center; gap:0.75rem; padding-bottom:0.45rem; border-bottom:1px solid var(--border-subtle);">
+            <img src="${g.cover ? escapeHtml(g.cover) : TRANSPARENT_PIXEL}" alt="" style="width:46px; height:68px; border-radius:8px; object-fit:cover; background:var(--bg-elevated); flex-shrink:0;" />
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:0.68rem; font-weight:800; color:var(--mpro-accent-hover); text-transform:uppercase;">${escapeHtml(g.platform)}</div>
+              <div style="font-size:0.95rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(g.title)}</div>
+              <div style="font-size:0.74rem; color:var(--text-secondary);">${g.owned ? '✅ En tu colección' : '🛒 En lista de deseos'}</div>
+            </div>
+            <button type="button" class="btn btn-sm" data-lp-close="1" style="width:34px; height:34px; padding:0; border-radius:50%;">✕</button>
+          </div>
+
+          ${g.telegramUrl ? `
+            <a class="btn btn-telegram" href="${escapeHtml(g.telegramUrl)}" target="_blank" rel="noopener noreferrer" style="width:100%; font-weight:800; padding:0.65rem;">
+              ✈️ Abrir directamente en Telegram
+            </a>
+          ` : ''}
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.45rem;">
+            <button type="button" class="btn ${g.favorite ? 'btn-primary' : ''}" data-lp-act="fav" data-lp-uid="${g._uid}">
+              ${g.favorite ? '❤️ Quitar Favorito' : '🤍 Añadir Favorito'}
+            </button>
+            <button type="button" class="btn" data-lp-act="owned" data-lp-uid="${g._uid}">
+              ${g.owned ? '🛒 Marcar Deseo' : '✅ Ya lo tengo'}
+            </button>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:0.42rem;">
+            <button type="button" class="btn btn-sm ${isWant ? 'btn-primary' : ''}" data-lp-status="want" data-lp-uid="${g._uid}">🎯 Quiero</button>
+            <button type="button" class="btn btn-sm ${isPlay ? 'btn-primary' : ''}" data-lp-status="playing" data-lp-uid="${g._uid}">🎮 Jugando</button>
+            <button type="button" class="btn btn-sm ${isDone ? 'btn-primary' : ''}" data-lp-status="completed" data-lp-uid="${g._uid}">✅ Jugado</button>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.45rem;">
+            <button type="button" class="btn btn-sm" data-lp-open="${g._uid}" data-lp-tab="ficha">📋 Abrir Ficha</button>
+            <button type="button" class="btn btn-sm" data-lp-open="${g._uid}" data-lp-tab="trophies">🏆 Trofeos PSN</button>
+          </div>
+        `;
+
+        mproLongPressOverlay.classList.add('open');
+        pushVirtualBackLayer('longpress');
+      }
+
+      mproLongPressOverlay?.addEventListener('click', async (e) => {
+        if (e.target === mproLongPressOverlay || e.target.closest('[data-lp-close]')) {
+          closeLongPressMenu();
+          return;
+        }
+        const openBtn = e.target.closest('[data-lp-open]');
+        if (openBtn) {
+          const uid = openBtn.getAttribute('data-lp-open');
+          const tab = openBtn.getAttribute('data-lp-tab') || 'ficha';
+          mproLongPressOverlay.classList.remove('open');
+          openGameModal(uid, tab);
+          return;
+        }
+        const actBtn = e.target.closest('[data-lp-act]');
+        if (actBtn) {
+          const g = resolveGame(actBtn.getAttribute('data-lp-uid'));
+          if (!g) return;
+          const kind = actBtn.getAttribute('data-lp-act');
+          if (kind === 'fav') g.favorite = !g.favorite;
+          else if (kind === 'owned') g.owned = !g.owned;
+          g.updatedAt = Date.now();
+          await persistSingleGame(g);
+          closeLongPressMenu();
+          renderShell();
+          showToast('Actualizado.', 'success');
+          return;
+        }
+        const stBtn = e.target.closest('[data-lp-status]');
+        if (stBtn) {
+          const g = resolveGame(stBtn.getAttribute('data-lp-uid'));
+          if (!g) return;
+          const val = stBtn.getAttribute('data-lp-status');
+          g.status = g.status === val ? 'none' : val;
+          g.updatedAt = Date.now();
+          await persistSingleGame(g);
+          closeLongPressMenu();
+          renderShell();
+          showToast(`${g.title}: ${STATUS_LABELS[g.status]}`, 'success');
+        }
+      });
+
+      // Detector táctil de Pulsación Larga (420 ms) sobre tarjetas móviles
+      (() => {
+        let lpTimer = null;
+        let lpStartX = 0;
+        let lpStartY = 0;
+        let lpTriggered = false;
+
+        appRoot.addEventListener('touchstart', (e) => {
+          if (!isMobileViewportActive || e.touches.length !== 1) return;
+          if (e.target.closest('button, a, input, select, textarea, .mpro-alpha-rail')) return;
+          const cardEl = e.target.closest('[data-open-game]');
+          if (!cardEl) return;
+
+          const uid = cardEl.getAttribute('data-open-game');
+          lpStartX = e.touches[0].clientX;
+          lpStartY = e.touches[0].clientY;
+          lpTriggered = false;
+
+          clearTimeout(lpTimer);
+          lpTimer = setTimeout(() => {
+            lpTriggered = true;
+            openLongPressMenu(uid);
+          }, 430);
+        }, { passive: true });
+
+        appRoot.addEventListener('touchmove', (e) => {
+          if (!lpTimer || !e.touches.length) return;
+          if (Math.abs(e.touches[0].clientX - lpStartX) > 12 || Math.abs(e.touches[0].clientY - lpStartY) > 12) {
+            clearTimeout(lpTimer);
+            lpTimer = null;
+          }
+        }, { passive: true });
+
+        const cancelLp = (e) => {
+          if (lpTimer) {
+            clearTimeout(lpTimer);
+            lpTimer = null;
+          }
+          if (lpTriggered && e.cancelable) {
+            e.preventDefault();
+          }
+        };
+        appRoot.addEventListener('touchend', cancelLp);
+        appRoot.addEventListener('touchcancel', cancelLp);
+
+        // Prevenir menú contextual nativo del navegador en imágenes de portada al hacer long-press en móvil
+        appRoot.addEventListener('contextmenu', (e) => {
+          if (isMobileViewportActive && e.target.closest('[data-open-game]')) {
+            e.preventDefault();
+          }
+        });
+      })();
+
+      // Desenfocar buscador automáticamente al hacer scroll táctil vertical para que NUNCA salte el teclado
+      (() => {
+        let scStartY = 0;
+        document.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) scStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        document.addEventListener('touchmove', (e) => {
+          if (!isMobileViewportActive || e.touches.length !== 1) return;
+          const dy = Math.abs(e.touches[0].clientY - scStartY);
+          if (dy > 18) {
+            const act = document.activeElement;
+            if (act && (act.classList.contains('js-global-search') || act.id === 'discoverAutocompleteInput')) {
+              act.blur();
+            }
+          }
+        }, { passive: true });
+      })();
+
+      // Índice Alfabético Flotante A-Z (Touch Scrubbing + Salto Instantáneo)
+      function jumpCatalogToLetter(letter) {
+        if (!letter) return;
+        if (mproAlphaBubble) {
+          mproAlphaBubble.textContent = letter;
+          mproAlphaBubble.classList.add('visible');
+          clearTimeout(mproAlphaBubble._hideTimer);
+          mproAlphaBubble._hideTimer = setTimeout(() => mproAlphaBubble.classList.remove('visible'), 550);
+        }
+
+        // Asegurar que estén cargados suficientes juegos hasta esa letra
+        const allFiltered = getFilteredAndSortedGames();
+        const matchIdx = allFiltered.findIndex((g) => {
+          const ch = (g.title || '').trim().charAt(0).toUpperCase();
+          if (letter === '#') return !/[A-ZÁÉÍÓÚÑ]/.test(ch);
+          return ch >= letter;
+        });
+
+        if (matchIdx !== -1 && matchIdx >= visibleLimit) {
+          visibleLimit = Math.min(allFiltered.length, matchIdx + PAGE_CHUNK);
+          renderShell(false);
+        }
+
+        requestAnimationFrame(() => {
+          const targetUid = matchIdx !== -1 ? allFiltered[matchIdx]?._uid : null;
+          const targetCard = targetUid ? appRoot.querySelector(`[data-card-uid="${targetUid}"]`) : null;
+          if (targetCard) {
+            const y = targetCard.getBoundingClientRect().top + window.scrollY - 125;
+            window.scrollTo({ top: Math.max(0, y), behavior: 'auto' });
+          }
+        });
+      }
+
+      (() => {
+        let lastAlphaChar = '';
+        function handleAlphaTouch(e) {
+          const rail = document.getElementById('mproAlphaRail');
+          if (!rail || !e.touches.length) return;
+          if (e.cancelable) e.preventDefault();
+          const touch = e.touches[0];
+          const el = document.elementFromPoint(touch.clientX, touch.clientY);
+          const ch = el?.getAttribute?.('data-alpha-jump');
+          if (ch && ch !== lastAlphaChar) {
+            lastAlphaChar = ch;
+            triggerHaptic(6);
+            jumpCatalogToLetter(ch);
+          }
+        }
+
+        appRoot.addEventListener('touchstart', (e) => {
+          if (e.target.closest('#mproAlphaRail')) {
+            lastAlphaChar = '';
+            handleAlphaTouch(e);
+          }
+        }, { passive: false });
+
+        appRoot.addEventListener('touchmove', (e) => {
+          if (e.target.closest('#mproAlphaRail')) {
+            handleAlphaTouch(e);
+          }
+        }, { passive: false });
+
+        appRoot.addEventListener('click', (e) => {
+          const chEl = e.target.closest('[data-alpha-jump]');
+          if (chEl) {
+            jumpCatalogToLetter(chEl.getAttribute('data-alpha-jump'));
+          }
+        });
+      })();
+
+      // Gesto Pull-to-Sync Configurable desde el tope de la pantalla en Móvil
+      (() => {
+        let ptStartY = 0;
+        let ptStartX = 0;
+        let ptActive = false;
+        let ptReady = false;
+
+        document.addEventListener('touchstart', (e) => {
+          if (!isMobileViewportActive || !mobilePullToSync || e.touches.length !== 1) {
+            ptActive = false;
+            return;
+          }
+          const anyOverlay = gameModal.classList.contains('open') || settingsModal.classList.contains('open') || mobileSheetMode || mobileDrawerOpen || lightboxOverlay.classList.contains('open') || mproLongPressOverlay?.classList.contains('open');
+          if (anyOverlay || window.scrollY > 2) {
+            ptActive = false;
+            return;
+          }
+          ptStartY = e.touches[0].clientY;
+          ptStartX = e.touches[0].clientX;
+          ptActive = true;
+          ptReady = false;
+        }, { passive: true });
+
+        document.addEventListener('touchmove', (e) => {
+          if (!ptActive || e.touches.length !== 1) return;
+          const dy = e.touches[0].clientY - ptStartY;
+          const dx = Math.abs(e.touches[0].clientX - ptStartX);
+          if (dy < 12 || dx > dy) {
+            if (dy < -5) ptActive = false;
+            return;
+          }
+          if (window.scrollY > 2) {
+            ptActive = false;
+            return;
+          }
+          const pullPx = Math.min(82, (dy - 12) * 0.52);
+          if (mproPullIndicator && pullPx > 8) {
+            mproPullIndicator.classList.add('visible');
+            mproPullIndicator.style.transform = `translate(-50%, ${Math.round(pullPx - 45)}px)`;
+            if (pullPx >= 56 && !ptReady) {
+              ptReady = true;
+              triggerHaptic(12);
+              mproPullIndicator.textContent = '☁️ Suelta para sincronizar ahora';
+            } else if (pullPx < 56) {
+              ptReady = false;
+              mproPullIndicator.textContent = '↓ Desliza para Cloud Sync';
+            }
+          }
+        }, { passive: true });
+
+        function endPullToSync() {
+          if (!ptActive) return;
+          const shouldRun = ptReady;
+          ptActive = false;
+          ptReady = false;
+          if (mproPullIndicator) {
+            mproPullIndicator.classList.remove('visible');
+            mproPullIndicator.style.transform = 'translate(-50%, -75px)';
+          }
+          if (shouldRun) {
+            const hasCloud = Boolean(getCleanWorkerUrl() && (localStorage.getItem(STORAGE_KEYS.SYNC_TOKEN) || '').trim());
+            if (hasCloud) runEncryptedCloudSync('merge');
+            else runAgileSmartSync();
+          }
+        }
+        document.addEventListener('touchend', endPullToSync, { passive: true });
+        document.addEventListener('touchcancel', endPullToSync, { passive: true });
+      })();
+
+      // Manejador Global del Botón "Atrás" del Móvil (popstate -> cierra capas como App Nativa)
+      window.addEventListener('popstate', () => {
+        if (handlingPopState) return;
+        handlingPopState = true;
+        navStackDepth = Math.max(0, navStackDepth - 1);
+
+        if (pinSecurityModal.classList.contains('open')) {
+          closePinModal();
+        } else if (lightboxOverlay.classList.contains('open')) {
+          closeLightbox();
+        } else if (mproLongPressOverlay && mproLongPressOverlay.classList.contains('open')) {
+          closeLongPressMenu(true);
+        } else if (customLayoutMenu && customLayoutMenu.classList.contains('open')) {
+          closeCustomLayoutMenu();
+        } else if (mobileSheetMode) {
+          closeMobileSheet();
+          renderMobileChrome(getAvailableFacets());
+        } else if (mobileDrawerOpen) {
+          toggleMobileDrawer(false);
+          renderMobileChrome(getAvailableFacets());
+        } else if (gameModal.classList.contains('open')) {
+          closeGameModal();
+        } else if (settingsModal.classList.contains('open')) {
+          closeSettingsModal();
+        } else if (isMobileViewportActive && activeSection !== 'catalog') {
+          activeSection = 'catalog';
+          localStorage.setItem(STORAGE_KEYS.SECTION, 'catalog');
+          renderShell(false);
+        }
+
+        setTimeout(() => { handlingPopState = false; }, 40);
+      });
+
       // Registro PWA relativo
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
 
       // Inicialización 100% aislada
-      initIsolatedStorage().then(() => renderShell());
+      initIsolatedStorage().then(() => {
+        renderShell(false);
+        // Actualizar automáticamente en segundo plano cualquier sinopsis que haya quedado en inglés
+        setTimeout(() => { autoUpgradeEnglishSynopsesInBackground(); }, 1200);
+      });
     });
   </script>
 </body>
