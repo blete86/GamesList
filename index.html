@@ -4460,17 +4460,22 @@
       flex-shrink: 0 !important;
     }
     :root[data-device="mobile"] .mob-ficha-scroll-area {
-      flex: 1 1 auto !important;
+      flex: 1 1 0% !important;
+      min-height: 0 !important;
       overflow-y: auto !important;
       overflow-x: hidden !important;
       -webkit-overflow-scrolling: touch;
-      display: flex;
-      flex-direction: column;
+      display: block !important;
+    }
+    :root[data-device="mobile"] .mob-ficha-hero {
+      flex-shrink: 0 !important;
+      overflow: hidden !important;
     }
     :root[data-device="mobile"] .mob-ficha-scroll-area .modal-tabs {
       position: sticky !important;
       top: 0 !important;
       z-index: 30 !important;
+      flex-shrink: 0 !important;
       background: var(--bg-elevated) !important;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
@@ -8951,6 +8956,10 @@
           synopsisExpandedState = false;
           renderModalContents();
           gameModal.classList.add('open');
+          const mCard = gameModal.querySelector('.modal-card');
+          if (mCard) mCard.scrollTop = 0;
+          const mInner = gameModal.querySelector('.mob-ficha-scroll-area');
+          if (mInner) mInner.scrollTop = 0;
           if (!wasAlreadyOpen) pushVirtualBackLayer('ficha');
           document.body.style.overflow = 'hidden';
         } catch (err) {
