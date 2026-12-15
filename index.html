@@ -4537,7 +4537,7 @@
        19. MEJORAS v4.1: FIX CARÁTULAS NEON, CUADRÍCULA CONFIGURABLE STUDIO,
            ICONOS OFICIALES DE PLATAFORMA, ESTADÍSTICAS GLOBALES Y GUÍA TROFEOSPSN
        ========================================================================= */
-    .js-card-img,
+    .js-card-img:not(.desktop-list-thumb),
     .neon-card img,
     .tracker-card img {
       width: 100% !important;
@@ -4545,6 +4545,17 @@
       object-fit: cover !important;
       object-position: center top !important;
       display: block !important;
+    }
+    .desktop-list-thumb {
+      width: 28px !important;
+      height: 40px !important;
+      min-width: 28px !important;
+      max-width: 28px !important;
+      min-height: 40px !important;
+      max-height: 40px !important;
+      border-radius: 4px !important;
+      object-fit: cover !important;
+      flex-shrink: 0 !important;
     }
 
     .studio-cards-grid.grid-size-lg {
@@ -4814,6 +4825,128 @@
       .stats-donut-layout { grid-template-columns: 1fr; justify-items: center; text-align: center; }
       .stats-trophy-showcase { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .stats-bar-item { grid-template-columns: 112px 1fr auto; gap: 0.45rem; font-size: 0.75rem; }
+    }
+
+
+    /* =========================================================================
+       20. MEJORAS v4.2: ICONOS OFICIALES HD NÍTIDOS, TAMAÑOS XL-L-M-S EN NEON,
+           FIX PORTADAS DESKTOP, CABECERA MÓVIL SIN SOLAPES Y BOTONES 1 LÍNEA
+       ========================================================================= */
+    /* Iconos oficiales nítidos de alta definición (colores planos oficiales, sin bordes turbios) */
+    .plat-official-pill {
+      height: 22px !important;
+      padding: 0 0.48rem !important;
+      gap: 0.32rem !important;
+      border-radius: 6px !important;
+      font-size: 0.67rem !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.02em !important;
+      border: none !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;
+      -webkit-font-smoothing: antialiased;
+    }
+    .plat-official-pill.icon-only {
+      width: 22px !important;
+      min-width: 22px !important;
+      height: 22px !important;
+      padding: 0 !important;
+    }
+    .plat-switch  { background: #e60012 !important; color: #ffffff !important; }
+    .plat-switch2 { background: #cc0010 !important; color: #ffffff !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.28) !important; }
+    .plat-ps5     { background: #0f172a !important; color: #ffffff !important; box-shadow: inset 0 0 0 1.2px rgba(255,255,255,0.45) !important; }
+    .plat-ps4     { background: #00439c !important; color: #ffffff !important; }
+    .plat-ps3     { background: #1e293b !important; color: #f8fafc !important; box-shadow: inset 0 0 0 1px rgba(148,163,184,0.45) !important; }
+    .plat-psvr    { background: #0284c7 !important; color: #ffffff !important; }
+    .plat-xbox    { background: #107c10 !important; color: #ffffff !important; }
+    .plat-pc      { background: #171a21 !important; color: #f8fafc !important; box-shadow: inset 0 0 0 1px rgba(56,189,248,0.45) !important; }
+    .plat-pcvr    { background: #0064e0 !important; color: #ffffff !important; }
+    .plat-retro   { background: #6d28d9 !important; color: #ffffff !important; }
+    .plat-mobile  { background: #059669 !important; color: #ffffff !important; }
+
+    /* Cuadrícula configurable XL · L · M · S en Diseño Neon */
+    .neon-grid.grid-size-lg {
+      grid-template-columns: repeat(auto-fill, minmax(186px, 1fr));
+      gap: 1.15rem;
+    }
+    .neon-grid.grid-size-md {
+      grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+      gap: 0.9rem;
+    }
+    .neon-grid.grid-size-sm {
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+      gap: 0.72rem;
+    }
+    .neon-grid.grid-size-xs {
+      grid-template-columns: repeat(auto-fill, minmax(94px, 1fr));
+      gap: 0.56rem;
+    }
+    .neon-grid.grid-size-sm .neon-card-body,
+    .neon-grid.grid-size-xs .neon-card-body {
+      padding: 0.48rem 0.55rem !important;
+    }
+    .neon-grid.grid-size-sm .neon-card-title { font-size: 0.79rem !important; }
+    .neon-grid.grid-size-xs .neon-card-title { font-size: 0.72rem !important; -webkit-line-clamp: 1 !important; }
+    .neon-grid.grid-size-xs .neon-card-sub   { display: none !important; }
+
+    /* Cabecera Móvil sin solapamiento entre "GamesList MOBILE" y botón Nube */
+    .mpro-header-top {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 0.5rem !important;
+    }
+    .mpro-brand {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      overflow: hidden !important;
+      gap: 0.5rem !important;
+    }
+    .mpro-brand-text {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      overflow: hidden !important;
+    }
+    .mpro-brand-title-row {
+      display: flex !important;
+      align-items: center !important;
+      gap: 0.34rem !important;
+      min-width: 0 !important;
+      flex-wrap: nowrap !important;
+    }
+    .mpro-brand-name {
+      font-size: 1.02rem !important;
+      white-space: nowrap !important;
+    }
+    .mpro-pro-pill {
+      flex-shrink: 0 !important;
+    }
+    .mpro-top-actions {
+      gap: 0.34rem !important;
+      flex-shrink: 0 !important;
+    }
+    .mpro-top-actions .mpro-icon-btn {
+      width: 36px !important;
+      height: 36px !important;
+    }
+
+    /* Botones de Oscuro Slate / Negro OLED / Claro Pro SIEMPRE en 1 única línea dentro de Config */
+    #mobileExclusiveSettingsBox {
+      margin: 0.85rem 0.85rem 0 !important;
+      padding: 0.85rem 0.78rem !important;
+    }
+    .mpro-surface-grid {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 0.36rem !important;
+    }
+    .mpro-opt-card {
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      padding: 0.56rem 0.24rem !important;
+      font-size: 0.72rem !important;
+      letter-spacing: -0.01em !important;
+      line-height: 1.2 !important;
     }
 
   </style>
@@ -5099,6 +5232,7 @@
         LAYOUT: `${STORAGE_PREFIX}layout`,
         STUDIO_VIEW: `${STORAGE_PREFIX}studio_view`,
         STUDIO_GRID: `${STORAGE_PREFIX}studio_grid`,
+        NEON_GRID: `${STORAGE_PREFIX}neon_grid`,
         SECTION: `${STORAGE_PREFIX}section`,
         SYNC_TOKEN: `${STORAGE_PREFIX}sync_token`,
         SYNC_PASS: `${STORAGE_PREFIX}sync_master_pass`,
@@ -5185,6 +5319,7 @@
       let activeSection = 'catalog'; // 'catalog' | 'durations' | 'tracker'
       let studioViewMode = 'cards';  // 'cards' | 'table'
       let studioGridSize = 'lg';     // 'lg' | 'md' | 'sm' | 'xs'
+      let neonGridSize = 'lg';       // 'lg' | 'md' | 'sm' | 'xs'
       let durationMetric = 'main';   // 'main' | 'extra' | 'completionist'
       let trackerSubTab = 'NONE'; // 'NONE' (solo buscador) | 'FAV' | 'want' | 'playing' | 'played' | 'upcoming'
 
@@ -5546,6 +5681,8 @@
             delete copy._search;
             delete copy._uid;
             delete copy._fieldSnap;
+            delete copy._checkedRelPlats;
+            delete copy._platforms;
             const tx = idbInstance.transaction(IDB_STORE, 'readwrite');
             tx.objectStore(IDB_STORE).put(copy);
             tx.oncomplete = () => resolve();
@@ -5582,6 +5719,8 @@
                 delete copy._search;
                 delete copy._uid;
                 delete copy._fieldSnap;
+            delete copy._checkedRelPlats;
+            delete copy._platforms;
                 store.put(copy);
               }
             }
@@ -5629,6 +5768,8 @@
             delete copy._search;
             delete copy._uid;
             delete copy._fieldSnap;
+            delete copy._checkedRelPlats;
+            delete copy._platforms;
             cleanObj[k] = copy;
           }
           const str = JSON.stringify(cleanObj);
@@ -5772,6 +5913,8 @@
         studioViewMode = localStorage.getItem(STORAGE_KEYS.STUDIO_VIEW) || 'cards';
         const savedGridSz = localStorage.getItem(STORAGE_KEYS.STUDIO_GRID) || 'lg';
         studioGridSize = ['lg', 'md', 'sm', 'xs'].includes(savedGridSz) ? savedGridSz : 'lg';
+        const savedNeonSz = localStorage.getItem(STORAGE_KEYS.NEON_GRID) || 'lg';
+        neonGridSize = ['lg', 'md', 'sm', 'xs'].includes(savedNeonSz) ? savedNeonSz : 'lg';
 
         inputSgdbKey.value = localStorage.getItem(STORAGE_KEYS.SGDB) || '';
         inputRawgKey.value = localStorage.getItem(STORAGE_KEYS.RAWG) || '';
@@ -6245,7 +6388,7 @@
             <div class="mob-drawer-sec">⚡ Acciones Directas</div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.42rem; padding:0.15rem 0.85rem;">
               <button type="button" class="btn btn-sm btn-primary" data-mob-action="cloud-sync">☁️ Cloud Sync</button>
-              <button type="button" class="btn btn-sm" data-mob-action="open-appearance">🎛️ Tema Móvil</button>
+              <button type="button" class="btn btn-sm" data-mob-action="open-settings-drawer">⚙️ Config</button>
               <button type="button" class="btn btn-sm" data-mob-action="smart-sync">🔄 Completar</button>
               <button type="button" class="btn btn-sm" data-mob-action="random">🎲 Sugerir</button>
             </div>
@@ -6278,7 +6421,7 @@
             <div class="mob-drawer-sec">🕹️ Plataformas</div>
             ${Object.keys(facets.counts).sort().map((p) => `
               <button type="button" class="mob-drawer-item ${activePlatform === p ? 'active' : ''}" data-mob-platform="${escapeHtml(p)}">
-                <span style="display:inline-flex; align-items:center; gap:0.45rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${renderOfficialPlatformBadgeHtml(p, 'icon')}<span>${escapeHtml(p)}</span></span>
+                <span style="display:inline-flex; align-items:center; gap:0.45rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${renderOfficialPlatformBadgeHtml(p, 'sidebar')}<span>${escapeHtml(p)}</span></span>
                 <span class="studio-nav-count">${facets.counts[p]}</span>
               </button>
             `).join('') || '<div style="padding:0.4rem 1rem; font-size:0.78rem; color:var(--text-muted);">Importa un .TXT o sincroniza con ☁️</div>'}
@@ -6474,7 +6617,6 @@
                       ${renderCoverImgHtml(g, 'js-card-img')}
                       ${mobileShowBadges && typeof g.metacritic === 'number' ? `<span class="badge-mc ${getMetacriticClass(g.metacritic)}" style="position:absolute; top:0.28rem; right:0.28rem; font-size:0.62rem; padding:0.08rem 0.3rem;">${g.metacritic}</span>` : ''}
                       ${mobileShowBadges && g.isVR ? `<span class="badge-vr" style="position:absolute; top:0.28rem; left:0.28rem; font-size:0.56rem; padding:0.06rem 0.28rem;">VR</span>` : ''}
-                      <div style="position:absolute; bottom:0.26rem; left:0.26rem; right:0.26rem; pointer-events:none;">${renderGamePlatformsIconsHtml(g, 'icon')}</div>
                     </div>
                     <div class="mpro-tile-3-title">${escapeHtml(g.title)}</div>
                   </article>
@@ -6494,7 +6636,7 @@
                       </div>
                       <div class="mpro-list-main">
                         <div style="display:flex; align-items:center; gap:0.32rem; flex-wrap:wrap;">
-                          ${renderGamePlatformsIconsHtml(g, 'short')}
+                          <span class="mpro-card-plat">${escapeHtml(formatGamePlatformsText(g))}</span>
                           ${g.isVR ? `<span class="badge-vr" style="font-size:0.58rem; padding:0.06rem 0.3rem;">VR</span>` : ''}
                           ${!g.owned ? `<span class="badge-unowned" style="font-size:0.58rem; padding:0.06rem 0.32rem;">Deseo</span>` : ''}
                         </div>
@@ -6537,7 +6679,7 @@
                         <button type="button" class="mpro-fav-fab" data-fav-uid="${g._uid}" aria-label="Favorito">${g.favorite ? '❤️' : '🤍'}</button>
                       </div>
                       <div class="mpro-card-info">
-                        <div style="margin-bottom:0.1rem;">${renderGamePlatformsIconsHtml(g, 'short')}</div>
+                        <div class="mpro-card-plat">${escapeHtml(formatGamePlatformsText(g))}</div>
                         <h3 class="mpro-card-title">${escapeHtml(g.title)}</h3>
                         ${sub ? `<div class="mpro-card-sub"><span>${escapeHtml(sub)}</span></div>` : ''}
                       </div>
@@ -6617,7 +6759,6 @@
                   </button>
                   <button type="button" class="mpro-icon-btn ${activeSection === 'stats' ? 'accent-tint' : ''}" data-set-section="${activeSection === 'stats' ? 'catalog' : 'stats'}" title="Estadísticas Globales">📊</button>
                   <button type="button" class="mpro-icon-btn" data-action="random" title="Juego al azar">🎲</button>
-                  <button type="button" class="mpro-icon-btn" data-action="open-mobile-appearance" title="Personalizar Tema Móvil">🎛️</button>
                 </div>
               </div>
 
@@ -6784,7 +6925,7 @@
 
 
       // =========================================================================
-      // ICONOS OFICIALES DE PLATAFORMA Y DEDUPLICACIÓN MULTI-PLATAFORMA
+      // ICONOS OFICIALES DE PLATAFORMA EN ALTA DEFINICIÓN Y PLATAFORMAS DE LANZAMIENTO
       // =========================================================================
       function getGameNormTitleKey(g) {
         return String(g?.cleanTitle || normalizeTitleForSearch(g?.title || '')).toLowerCase().trim();
@@ -6800,44 +6941,122 @@
         return matches.length ? matches : (game.owned ? [game] : []);
       }
 
+      function normalizeReleasePlatformsList(rawPlats) {
+        if (!Array.isArray(rawPlats) || !rawPlats.length) return [];
+        const normalized = [];
+        const seen = new Set();
+
+        for (const item of rawPlats) {
+          const p = String(typeof item === 'string' ? item : (item?.platform?.name || item?.name || '')).trim();
+          if (!p) continue;
+          const low = p.toLowerCase();
+          let mapped = p;
+
+          if (low.includes('switch 2')) mapped = 'Nintendo Switch 2';
+          else if (low.includes('switch')) mapped = 'Nintendo Switch';
+          else if (low.includes('psvr2') || low.includes('playstation vr2')) mapped = 'PlayStation VR2';
+          else if (low.includes('psvr') || low.includes('playstation vr')) mapped = 'PlayStation 4 VR';
+          else if (low.includes('playstation 5') || /\bps5\b/.test(low)) mapped = 'PlayStation 5';
+          else if (low.includes('playstation 4') || /\bps4\b/.test(low)) mapped = 'PlayStation 4';
+          else if (low.includes('playstation 3') || /\bps3\b/.test(low)) mapped = 'PlayStation 3';
+          else if (low.includes('xbox series')) mapped = 'Xbox Series X/S';
+          else if (low.includes('xbox one')) mapped = 'Xbox One';
+          else if (low.includes('xbox 360')) mapped = 'Xbox 360';
+          else if (low === 'pc' || low.includes('windows') || low === 'macos' || low === 'linux') mapped = 'PC';
+          else if (low.includes('quest') || low.includes('oculus')) mapped = 'PC VR / Meta Quest';
+          else if (low === 'ios' || low === 'android') mapped = p;
+
+          if (!seen.has(mapped)) {
+            seen.add(mapped);
+            normalized.push(mapped);
+          }
+        }
+
+        // Ordenar priorizando consolas principales actuales
+        const rank = (name) => {
+          const l = name.toLowerCase();
+          if (l.includes('playstation 5')) return 1;
+          if (l.includes('switch 2')) return 2;
+          if (l.includes('switch')) return 3;
+          if (l.includes('playstation 4')) return 4;
+          if (l.includes('xbox series')) return 5;
+          if (l === 'pc') return 6;
+          return 10;
+        };
+        return normalized.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+      }
+
+      // Obtiene las plataformas a mostrar para cualquier juego:
+      // - Si LO TIENES (owned: true): las plataformas donde lo tienes en tu biblioteca.
+      // - Si NO LO TIENES (owned: false): todas las plataformas donde va a salir o está publicado.
+      function getDisplayPlatformsForGame(game) {
+        if (!game) return ['PC'];
+        if (game.owned) {
+          if (Array.isArray(game._platforms) && game._platforms.length) return game._platforms;
+          const variants = getOwnedVariantsForGame(game);
+          if (variants.length) return variants.map((v) => v.platform);
+          return [game.platform || 'PC'];
+        }
+        const rel = normalizeReleasePlatformsList(game.releasePlatforms);
+        if (rel.length) return rel;
+        if (Array.isArray(game._platforms) && game._platforms.length) return game._platforms;
+        return [game.platform || 'PC'];
+      }
+
+      function formatGamePlatformsText(game, separator = ' • ') {
+        const plats = getDisplayPlatformsForGame(game);
+        if (plats.length <= 1) return plats[0] || game?.platform || 'PC';
+        // Usar nombres cortos si son 3 o más plataformas para que quepa limpio en las tarjetas
+        if (plats.length >= 3) {
+          return plats.map((p) => getOfficialPlatformMeta(p).short).join(separator);
+        }
+        return plats.join(separator);
+      }
+
       function getOfficialPlatformMeta(platform) {
         const p = String(platform || '').trim();
         const low = p.toLowerCase();
 
-        const switchSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M10.4 2.5H7.2C4.6 2.5 2.5 4.6 2.5 7.2v9.6c0 2.6 2.1 4.7 4.7 4.7h3.2V2.5zm-1.7 17.3H7.2c-1.6 0-3-1.3-3-3V7.2c0-1.6 1.3-3 3-3h1.5v15.6zM6.9 7.1a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0-2.9zm9.9-4.6h-3.2v19h3.2c2.6 0 4.7-2.1 4.7-4.7V7.2c0-2.6-2.1-4.7-4.7-4.7zm.2 12.1a1.55 1.55 0 1 1 0-3.1 1.55 1.55 0 0 1 0 3.1z"/>
+        // Logotipo Oficial Nintendo Switch en Alta Definición (geometría exacta evenodd, paredes nítidas sin desenfoque)
+        const switchSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" shape-rendering="geometricPrecision" aria-hidden="true">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M7.2 2C4.33 2 2 4.33 2 7.2v9.6C2 19.67 4.33 22 7.2 22h3.3V2H7.2zm1.1 2.2H7.2c-1.66 0-3 1.34-3 3v9.6c0 1.66 1.34 3 3 3h1.1V4.2zM6.4 7.3a1.65 1.65 0 1 0 0 3.3 1.65 1.65 0 0 0 0-3.3z"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M13.5 2h3.3C19.67 2 22 4.33 22 7.2v9.6c0 2.87-2.33 5.2-5.2 5.2h-3.3V2zm4.1 10.1a1.85 1.85 0 1 0 0 3.7 1.85 1.85 0 0 0 0-3.7z"/>
         </svg>`;
 
-        const psFamilySvg = `<svg width="14" height="13" viewBox="0 0 32 24" fill="currentColor" aria-hidden="true">
-          <path d="M12.2 2.2v19.4l4.2 1.3V8.1c0-.9.4-1.5 1.1-1.3.9.2 1.1 1.1 1.1 2v6.1c3.3 1.1 5.9 0 5.9-4.2 0-4.3-1.5-6.1-6.3-7.6-1.8-.6-4.2-1.1-6-.9zM11 18.8l-7.2-2.5c-.9-.3-1.1-.8-.3-1.1l7.5-2.6v-2.4L1.9 13.4c-2.2.8-2.6 2.2-.7 3.1l9.8 3.5v-1.2zm18.7-2.1c-2.2-.8-5.1-.9-7.7-.2l-3.2 1.1v2.5l6.6-2.3c.9-.3 1.8-.2 2.1.2.4.4-.2.9-1.1 1.2l-7.6 2.7v2.3l9.7-3.4c2.2-.8 2.8-2.1 1.2-4.1z"/>
+        // Logotipo Oficial Sony PlayStation ("PS" nítido de alto contraste)
+        const psFamilySvg = `<svg width="16" height="14" viewBox="0 0 32 24" fill="currentColor" shape-rendering="geometricPrecision" aria-hidden="true">
+          <path d="M12.2 1.8v20l4.3 1.3V7.9c0-.9.4-1.5 1.2-1.3.9.2 1.1 1.1 1.1 2v6.2c3.4 1.1 6.1 0 6.1-4.3 0-4.4-1.6-6.2-6.5-7.8-1.8-.6-4.3-1.1-6.2-.9zM11 18.9l-7.2-2.5c-.9-.3-1.1-.8-.3-1.1l7.5-2.6v-2.5L1.8 13.4c-2.2.8-2.6 2.3-.7 3.2L11 20.1v-1.2zm18.9-2.1c-2.2-.8-5.2-.9-7.8-.2l-3.3 1.1v2.6l6.7-2.3c.9-.3 1.8-.2 2.1.2.4.4-.2.9-1.1 1.2l-7.7 2.7v2.4l9.9-3.5c2.2-.8 2.8-2.2 1.2-4.2z"/>
         </svg>`;
 
-        const xboxSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        // Logotipo Oficial Xbox
+        const xboxSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" shape-rendering="geometricPrecision" aria-hidden="true">
           <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.35 3.18c.82.52 1.54 1.18 2.13 1.95-1.45.4-3.32 1.84-4.82 3.57-1.12-1.36-2.45-2.52-3.68-3.17 1.98-.9 4.37-.95 6.37-.35zM7.65 5.18c.95-.3 2.02-.38 3.05-.22-1.18.84-2.32 2.04-3.32 3.32-1.08-1.06-2.06-1.78-2.86-2.08.84-.46 1.94-.82 3.13-1.02zM4.2 9.1c.96.42 2.28 1.58 3.64 3.16-1.66 2.18-2.98 4.64-3.22 6.56A7.96 7.96 0 0 1 4.2 9.1zm7.8 4.74c2.08 2.16 4.02 4.86 4.14 6.62a7.96 7.96 0 0 1-8.28 0c.12-1.76 2.06-4.46 4.14-6.62zm4.16-1.58c1.36-1.58 2.68-2.74 3.64-3.16a7.96 7.96 0 0 1-.42 9.72c-.24-1.92-1.56-4.38-3.22-6.56z"/>
         </svg>`;
 
-        const steamPcSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        // Logotipo Oficial Steam / PC
+        const steamPcSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" shape-rendering="geometricPrecision" aria-hidden="true">
           <path d="M12 2a10 10 0 0 0-9.96 9.04l5.37 2.22a2.83 2.83 0 0 1 1.6-.5c.09 0 .17 0 .26.02l2.4-3.48v-.05a3.78 3.78 0 1 1 3.78 3.78h-.09l-3.42 2.44c0 .07.01.14.01.2a2.84 2.84 0 0 1-5.63.57L2.46 14.6A10 10 0 1 0 12 2zm3.45 5.73a2.52 2.52 0 1 0 0 5.04 2.52 2.52 0 0 0 0-5.04zm-6.44 6.13a1.95 1.95 0 0 0-1.15.38l1.23.51a1.45 1.45 0 1 1-1.08 2.69l-1.18-.49a1.96 1.96 0 0 0 3.68-.93c0-1.19-.97-2.16-2.16-2.16z"/>
         </svg>`;
 
-        const vrHeadsetSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        const vrHeadsetSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" shape-rendering="geometricPrecision" aria-hidden="true">
           <path d="M20.5 7h-17A2.5 2.5 0 0 0 1 9.5v5A2.5 2.5 0 0 0 3.5 17h4.38a2 2 0 0 0 1.79-1.1l.66-1.32a1.85 1.85 0 0 1 3.34 0l.66 1.32a2 2 0 0 0 1.79 1.1h4.38A2.5 2.5 0 0 0 23 14.5v-5A2.5 2.5 0 0 0 20.5 7zM7 13.5A1.5 1.5 0 1 1 8.5 12 1.5 1.5 0 0 1 7 13.5zm10 0A1.5 1.5 0 1 1 18.5 12 1.5 1.5 0 0 1 17 13.5z"/>
         </svg>`;
 
-        const retroSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        const retroSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" shape-rendering="geometricPrecision" aria-hidden="true">
           <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z"/>
         </svg>`;
 
-        if (low.includes('switch 2')) return { cls: 'plat-switch2', code: 'SW2', short: 'Switch 2', color: '#ff1f32', svg: switchSvg };
+        if (low.includes('switch 2')) return { cls: 'plat-switch2', code: 'SW2', short: 'Switch 2', color: '#e60012', svg: switchSvg };
         if (low.includes('switch'))   return { cls: 'plat-switch', code: 'NSW', short: 'Switch', color: '#e60012', svg: switchSvg };
         if (low.includes('vr2') || low.includes('psvr2')) return { cls: 'plat-psvr', code: 'PSVR2', short: 'PS VR2', color: '#0284c7', svg: psFamilySvg };
         if (low.includes('playstation 4 vr') || low.includes('ps4 vr') || low.includes('psvr')) return { cls: 'plat-psvr', code: 'PS4 VR', short: 'PS4 VR', color: '#0284c7', svg: psFamilySvg };
         if (low.includes('playstation 5') || /\bps5\b/.test(low)) return { cls: 'plat-ps5', code: 'PS5', short: 'PS5', color: '#6366f1', svg: psFamilySvg };
-        if (low.includes('playstation 4') || /\bps4\b/.test(low)) return { cls: 'plat-ps4', code: 'PS4', short: 'PS4', color: '#2563eb', svg: psFamilySvg };
-        if (low.includes('playstation 3') || /\bps3\b/.test(low)) return { cls: 'plat-ps3', code: 'PS3', short: 'PS3', color: '#64748b', svg: psFamilySvg };
+        if (low.includes('playstation 4') || /\bps4\b/.test(low)) return { cls: 'plat-ps4', code: 'PS4', short: 'PS4', color: '#00439c', svg: psFamilySvg };
+        if (low.includes('playstation 3') || /\bps3\b/.test(low)) return { cls: 'plat-ps3', code: 'PS3', short: 'PS3', color: '#475569', svg: psFamilySvg };
         if (low.includes('xbox')) return { cls: 'plat-xbox', code: 'XBOX', short: 'Xbox', color: '#107c10', svg: xboxSvg };
         if (low.includes('meta') || low.includes('quest') || low.includes('pc vr')) return { cls: 'plat-pcvr', code: 'PC VR', short: 'PC VR', color: '#0064e0', svg: vrHeadsetSvg };
-        if (low.includes('retro') || low.includes('emul')) return { cls: 'plat-retro', code: 'RETRO', short: 'Retro', color: '#8b5cf6', svg: retroSvg };
+        if (low.includes('ios') || low.includes('android')) return { cls: 'plat-mobile', code: p.toUpperCase().slice(0, 4), short: p, color: '#059669', svg: retroSvg };
+        if (low.includes('retro') || low.includes('emul')) return { cls: 'plat-retro', code: 'RETRO', short: 'Retro', color: '#7c3aed', svg: retroSvg };
         return { cls: 'plat-pc', code: 'PC', short: p || 'PC', color: '#38bdf8', svg: steamPcSvg };
       }
 
@@ -6846,6 +7065,10 @@
         const isPs = meta.cls.startsWith('plat-ps');
         const isSw2 = meta.cls === 'plat-switch2';
 
+        // En modo 'sidebar' (listados laterales de plataformas): solo el cuadrado limpio 22x22 con el logo oficial porque el nombre completo ya está escrito justo al lado
+        if (mode === 'sidebar') {
+          return `<span class="plat-official-pill ${meta.cls} icon-only" title="${escapeHtml(platform)}">${meta.svg}</span>`;
+        }
         if (mode === 'icon') {
           const subCode = isPs ? `<span>${escapeHtml(meta.code.replace('PS', ''))}</span>` : (isSw2 ? '<span>2</span>' : '');
           return `<span class="plat-official-pill ${meta.cls} ${subCode ? '' : 'icon-only'}" title="${escapeHtml(platform)}">${meta.svg}${subCode}</span>`;
@@ -6855,9 +7078,7 @@
       }
 
       function renderGamePlatformsIconsHtml(game, mode = 'short') {
-        const plats = Array.isArray(game?._platforms) && game._platforms.length
-          ? game._platforms
-          : [game?.platform || 'PC'];
+        const plats = getDisplayPlatformsForGame(game);
         const effectiveMode = plats.length > 1 && mode === 'short' ? 'icon' : mode;
         return `<span class="plat-badges-row">${plats.map((p) => renderOfficialPlatformBadgeHtml(p, effectiveMode)).join('')}</span>`;
       }
@@ -7319,7 +7540,7 @@
                       return `
                         <div class="stats-bar-item" data-set-platform="${escapeHtml(plat)}" title="Ver juegos de ${escapeHtml(plat)}">
                           <div style="display:flex; align-items:center; gap:0.45rem; min-width:0;">
-                            ${renderOfficialPlatformBadgeHtml(plat, 'icon')}
+                            ${renderOfficialPlatformBadgeHtml(plat, 'sidebar')}
                             <span style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(plat)}</span>
                           </div>
                           <div class="stats-bar-track">
@@ -7518,7 +7739,6 @@
                 ${items.map(({ game, hours }) => `
                   <div class="dur-game-tile" data-open-game="${game._uid}" data-card-uid="${game._uid}" title="${escapeHtml(game.title)} (${escapeHtml(game.platform)})${hours ? ` — ${hours} h` : ''}">
                     ${renderCoverImgHtml(game, 'js-card-img')}
-                    <div style="position:absolute; top:0.22rem; left:0.22rem; pointer-events:none;">${renderGamePlatformsIconsHtml(game, 'icon')}</div>
                     ${hours > 0 ? `<span class="dur-tile-badge">${hours}h</span>` : ''}
                     ${game.isVR ? `<span style="position:absolute; top:0.22rem; right:0.22rem; font-size:0.6rem; background:rgba(6,182,212,0.92); color:#fff; padding:0.05rem 0.25rem; border-radius:4px; font-weight:800;">VR</span>` : ''}
                   </div>
@@ -7701,7 +7921,7 @@
 
                       <div style="padding:0.75rem 0.85rem; display:flex; flex-direction:column; gap:0.28rem; flex:1;">
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.35rem;">
-                          ${renderGamePlatformsIconsHtml(g, 'short')}
+                          <span style="font-size:0.68rem; font-weight:800; color:var(--accent); text-transform:uppercase; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(formatGamePlatformsText(g))}</span>
                           <button type="button" class="btn btn-sm" data-toggle-owned="${g._uid}" style="padding:0.12rem 0.42rem; font-size:0.67rem;" title="Cambiar si lo tienes o no">${g.owned ? '📦 Lo tengo' : '🛒 No lo tengo'}</button>
                         </div>
 
@@ -7821,7 +8041,7 @@
 
         const platNavHtml = Object.keys(facets.counts).sort().map((plat) => `
           <button type="button" class="studio-nav-item ${activePlatform === plat && activeSection === 'catalog' ? 'active' : ''}" data-set-platform="${escapeHtml(plat)}">
-            <span style="display:inline-flex; align-items:center; gap:0.45rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${renderOfficialPlatformBadgeHtml(plat, 'icon')}<span>${escapeHtml(plat)}</span></span>
+            <span style="display:inline-flex; align-items:center; gap:0.45rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${renderOfficialPlatformBadgeHtml(plat, 'sidebar')}<span>${escapeHtml(plat)}</span></span>
             <span class="studio-nav-count">${facets.counts[plat]}</span>
           </button>
         `).join('');
@@ -7862,7 +8082,7 @@
                             ${g.isUpcoming ? `<span class="badge-upcoming">🚀 Próximo</span>` : ''}
                           </div>
                         </td>
-                        <td>${renderGamePlatformsIconsHtml(g, 'short')}</td>
+                        <td><span class="tag tag-platform">${escapeHtml(formatGamePlatformsText(g))}</span></td>
                         <td style="color:var(--text-secondary);">
                           ${g.isVR ? `<span class="badge-vr" style="margin-right:0.35rem;">🥽 VR</span>` : ''}
                           ${escapeHtml(g.genres?.slice(0, 2).join(', ') || '—')}
@@ -7901,8 +8121,8 @@
                         </div>
                       </div>
                       <div class="studio-card-body">
-                        <div class="studio-card-plat" style="gap:0.3rem;">
-                          ${renderGamePlatformsIconsHtml(g, studioGridSize === 'xs' ? 'icon' : 'short')}
+                        <div class="studio-card-plat">
+                          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(formatGamePlatformsText(g))}</span>
                           <button type="button" data-fav-uid="${g._uid}" style="background:none; border:none; cursor:pointer; font-size:0.9rem; flex-shrink:0;" title="Favorito">${g.favorite ? '❤️' : '🤍'}</button>
                         </div>
                         <h3 class="studio-card-title">${escapeHtml(g.title)}</h3>
@@ -8076,23 +8296,24 @@
         } else {
           mainZone = `
             <div style="max-width:1540px; margin:0 auto 1rem;">${buildMultifilterBarHtml(facets)}</div>
-            <div class="neon-grid">
+            <div class="neon-grid grid-size-${neonGridSize}">
               ${!slice.length ? buildEmptyStateHtml(facets.total > 0) : slice.map((g) => {
                 const sub = formatCleanCardSubtitle(g, ' // ');
+                const neonBadgeMode = (neonGridSize === 'sm' || neonGridSize === 'xs') ? 'icon' : 'short';
                 return `
                   <article class="neon-card" data-open-game="${g._uid}" data-card-uid="${g._uid}">
                     <div style="position:relative; aspect-ratio:2/3; background:#0d1224; overflow:hidden;">
                       ${renderCoverImgHtml(g, 'js-card-img')}
-                      <div style="position:absolute; top:0.45rem; left:0.45rem; right:0.45rem; display:flex; justify-content:space-between; align-items:flex-start; pointer-events:none; gap:0.25rem;">
-                        <div style="display:flex; gap:0.22rem; align-items:center; flex-wrap:wrap; max-width:76%;">${renderGamePlatformsIconsHtml(g, 'short')}${g.isVR ? '<span class="badge-vr">VR</span>' : ''}</div>
+                      <div style="position:absolute; top:0.42rem; left:0.42rem; right:0.42rem; display:flex; justify-content:space-between; align-items:flex-start; pointer-events:none; gap:0.25rem;">
+                        <div style="display:flex; gap:0.22rem; align-items:center; flex-wrap:wrap; max-width:78%;">${renderGamePlatformsIconsHtml(g, neonBadgeMode)}${g.isVR ? '<span class="badge-vr">VR</span>' : ''}</div>
                         <span class="js-card-mc">${typeof g.metacritic === 'number' ? `<span class="badge-mc ${getMetacriticClass(g.metacritic)}">${g.metacritic}</span>` : ''}</span>
                       </div>
-                      ${!g.owned ? `<span class="badge-unowned" style="position:absolute; bottom:0.45rem; left:0.45rem; background:rgba(6,7,13,0.9);">🛒 Deseo</span>` : ''}
-                      <button type="button" data-fav-uid="${g._uid}" style="position:absolute; bottom:0.45rem; right:0.45rem; width:28px; height:28px; border-radius:50%; border:1px solid rgba(255,255,255,0.2); background:rgba(6,7,13,0.85); cursor:pointer;">${g.favorite ? '❤️' : '🤍'}</button>
+                      ${!g.owned ? `<span class="badge-unowned" style="position:absolute; bottom:0.42rem; left:0.42rem; background:rgba(6,7,13,0.9);">🛒</span>` : ''}
+                      <button type="button" data-fav-uid="${g._uid}" style="position:absolute; bottom:0.42rem; right:0.42rem; width:28px; height:28px; border-radius:50%; border:1px solid rgba(255,255,255,0.2); background:rgba(6,7,13,0.85); cursor:pointer;">${g.favorite ? '❤️' : '🤍'}</button>
                     </div>
-                    <div style="padding:0.7rem 0.8rem; display:flex; flex-direction:column; gap:0.22rem;">
-                      <h3 style="font-size:0.86rem; font-weight:700; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${escapeHtml(g.title)}</h3>
-                      ${sub ? `<div style="font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:var(--text-muted);">${escapeHtml(sub)}</div>` : ''}
+                    <div class="neon-card-body" style="padding:0.7rem 0.8rem; display:flex; flex-direction:column; gap:0.22rem;">
+                      <h3 class="neon-card-title" style="font-size:0.86rem; font-weight:700; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${escapeHtml(g.title)}</h3>
+                      ${sub ? `<div class="neon-card-sub" style="font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:var(--text-muted);">${escapeHtml(sub)}</div>` : ''}
                     </div>
                   </article>
                 `;
@@ -8121,14 +8342,22 @@
 
               ${buildSectionTabsHtml()}
 
-              <div style="display:flex; gap:0.5rem; align-items:center; flex:1; max-width:390px; min-width:200px;">
-                <input class="input js-global-search" type="search" value="${escapeHtml(searchQuery)}" placeholder="SCANNER: título, género, VR..." style="font-family:'JetBrains Mono',monospace;" />
+              <div style="display:flex; gap:0.5rem; align-items:center; flex:1; max-width:510px; min-width:220px; flex-wrap:wrap; justify-content:flex-end;">
+                <input class="input js-global-search" type="search" value="${escapeHtml(searchQuery)}" placeholder="SCANNER: título, género, VR..." style="font-family:'JetBrains Mono',monospace; flex:1; min-width:165px;" />
                 <select class="select js-sort-select" style="width:auto;">
                   <option value="title-asc" ${sortBy === 'title-asc' ? 'selected' : ''}>A-Z</option>
                   <option value="metacritic-desc" ${sortBy === 'metacritic-desc' ? 'selected' : ''}>MC+</option>
                   <option value="hltb-asc" ${sortBy === 'hltb-asc' ? 'selected' : ''}>HLTB</option>
                   <option value="released-desc" ${sortBy === 'released-desc' ? 'selected' : ''}>NEW</option>
                 </select>
+                ${activeSection === 'catalog' ? `
+                  <div style="display:inline-flex; border:1px solid rgba(34,211,238,0.35); border-radius:8px; overflow:hidden; background:rgba(6,7,13,0.65);" title="Tamaño de portadas por fila en Neon">
+                    <button class="btn btn-sm" type="button" data-neon-grid="lg" style="border:none; border-radius:0; padding:0.32rem 0.46rem; ${neonGridSize === 'lg' ? 'background:#22d3ee; color:#06070d; font-weight:800;' : ''}" title="Grande">XL</button>
+                    <button class="btn btn-sm" type="button" data-neon-grid="md" style="border:none; border-radius:0; padding:0.32rem 0.46rem; ${neonGridSize === 'md' ? 'background:#22d3ee; color:#06070d; font-weight:800;' : ''}" title="Media">L</button>
+                    <button class="btn btn-sm" type="button" data-neon-grid="sm" style="border:none; border-radius:0; padding:0.32rem 0.46rem; ${neonGridSize === 'sm' ? 'background:#22d3ee; color:#06070d; font-weight:800;' : ''}" title="Compacta">M</button>
+                    <button class="btn btn-sm" type="button" data-neon-grid="xs" style="border:none; border-radius:0; padding:0.32rem 0.46rem; ${neonGridSize === 'xs' ? 'background:#22d3ee; color:#06070d; font-weight:800;' : ''}" title="Mini">S</button>
+                  </div>
+                ` : ''}
               </div>
             </header>
 
@@ -8236,7 +8465,7 @@
                 <div style="font-size:0.68rem; font-weight:700; color:var(--text-muted); padding:0.75rem 0.55rem 0.3rem; text-transform:uppercase;">Consolas</div>
                 ${Object.keys(facets.counts).sort().map((p) => `
                   <button type="button" class="desktop-tree-btn ${activePlatform === p ? 'active' : ''}" data-set-platform="${escapeHtml(p)}">
-                    <span style="display:inline-flex; align-items:center; gap:0.4rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${renderOfficialPlatformBadgeHtml(p, 'icon')}<span>${escapeHtml(p)}</span></span>
+                    <span style="display:inline-flex; align-items:center; gap:0.4rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${renderOfficialPlatformBadgeHtml(p, 'sidebar')}<span>${escapeHtml(p)}</span></span>
                     <span>${facets.counts[p]}</span>
                   </button>
                 `).join('')}
@@ -8248,7 +8477,7 @@
                     <img class="desktop-list-thumb js-card-img" src="${g.cover ? escapeHtml(g.cover) : TRANSPARENT_PIXEL}" alt="" loading="lazy" />
                     <div style="min-width:0; flex:1;">
                       <div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${g.favorite ? '❤️ ' : ''}${g.isVR ? '🥽 ' : ''}${escapeHtml(g.title)}</div>
-                      <div style="font-size:0.68rem; color:var(--text-muted); display:flex; align-items:center; gap:0.35rem; margin-top:0.12rem;">${renderGamePlatformsIconsHtml(g, 'short')}${!g.owned ? '<span>• 🛒 Deseo</span>' : ''}</div>
+                      <div style="font-size:0.68rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(formatGamePlatformsText(g))}${!g.owned ? ' • 🛒 Deseo' : ''}</div>
                     </div>
                   </div>
                 `).join('')}
@@ -8437,7 +8666,6 @@
                       ${renderCoverImgHtml(g, 'js-card-img')}
                       ${!done ? '<div class="media-unwatched-corner"></div>' : ''}
                       ${g.isVR ? `<span class="badge-vr" style="position:absolute; top:0.35rem; left:0.35rem;">VR</span>` : ''}
-                      <div style="position:absolute; bottom:0.35rem; left:0.35rem; pointer-events:none;">${renderGamePlatformsIconsHtml(g, 'icon')}</div>
                     </div>
                     <div style="font-size:0.83rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(g.title)}</div>
                     <div style="font-size:0.73rem; color:var(--text-muted); margin-top:-0.22rem;">
@@ -8478,7 +8706,7 @@
               <div style="font-size:0.66rem; font-weight:800; color:var(--text-muted); text-transform:uppercase; padding:0.85rem 0.65rem 0.3rem;">Bibliotecas</div>
               ${Object.keys(facets.counts).sort().map((p) => `
                 <button type="button" class="media-nav-btn ${activePlatform === p && activeSection === 'catalog' ? 'active' : ''}" data-set-platform="${escapeHtml(p)}">
-                  <span style="display:inline-flex; align-items:center; gap:0.42rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${renderOfficialPlatformBadgeHtml(p, 'icon')}<span>${escapeHtml(p)}</span></span>
+                  <span style="display:inline-flex; align-items:center; gap:0.42rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${renderOfficialPlatformBadgeHtml(p, 'sidebar')}<span>${escapeHtml(p)}</span></span>
                   <span style="font-size:0.74rem; opacity:0.75;">${facets.counts[p]}</span>
                 </button>
               `).join('')}
@@ -8556,7 +8784,6 @@
                     <div class="os-tile ${idx === consoleFocusedIndex ? 'focused' : ''}" data-focus-os="${idx}" data-card-uid="${g._uid}">
                       ${renderCoverImgHtml(g, 'js-card-img')}
                       ${g.isVR ? `<span class="badge-vr" style="position:absolute; top:0.3rem; right:0.3rem;">VR</span>` : ''}
-                      <div style="position:absolute; bottom:0.3rem; left:0.3rem; pointer-events:none;">${renderGamePlatformsIconsHtml(g, 'icon')}</div>
                     </div>
                   `).join('')}
                 </div>
@@ -8568,7 +8795,7 @@
               <div class="os-spotlight">
                 <div style="display:flex; gap:0.45rem; align-items:center; margin-bottom:0.4rem; flex-wrap:wrap;">
                   <span class="tag" style="background:rgba(34,211,238,0.25); color:#67e8f9; border-color:rgba(34,211,238,0.45); font-family:'JetBrains Mono',monospace;">${consoleFocusedIndex + 1} / ${games.length}</span>
-                  ${renderGamePlatformsIconsHtml(focused, 'full')}
+                  <span class="tag" style="background:rgba(34,211,238,0.2); color:#22d3ee; border-color:#22d3ee;">${escapeHtml(formatGamePlatformsText(focused))}</span>
                   ${focused.isVR ? `<span class="badge-vr">🥽 VR</span>` : ''}
                   <span class="${focused.owned ? 'badge-owned' : 'badge-unowned'}">${focused.owned ? '✅ Lo tengo' : '🛒 No lo tengo'}</span>
                   ${typeof focused.metacritic === 'number' ? `<span class="badge-mc ${getMetacriticClass(focused.metacritic)}">Metacritic ${focused.metacritic}</span>` : ''}
@@ -9250,7 +9477,7 @@
         return platformsArray?.[0] || 'PC';
       }
 
-      async function createOnTheFlyGameCard({ title, platform, rawgId = null, initialStatus = 'none', initialFav = false }) {
+      async function createOnTheFlyGameCard({ title, platform, releasePlatforms = [], rawgId = null, initialStatus = 'none', initialFav = false }) {
         const cleanTitle = normalizeTitleForSearch(title);
         const chosenPlatform = platform || 'PC';
         const uniqueKey = buildUniqueKey(chosenPlatform, title);
@@ -9268,6 +9495,7 @@
           title,
           cleanTitle,
           platform: chosenPlatform,
+          releasePlatforms: normalizeReleasePlatformsList(releasePlatforms),
           telegramUrl: '',
           owned: false,
           favorite: initialFav,
@@ -9305,6 +9533,9 @@
           draft.released = rawgData.released || draft.released || '';
           draft.tba = rawgData.tba;
           draft.genres = rawgData.genres?.length ? rawgData.genres : (draft.genres || []);
+          if (rawgData.platformsList?.length) {
+            draft.releasePlatforms = normalizeReleasePlatformsList(rawgData.platformsList);
+          }
           draft.tags = rawgData.tags?.length ? rawgData.tags : (draft.tags || []);
           draft.metacritic = rawgData.metacritic ?? null;
           draft.rating = rawgData.rating ?? null;
@@ -9547,6 +9778,7 @@
               rec.released = rec.released || rawgData.released || '';
               rec.tba = Boolean(rawgData.tba || rec.tba);
               if (!rec.genres?.length && rawgData.genres?.length) rec.genres = rawgData.genres;
+                if (rawgData.platformsList?.length) rec.releasePlatforms = normalizeReleasePlatformsList(rawgData.platformsList);
               if (!rec.tags?.length && rawgData.tags?.length) rec.tags = rawgData.tags;
               if (rec.metacritic === null || rec.metacritic === undefined) rec.metacritic = rawgData.metacritic;
               rec.rating = rec.rating ?? rawgData.rating;
@@ -9762,6 +9994,7 @@
             rec.released = rawg.released || rec.released || '';
             rec.tba = rawg.tba;
             rec.genres = rawg.genres?.length ? rawg.genres : (rec.genres || []);
+            if (rawg.platformsList?.length) rec.releasePlatforms = normalizeReleasePlatformsList(rawg.platformsList);
             rec.tags = rawg.tags?.length ? rawg.tags : (rec.tags || []);
             rec.metacritic = rawg.metacritic ?? rec.metacritic ?? null;
             rec.rating = rawg.rating ?? rec.rating ?? null;
@@ -9994,6 +10227,23 @@
         const game = resolveGame(currentModalUid);
         if (!game) return;
 
+        // Si es un juego que NO tienes guardado de antes sin lista de plataformas de lanzamiento, obtenerlas en segundo plano desde RAWG
+        if (!game.owned && (!Array.isArray(game.releasePlatforms) || !game.releasePlatforms.length) && !game._checkedRelPlats) {
+          game._checkedRelPlats = true;
+          const rKey = (localStorage.getItem(STORAGE_KEYS.RAWG) || '').trim();
+          if (rKey) {
+            fetchCompleteMetadataFromRAWG(game.cleanTitle || normalizeTitleForSearch(game.title), rKey, game.rawgId || null).then(async (rData) => {
+              if (rData?.platformsList?.length) {
+                game.releasePlatforms = normalizeReleasePlatformsList(rData.platformsList);
+                await persistSingleGame(game, false, { silentMetaOnly: true });
+                if (currentModalUid === game._uid && gameModal.classList.contains('open')) {
+                  renderModalContents();
+                }
+              }
+            });
+          }
+        }
+
         // Si por cualquier motivo esta sinopsis antigua sigue en inglés, traducirla en caliente sin botones
         if (game.description && isLikelyEnglishText(game.description)) {
           ensureGameSynopsisInSpanishNow(game).then((changed) => {
@@ -10075,7 +10325,7 @@
 
                 <div class="mob-ficha-hero-meta">
                   <div style="display:flex; gap:0.32rem; align-items:center; flex-wrap:wrap;">
-                    ${renderOfficialPlatformBadgeHtml(game.platform, 'full')}
+                    ${renderGamePlatformsIconsHtml(game, (!game.owned && getDisplayPlatformsForGame(game).length > 2) ? 'short' : 'full')}
                     ${typeof game.metacritic === 'number' ? `<span class="badge-mc ${getMetacriticClass(game.metacritic)}">MC ${game.metacritic}</span>` : ''}
                     ${game.isVR ? `<span class="badge-vr">🥽 VR</span>` : ''}
                   </div>
@@ -10265,7 +10515,7 @@
             <div class="modal-header-strip">
               <div>
                 <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap; margin-bottom:0.3rem;">
-                  ${renderOfficialPlatformBadgeHtml(game.platform, 'full')}
+                  ${renderGamePlatformsIconsHtml(game, 'full')}
                   ${game.isVR ? `<span class="badge-vr">🥽 Realidad Virtual (VR)</span>` : ''}
                   <span class="${game.owned ? 'badge-owned' : 'badge-unowned'}">${game.owned ? '✅ Lo tengo en colección' : '🛒 No lo tengo (Lista de deseos)'}</span>
                   ${game.isUpcoming ? `<span class="badge-upcoming">🚀 Próximo lanzamiento (${escapeHtml(game.released || 'TBA')})</span>` : ''}
@@ -10967,6 +11217,7 @@
             released: rawg.released,
             tba: rawg.tba,
             genres: rawg.genres,
+            releasePlatforms: normalizeReleasePlatformsList(rawg.platformsList || []),
             tags: rawg.tags,
             metacritic: rawg.metacritic,
             rating: rawg.rating,
@@ -11103,6 +11354,7 @@
             await createOnTheFlyGameCard({
               title: hit.title,
               platform: plat,
+              releasePlatforms: hit.platforms || [],
               rawgId: hit.rawgId || null,
               initialStatus: 'none'
             });
@@ -11291,6 +11543,14 @@
         if (studioGridBtn) {
           studioGridSize = studioGridBtn.getAttribute('data-studio-grid');
           localStorage.setItem(STORAGE_KEYS.STUDIO_GRID, studioGridSize);
+          renderShell();
+          return;
+        }
+
+        const neonGridBtn = e.target.closest('[data-neon-grid]');
+        if (neonGridBtn) {
+          neonGridSize = neonGridBtn.getAttribute('data-neon-grid');
+          localStorage.setItem(STORAGE_KEYS.NEON_GRID, neonGridSize);
           renderShell();
           return;
         }
@@ -11656,9 +11916,9 @@
           if (act === 'close-drawer') {
             toggleMobileDrawer(false);
             renderMobileChrome(getAvailableFacets());
-          } else if (act === 'open-appearance') {
+          } else if (act === 'open-settings-drawer' || act === 'open-appearance') {
             toggleMobileDrawer(false);
-            openMobileSheet('appearance');
+            openSettingsModal();
           } else if (act === 'cloud-sync') {
             toggleMobileDrawer(false);
             await runEncryptedCloudSync('merge');
@@ -11846,6 +12106,8 @@
           delete copy._search;
           delete copy._uid;
           delete copy._fieldSnap;
+            delete copy._checkedRelPlats;
+            delete copy._platforms;
           cleanExport[k] = copy;
         }
         const blob = new Blob([JSON.stringify(cleanExport, null, 2)], { type: 'application/json' });
@@ -12033,6 +12295,7 @@
             visibleLimit = PAGE_CHUNK;
             studioViewMode = 'cards';
             studioGridSize = 'lg';
+            neonGridSize = 'lg';
             activeLayout = 'studio';
             activeSection = 'catalog';
             mobileSurface = 'slate';
@@ -12564,6 +12827,8 @@
           delete copy._search;
           delete copy._uid;
           delete copy._fieldSnap;
+            delete copy._checkedRelPlats;
+            delete copy._platforms;
           cleanGames[k] = copy;
         }
         const snapshot = {
@@ -12712,6 +12977,7 @@
             ? (rem.screenshots?.length ? rem.screenshots : (loc.screenshots || []))
             : loc.screenshots,
           genres: (preferRemBase ? rem.genres : loc.genres)?.length ? (preferRemBase ? rem.genres : loc.genres) : (loc.genres?.length ? loc.genres : (rem.genres || [])),
+          releasePlatforms: normalizeReleasePlatformsList((rem.releasePlatforms?.length ? rem.releasePlatforms : loc.releasePlatforms) || []),
           trofeosPsnData: bestPsnData || null,
           updatedAt: Math.max(
             locBaseTs,
