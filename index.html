@@ -4532,6 +4532,290 @@
       to   { transform: scale(1.28); opacity: 1; }
     }
 
+
+    /* =========================================================================
+       19. MEJORAS v4.1: FIX CARÁTULAS NEON, CUADRÍCULA CONFIGURABLE STUDIO,
+           ICONOS OFICIALES DE PLATAFORMA, ESTADÍSTICAS GLOBALES Y GUÍA TROFEOSPSN
+       ========================================================================= */
+    .js-card-img,
+    .neon-card img,
+    .tracker-card img {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      object-position: center top !important;
+      display: block !important;
+    }
+
+    .studio-cards-grid.grid-size-lg {
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 1.15rem;
+    }
+    .studio-cards-grid.grid-size-md {
+      grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+      gap: 0.9rem;
+    }
+    .studio-cards-grid.grid-size-sm {
+      grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+      gap: 0.72rem;
+    }
+    .studio-cards-grid.grid-size-xs {
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 0.58rem;
+    }
+    .studio-cards-grid.grid-size-sm .studio-card-body,
+    .studio-cards-grid.grid-size-xs .studio-card-body {
+      padding: 0.5rem 0.58rem;
+      gap: 0.18rem;
+    }
+    .studio-cards-grid.grid-size-sm .studio-card-title { font-size: 0.8rem; }
+    .studio-cards-grid.grid-size-xs .studio-card-title { font-size: 0.73rem; -webkit-line-clamp: 1; }
+    .studio-cards-grid.grid-size-xs .studio-card-meta  { display: none; }
+
+    .plat-badges-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.26rem;
+      flex-wrap: wrap;
+      max-width: 100%;
+    }
+    .plat-official-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.26rem;
+      height: 21px;
+      padding: 0 0.42rem;
+      border-radius: 6px;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      line-height: 1;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .plat-official-pill.icon-only {
+      padding: 0 0.32rem;
+      min-width: 22px;
+    }
+    .plat-official-pill svg {
+      display: block;
+      flex-shrink: 0;
+    }
+    .plat-switch  { background: linear-gradient(135deg, #e60012, #b8000e); border-color: rgba(255, 160, 160, 0.35); }
+    .plat-switch2 { background: linear-gradient(135deg, #ff1f32, #9e000d); border-color: rgba(255, 210, 210, 0.45); }
+    .plat-ps5     { background: linear-gradient(135deg, #1e293b, #090d16); border-color: rgba(255, 255, 255, 0.42); color: #f8fafc; }
+    .plat-ps4     { background: linear-gradient(135deg, #00439c, #002966); border-color: rgba(96, 165, 250, 0.42); }
+    .plat-ps3     { background: linear-gradient(135deg, #334155, #0f172a); border-color: rgba(148, 163, 184, 0.4); }
+    .plat-psvr    { background: linear-gradient(135deg, #0284c7, #00439c); border-color: rgba(103, 232, 249, 0.45); }
+    .plat-xbox    { background: linear-gradient(135deg, #107c10, #0a4f0a); border-color: rgba(134, 239, 172, 0.38); }
+    .plat-pc      { background: linear-gradient(135deg, #1b2838, #111827); border-color: rgba(56, 189, 248, 0.38); }
+    .plat-pcvr    { background: linear-gradient(135deg, #0064e0, #1e3a8a); border-color: rgba(147, 197, 253, 0.42); }
+    .plat-retro   { background: linear-gradient(135deg, #7c3aed, #4c1d95); border-color: rgba(216, 180, 254, 0.38); }
+
+    .multiplat-switcher-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      padding: 0.5rem 0.7rem;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      margin-top: 0.25rem;
+    }
+    .multiplat-variant-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.26rem 0.58rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .multiplat-variant-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text-primary);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .stats-stage {
+      max-width: 1520px;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+    .stats-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 0.9rem;
+    }
+    .stats-kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.05rem 1.15rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+    }
+    .stats-panels-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.1rem;
+    }
+    .stats-panel-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .stats-panel-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .stats-bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.62rem;
+    }
+    .stats-bar-item {
+      display: grid;
+      grid-template-columns: minmax(115px, 165px) 1fr auto;
+      align-items: center;
+      gap: 0.7rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .stats-bar-item:hover .stats-bar-fill {
+      filter: brightness(1.15);
+    }
+    .stats-bar-track {
+      height: 11px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+    .stats-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease, filter 0.15s ease;
+    }
+    .stats-donut-layout {
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    .stats-trophy-showcase {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+    .stats-cup-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.8rem 0.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.3rem;
+    }
+
+    .psn-flag-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      font-size: 0.63rem;
+      font-weight: 800;
+      padding: 0.1rem 0.4rem;
+      border-radius: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .psn-flag-perdible { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+    .psn-flag-online   { background: rgba(14, 165, 233, 0.18); color: #7dd3fc; border: 1px solid rgba(14, 165, 233, 0.45); }
+    .psn-flag-bug      { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .psn-flag-historia { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.38); }
+    .psn-flag-colecc   { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.4); }
+    .psn-flag-oculto   { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+
+    .trophy-guide-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 0.72rem 0.85rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      transition: border-color 0.15s ease;
+    }
+    .trophy-guide-card.unlocked {
+      border-color: var(--success);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .trophy-howto-text {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      line-height: 1.54;
+      white-space: pre-line;
+    }
+    .trophy-howto-text.clamped {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .psn-roadmap-details {
+      margin-top: 0.7rem;
+      background: rgba(9, 13, 22, 0.38);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.55rem 0.8rem;
+    }
+    .psn-roadmap-details summary {
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #7dd3fc;
+      user-select: none;
+    }
+
+    @media (max-width: 900px) {
+      .stats-panels-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .stats-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+      .stats-donut-layout { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+      .stats-trophy-showcase { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stats-bar-item { grid-template-columns: 112px 1fr auto; gap: 0.45rem; font-size: 0.75rem; }
+    }
+
   </style>
 </head>
 <body>
@@ -4814,6 +5098,7 @@
         THEME: `${STORAGE_PREFIX}theme`,
         LAYOUT: `${STORAGE_PREFIX}layout`,
         STUDIO_VIEW: `${STORAGE_PREFIX}studio_view`,
+        STUDIO_GRID: `${STORAGE_PREFIX}studio_grid`,
         SECTION: `${STORAGE_PREFIX}section`,
         SYNC_TOKEN: `${STORAGE_PREFIX}sync_token`,
         SYNC_PASS: `${STORAGE_PREFIX}sync_master_pass`,
@@ -4850,12 +5135,12 @@
       const REGEX_TXT_LINE = /^\[(.*?)\]\s*\((https:\/\/t\.me\/.*?)\)/;
 
       const LAYOUT_OPTIONS = [
-        { id: 'studio',   icon: '💼', title: 'GamesList Studio',   sub: 'Moderno & Profesional',   accent: '#6366f1', label: '💼 GamesList Studio' },
-        { id: 'neon',     icon: '⚡', title: 'GAMESLIST // NEON',  sub: 'Cyber Arcade & Dock HUD', accent: '#22d3ee', label: '⚡ GAMESLIST // NEON' },
+        { id: 'studio',   icon: '💼', title: 'Diseño Studio',      sub: 'Moderno & Profesional',   accent: '#6366f1', label: '💼 Diseño Studio' },
+        { id: 'neon',     icon: '⚡', title: 'Diseño Neon',        sub: 'Cyber Arcade & Dock HUD', accent: '#22d3ee', label: '⚡ Diseño Neon' },
         { id: 'playnite', icon: '🖥️', title: 'GamesList Desktop',  sub: 'Lanzador 3 Paneles',      accent: '#38bdf8', label: '🖥️ GamesList Desktop' },
-        { id: 'gameflix', icon: '🎬', title: 'GAMESLIST+',         sub: 'Streaming OTT & Cine',    accent: '#e50914', label: '🎬 GAMESLIST+' },
-        { id: 'plex',     icon: '🍿', title: 'gameslist MEDIA',    sub: 'Servidor Plex / Jellyfin',accent: '#e5a00d', label: '🍿 gameslist MEDIA' },
-        { id: 'console',  icon: '🎮', title: 'GamesList OS',       sub: 'Consola TV & Mando',      accent: '#06b6d4', label: '🎮 GamesList OS' }
+        { id: 'gameflix', icon: '🎬', title: 'Diseño Cinema',      sub: 'Streaming & Carruseles',  accent: '#e50914', label: '🎬 Diseño Cinema' },
+        { id: 'plex',     icon: '🍿', title: 'Diseño Media',       sub: 'Servidor Multimedia',     accent: '#e5a00d', label: '🍿 Diseño Media' },
+        { id: 'console',  icon: '🎮', title: 'Diseño Consola',     sub: 'Interfaz TV & Mando',     accent: '#06b6d4', label: '🎮 Diseño Consola' }
       ];
 
       const STATUS_LABELS = {
@@ -4899,6 +5184,7 @@
       let activeLayout = 'studio';
       let activeSection = 'catalog'; // 'catalog' | 'durations' | 'tracker'
       let studioViewMode = 'cards';  // 'cards' | 'table'
+      let studioGridSize = 'lg';     // 'lg' | 'md' | 'sm' | 'xs'
       let durationMetric = 'main';   // 'main' | 'extra' | 'completionist'
       let trackerSubTab = 'NONE'; // 'NONE' (solo buscador) | 'FAV' | 'want' | 'playing' | 'played' | 'upcoming'
 
@@ -5425,6 +5711,9 @@
             if (game.owned || game.telegramUrl) { game.ownedAt = game.ownedAt || now; userMutated = true; }
           }
 
+          if (game.trophiesCheckedAt && (!prevRec || prevRec.trophiesCheckedAt !== game.trophiesCheckedAt)) {
+            userMutated = true;
+          }
           if (userMutated) {
             game.updatedAt = Math.max(Number(game.updatedAt) || 0, now);
           }
@@ -5478,9 +5767,11 @@
         syncDeviceEnvironmentAttributes();
 
         const savedSection = localStorage.getItem(STORAGE_KEYS.SECTION) || 'catalog';
-        activeSection = ['catalog', 'durations', 'tracker'].includes(savedSection) ? savedSection : 'catalog';
+        activeSection = ['catalog', 'durations', 'tracker', 'stats'].includes(savedSection) ? savedSection : 'catalog';
 
         studioViewMode = localStorage.getItem(STORAGE_KEYS.STUDIO_VIEW) || 'cards';
+        const savedGridSz = localStorage.getItem(STORAGE_KEYS.STUDIO_GRID) || 'lg';
+        studioGridSize = ['lg', 'md', 'sm', 'xs'].includes(savedGridSz) ? savedGridSz : 'lg';
 
         inputSgdbKey.value = localStorage.getItem(STORAGE_KEYS.SGDB) || '';
         inputRawgKey.value = localStorage.getItem(STORAGE_KEYS.RAWG) || '';
@@ -5960,9 +6251,12 @@
             </div>
 
             <div class="mob-drawer-sec">📌 Estados de Colección</div>
-            <button type="button" class="mob-drawer-item ${activePlatform === 'ALL' && activeStatusFilter === 'ALL' ? 'active' : ''}" data-mob-reset="1">
+            <button type="button" class="mob-drawer-item ${activeSection === 'catalog' && activePlatform === 'ALL' && activeStatusFilter === 'ALL' ? 'active' : ''}" data-mob-reset="1">
               <span>📚 Todo el Catálogo</span>
               <span class="studio-nav-count">${facets.total}</span>
+            </button>
+            <button type="button" class="mob-drawer-item ${activeSection === 'stats' ? 'active' : ''}" data-mob-section-jump="stats">
+              <span>📊 Estadísticas Globales</span>
             </button>
             <button type="button" class="mob-drawer-item ${activeStatusFilter === 'FAV' ? 'active' : ''}" data-mob-status="FAV">
               <span>❤️ Favoritos</span>
@@ -5984,7 +6278,7 @@
             <div class="mob-drawer-sec">🕹️ Plataformas</div>
             ${Object.keys(facets.counts).sort().map((p) => `
               <button type="button" class="mob-drawer-item ${activePlatform === p ? 'active' : ''}" data-mob-platform="${escapeHtml(p)}">
-                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${/vr/i.test(p) ? '🥽 ' : ''}${escapeHtml(p)}</span>
+                <span style="display:inline-flex; align-items:center; gap:0.45rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${renderOfficialPlatformBadgeHtml(p, 'icon')}<span>${escapeHtml(p)}</span></span>
                 <span class="studio-nav-count">${facets.counts[p]}</span>
               </button>
             `).join('') || '<div style="padding:0.4rem 1rem; font-size:0.78rem; color:var(--text-muted);">Importa un .TXT o sincroniza con ☁️</div>'}
@@ -6115,7 +6409,6 @@
             <button type="button" class="mpro-pill ${activeStatusFilter === 'FAV' ? 'active' : ''}" data-set-status="FAV">❤️ Favoritos</button>
             <button type="button" class="mpro-pill ${activeStatusFilter === 'playing' ? 'active' : ''}" data-set-status="playing">🎮 En Curso</button>
             <button type="button" class="mpro-pill ${activeStatusFilter === 'want' ? 'active' : ''}" data-set-status="want">🎯 Quiero</button>
-            ${facets.vrCount > 0 ? `<button type="button" class="mpro-pill ${activeVrFilter === 'VR_ONLY' ? 'active' : ''}" data-action="toggle-vr-quick">🥽 VR <span class="mpro-pill-count">${facets.vrCount}</span></button>` : ''}
             ${Object.keys(facets.counts).sort().map((p) => `
               <button type="button" class="mpro-pill ${activePlatform === p ? 'active' : ''}" data-chip-platform="${escapeHtml(p)}">
                 ${escapeHtml(p)} <span class="mpro-pill-count">${facets.counts[p]}</span>
@@ -6130,6 +6423,8 @@
           sectionContentHtml = buildMobileProDurationsViewHtml(games, facets);
         } else if (activeSection === 'tracker') {
           sectionContentHtml = buildTrackerAndDiscoverHtml(facets);
+        } else if (activeSection === 'stats') {
+          sectionContentHtml = buildGlobalStatisticsHtml(facets);
         } else {
           // Sección Principal: Catálogo Mobile Pro
           const slice = games.slice(0, visibleLimit);
@@ -6179,6 +6474,7 @@
                       ${renderCoverImgHtml(g, 'js-card-img')}
                       ${mobileShowBadges && typeof g.metacritic === 'number' ? `<span class="badge-mc ${getMetacriticClass(g.metacritic)}" style="position:absolute; top:0.28rem; right:0.28rem; font-size:0.62rem; padding:0.08rem 0.3rem;">${g.metacritic}</span>` : ''}
                       ${mobileShowBadges && g.isVR ? `<span class="badge-vr" style="position:absolute; top:0.28rem; left:0.28rem; font-size:0.56rem; padding:0.06rem 0.28rem;">VR</span>` : ''}
+                      <div style="position:absolute; bottom:0.26rem; left:0.26rem; right:0.26rem; pointer-events:none;">${renderGamePlatformsIconsHtml(g, 'icon')}</div>
                     </div>
                     <div class="mpro-tile-3-title">${escapeHtml(g.title)}</div>
                   </article>
@@ -6198,7 +6494,7 @@
                       </div>
                       <div class="mpro-list-main">
                         <div style="display:flex; align-items:center; gap:0.32rem; flex-wrap:wrap;">
-                          <span class="mpro-card-plat">${escapeHtml(g.platform)}</span>
+                          ${renderGamePlatformsIconsHtml(g, 'short')}
                           ${g.isVR ? `<span class="badge-vr" style="font-size:0.58rem; padding:0.06rem 0.3rem;">VR</span>` : ''}
                           ${!g.owned ? `<span class="badge-unowned" style="font-size:0.58rem; padding:0.06rem 0.32rem;">Deseo</span>` : ''}
                         </div>
@@ -6241,7 +6537,7 @@
                         <button type="button" class="mpro-fav-fab" data-fav-uid="${g._uid}" aria-label="Favorito">${g.favorite ? '❤️' : '🤍'}</button>
                       </div>
                       <div class="mpro-card-info">
-                        <div class="mpro-card-plat">${escapeHtml(g.platform)}</div>
+                        <div style="margin-bottom:0.1rem;">${renderGamePlatformsIconsHtml(g, 'short')}</div>
                         <h3 class="mpro-card-title">${escapeHtml(g.title)}</h3>
                         ${sub ? `<div class="mpro-card-sub"><span>${escapeHtml(sub)}</span></div>` : ''}
                       </div>
@@ -6255,9 +6551,9 @@
 
           sectionContentHtml = `
             <div class="mpro-metrics-strip">
-              <div class="mpro-metric-box">
+              <div class="mpro-metric-box" data-set-section="stats" style="cursor:pointer;">
                 <div class="mpro-metric-val">${games.length}</div>
-                <div class="mpro-metric-lbl">${games.length === facets.total ? 'Juegos' : `De ${facets.total}`}</div>
+                <div class="mpro-metric-lbl">${games.length === facets.total ? '📊 Juegos' : `De ${facets.total}`}</div>
               </div>
               <div class="mpro-metric-box">
                 <div class="mpro-metric-val">${avgMc}</div>
@@ -6310,7 +6606,7 @@
                       <span class="mpro-brand-name">GamesList</span>
                       <span class="mpro-pro-pill">Mobile</span>
                     </div>
-                    <span class="mpro-brand-sub">${activeSection === 'durations' ? 'Atlas de Duraciones' : (activeSection === 'tracker' ? 'Mi Lista & Descubrir' : `${facets.total} títulos en colección`)}</span>
+                    <span class="mpro-brand-sub">${activeSection === 'durations' ? 'Atlas de Duraciones' : (activeSection === 'tracker' ? 'Mi Lista & Descubrir' : (activeSection === 'stats' ? 'Estadísticas Globales' : `${facets.total} títulos en colección`))}</span>
                   </div>
                 </div>
 
@@ -6319,12 +6615,13 @@
                     <span>☁️</span>
                     ${cloudReady ? `<span class="mpro-cloud-dot ${isCloudSyncing ? 'syncing' : (cloudDirtyQueue ? 'dirty' : '')}"></span>` : ''}
                   </button>
+                  <button type="button" class="mpro-icon-btn ${activeSection === 'stats' ? 'accent-tint' : ''}" data-set-section="${activeSection === 'stats' ? 'catalog' : 'stats'}" title="Estadísticas Globales">📊</button>
                   <button type="button" class="mpro-icon-btn" data-action="random" title="Juego al azar">🎲</button>
                   <button type="button" class="mpro-icon-btn" data-action="open-mobile-appearance" title="Personalizar Tema Móvil">🎛️</button>
                 </div>
               </div>
 
-              ${!mobileOneHand && activeSection !== 'tracker' ? buildMobileProSearchBarHtml(activeFilterCount) : ''}
+              ${!mobileOneHand && activeSection !== 'tracker' && activeSection !== 'stats' ? buildMobileProSearchBarHtml() : ''}
             </header>
 
             ${activeSection === 'catalog' ? quickChipsHtml : ''}
@@ -6341,9 +6638,9 @@
               </nav>
             ` : ''}
 
-            ${mobileOneHand && activeSection !== 'tracker' ? `
+            ${mobileOneHand && activeSection !== 'tracker' && activeSection !== 'stats' ? `
               <div class="mpro-onehand-bar">
-                ${buildMobileProSearchBarHtml(activeFilterCount)}
+                ${buildMobileProSearchBarHtml()}
               </div>
             ` : ''}
           </div>
@@ -6435,7 +6732,7 @@
       }
 
       function switchSection(sec) {
-        if (!['catalog', 'durations', 'tracker'].includes(sec)) return;
+        if (!['catalog', 'durations', 'tracker', 'stats'].includes(sec)) return;
         closeCustomLayoutMenu();
         if (isMobileViewportActive && activeSection === 'catalog' && sec !== 'catalog') {
           pushVirtualBackLayer('section');
@@ -6467,6 +6764,7 @@
             <button type="button" class="sec-nav-btn ${activeSection === 'catalog' ? 'active' : ''}" data-set-section="catalog">📚 Catálogo</button>
             <button type="button" class="sec-nav-btn ${activeSection === 'durations' ? 'active' : ''}" data-set-section="durations">⏱️ Duraciones</button>
             <button type="button" class="sec-nav-btn ${activeSection === 'tracker' ? 'active' : ''}" data-set-section="tracker">🌟 Mi Lista & Descubrir</button>
+            <button type="button" class="sec-nav-btn ${activeSection === 'stats' ? 'active' : ''}" data-set-section="stats">📊 Estadísticas</button>
           </div>
         `;
       }
@@ -6484,6 +6782,86 @@
         `;
       }
 
+
+      // =========================================================================
+      // ICONOS OFICIALES DE PLATAFORMA Y DEDUPLICACIÓN MULTI-PLATAFORMA
+      // =========================================================================
+      function getGameNormTitleKey(g) {
+        return String(g?.cleanTitle || normalizeTitleForSearch(g?.title || '')).toLowerCase().trim();
+      }
+
+      function getOwnedVariantsForGame(game) {
+        if (!game) return [];
+        const norm = getGameNormTitleKey(game);
+        if (!norm) return game.owned ? [game] : [];
+        const matches = Object.values(gamesMap)
+          .filter((item) => item.owned && getGameNormTitleKey(item) === norm)
+          .sort((a, b) => a.platform.localeCompare(b.platform));
+        return matches.length ? matches : (game.owned ? [game] : []);
+      }
+
+      function getOfficialPlatformMeta(platform) {
+        const p = String(platform || '').trim();
+        const low = p.toLowerCase();
+
+        const switchSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M10.4 2.5H7.2C4.6 2.5 2.5 4.6 2.5 7.2v9.6c0 2.6 2.1 4.7 4.7 4.7h3.2V2.5zm-1.7 17.3H7.2c-1.6 0-3-1.3-3-3V7.2c0-1.6 1.3-3 3-3h1.5v15.6zM6.9 7.1a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0-2.9zm9.9-4.6h-3.2v19h3.2c2.6 0 4.7-2.1 4.7-4.7V7.2c0-2.6-2.1-4.7-4.7-4.7zm.2 12.1a1.55 1.55 0 1 1 0-3.1 1.55 1.55 0 0 1 0 3.1z"/>
+        </svg>`;
+
+        const psFamilySvg = `<svg width="14" height="13" viewBox="0 0 32 24" fill="currentColor" aria-hidden="true">
+          <path d="M12.2 2.2v19.4l4.2 1.3V8.1c0-.9.4-1.5 1.1-1.3.9.2 1.1 1.1 1.1 2v6.1c3.3 1.1 5.9 0 5.9-4.2 0-4.3-1.5-6.1-6.3-7.6-1.8-.6-4.2-1.1-6-.9zM11 18.8l-7.2-2.5c-.9-.3-1.1-.8-.3-1.1l7.5-2.6v-2.4L1.9 13.4c-2.2.8-2.6 2.2-.7 3.1l9.8 3.5v-1.2zm18.7-2.1c-2.2-.8-5.1-.9-7.7-.2l-3.2 1.1v2.5l6.6-2.3c.9-.3 1.8-.2 2.1.2.4.4-.2.9-1.1 1.2l-7.6 2.7v2.3l9.7-3.4c2.2-.8 2.8-2.1 1.2-4.1z"/>
+        </svg>`;
+
+        const xboxSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.35 3.18c.82.52 1.54 1.18 2.13 1.95-1.45.4-3.32 1.84-4.82 3.57-1.12-1.36-2.45-2.52-3.68-3.17 1.98-.9 4.37-.95 6.37-.35zM7.65 5.18c.95-.3 2.02-.38 3.05-.22-1.18.84-2.32 2.04-3.32 3.32-1.08-1.06-2.06-1.78-2.86-2.08.84-.46 1.94-.82 3.13-1.02zM4.2 9.1c.96.42 2.28 1.58 3.64 3.16-1.66 2.18-2.98 4.64-3.22 6.56A7.96 7.96 0 0 1 4.2 9.1zm7.8 4.74c2.08 2.16 4.02 4.86 4.14 6.62a7.96 7.96 0 0 1-8.28 0c.12-1.76 2.06-4.46 4.14-6.62zm4.16-1.58c1.36-1.58 2.68-2.74 3.64-3.16a7.96 7.96 0 0 1-.42 9.72c-.24-1.92-1.56-4.38-3.22-6.56z"/>
+        </svg>`;
+
+        const steamPcSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2a10 10 0 0 0-9.96 9.04l5.37 2.22a2.83 2.83 0 0 1 1.6-.5c.09 0 .17 0 .26.02l2.4-3.48v-.05a3.78 3.78 0 1 1 3.78 3.78h-.09l-3.42 2.44c0 .07.01.14.01.2a2.84 2.84 0 0 1-5.63.57L2.46 14.6A10 10 0 1 0 12 2zm3.45 5.73a2.52 2.52 0 1 0 0 5.04 2.52 2.52 0 0 0 0-5.04zm-6.44 6.13a1.95 1.95 0 0 0-1.15.38l1.23.51a1.45 1.45 0 1 1-1.08 2.69l-1.18-.49a1.96 1.96 0 0 0 3.68-.93c0-1.19-.97-2.16-2.16-2.16z"/>
+        </svg>`;
+
+        const vrHeadsetSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M20.5 7h-17A2.5 2.5 0 0 0 1 9.5v5A2.5 2.5 0 0 0 3.5 17h4.38a2 2 0 0 0 1.79-1.1l.66-1.32a1.85 1.85 0 0 1 3.34 0l.66 1.32a2 2 0 0 0 1.79 1.1h4.38A2.5 2.5 0 0 0 23 14.5v-5A2.5 2.5 0 0 0 20.5 7zM7 13.5A1.5 1.5 0 1 1 8.5 12 1.5 1.5 0 0 1 7 13.5zm10 0A1.5 1.5 0 1 1 18.5 12 1.5 1.5 0 0 1 17 13.5z"/>
+        </svg>`;
+
+        const retroSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z"/>
+        </svg>`;
+
+        if (low.includes('switch 2')) return { cls: 'plat-switch2', code: 'SW2', short: 'Switch 2', color: '#ff1f32', svg: switchSvg };
+        if (low.includes('switch'))   return { cls: 'plat-switch', code: 'NSW', short: 'Switch', color: '#e60012', svg: switchSvg };
+        if (low.includes('vr2') || low.includes('psvr2')) return { cls: 'plat-psvr', code: 'PSVR2', short: 'PS VR2', color: '#0284c7', svg: psFamilySvg };
+        if (low.includes('playstation 4 vr') || low.includes('ps4 vr') || low.includes('psvr')) return { cls: 'plat-psvr', code: 'PS4 VR', short: 'PS4 VR', color: '#0284c7', svg: psFamilySvg };
+        if (low.includes('playstation 5') || /\bps5\b/.test(low)) return { cls: 'plat-ps5', code: 'PS5', short: 'PS5', color: '#6366f1', svg: psFamilySvg };
+        if (low.includes('playstation 4') || /\bps4\b/.test(low)) return { cls: 'plat-ps4', code: 'PS4', short: 'PS4', color: '#2563eb', svg: psFamilySvg };
+        if (low.includes('playstation 3') || /\bps3\b/.test(low)) return { cls: 'plat-ps3', code: 'PS3', short: 'PS3', color: '#64748b', svg: psFamilySvg };
+        if (low.includes('xbox')) return { cls: 'plat-xbox', code: 'XBOX', short: 'Xbox', color: '#107c10', svg: xboxSvg };
+        if (low.includes('meta') || low.includes('quest') || low.includes('pc vr')) return { cls: 'plat-pcvr', code: 'PC VR', short: 'PC VR', color: '#0064e0', svg: vrHeadsetSvg };
+        if (low.includes('retro') || low.includes('emul')) return { cls: 'plat-retro', code: 'RETRO', short: 'Retro', color: '#8b5cf6', svg: retroSvg };
+        return { cls: 'plat-pc', code: 'PC', short: p || 'PC', color: '#38bdf8', svg: steamPcSvg };
+      }
+
+      function renderOfficialPlatformBadgeHtml(platform, mode = 'short') {
+        const meta = getOfficialPlatformMeta(platform);
+        const isPs = meta.cls.startsWith('plat-ps');
+        const isSw2 = meta.cls === 'plat-switch2';
+
+        if (mode === 'icon') {
+          const subCode = isPs ? `<span>${escapeHtml(meta.code.replace('PS', ''))}</span>` : (isSw2 ? '<span>2</span>' : '');
+          return `<span class="plat-official-pill ${meta.cls} ${subCode ? '' : 'icon-only'}" title="${escapeHtml(platform)}">${meta.svg}${subCode}</span>`;
+        }
+        const label = mode === 'full' ? platform : meta.code;
+        return `<span class="plat-official-pill ${meta.cls}" title="${escapeHtml(platform)}">${meta.svg}<span>${escapeHtml(label)}</span></span>`;
+      }
+
+      function renderGamePlatformsIconsHtml(game, mode = 'short') {
+        const plats = Array.isArray(game?._platforms) && game._platforms.length
+          ? game._platforms
+          : [game?.platform || 'PC'];
+        const effectiveMode = plats.length > 1 && mode === 'short' ? 'icon' : mode;
+        return `<span class="plat-badges-row">${plats.map((p) => renderOfficialPlatformBadgeHtml(p, effectiveMode)).join('')}</span>`;
+      }
+
       // =========================================================================
       // 7. MOTOR MULTIFILTRO (PLATAFORMA, TIPO, GÉNERO, VR, POSESIÓN, ESTADO)
       // =========================================================================
@@ -6491,17 +6869,19 @@
         const all = Object.values(gamesMap);
         const platCounts = {};
         const genreCounts = {};
-        let vrCount = 0;
-        let ownedCount = 0;
+        const uniqueOwnedTitles = new Set();
+        const uniqueVrTitles = new Set();
+        let ownedCopiesCount = 0;
         let unownedCount = 0;
 
         for (let i = 0; i < all.length; i++) {
           const g = all[i];
           if (g.owned) {
-            ownedCount++;
-            // REGLA ESTRICTA: Solo los juegos que TIENES (owned === true) se registran en las plataformas y contadores del catálogo
+            ownedCopiesCount++;
+            const normTitle = getGameNormTitleKey(g) || g.key;
+            uniqueOwnedTitles.add(normTitle);
             platCounts[g.platform] = (platCounts[g.platform] || 0) + 1;
-            if (g.isVR) vrCount++;
+            if (g.isVR) uniqueVrTitles.add(normTitle);
             if (Array.isArray(g.genres)) {
               for (const gen of g.genres) {
                 if (gen) genreCounts[gen] = (genreCounts[gen] || 0) + 1;
@@ -6516,13 +6896,14 @@
         if (activeGenre !== 'ALL' && !genreCounts[activeGenre]) activeGenre = 'ALL';
 
         return {
-          total: ownedCount,
+          total: uniqueOwnedTitles.size,
+          totalCopies: ownedCopiesCount,
           allStoredTotal: all.length,
           counts: platCounts,
           genres: Object.keys(genreCounts).sort((a, b) => a.localeCompare(b)),
           genreCounts,
-          vrCount,
-          ownedCount,
+          vrCount: uniqueVrTitles.size,
+          ownedCount: uniqueOwnedTitles.size,
           unownedCount
         };
       }
@@ -6557,24 +6938,21 @@
         const hasActiveAdv = activeFilterCount > 0 || searchQuery.trim() !== '';
 
         const mobileQuickPlats = Object.keys(facets.counts).sort().map((p) =>
-          `<button type="button" class="mf-quick-chip ${activePlatform === p ? 'active' : ''}" data-chip-platform="${escapeHtml(p)}">${/vr/i.test(p) ? '🥽 ' : ''}${escapeHtml(p)} (${facets.counts[p]})</button>`
+          `<button type="button" class="mf-quick-chip ${activePlatform === p ? 'active' : ''}" data-chip-platform="${escapeHtml(p)}">${escapeHtml(p)} (${facets.counts[p]})</button>`
         ).join('');
 
         return `
           <div class="multifilter-strip" style="${compact ? 'padding:0.55rem 0.8rem;' : ''}">
-            <!-- Tira móvil compacta con botón plegable Filtros (N) y chips táctiles -->
             <div class="mf-mobile-bar">
               <button type="button" class="mf-toggle-drawer-btn ${activeFilterCount > 0 ? 'has-filters' : ''}" data-action="toggle-mobile-filters" aria-expanded="${mobileFiltersExpanded ? 'true' : 'false'}">
                 <span>🌪️ Filtros${activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
                 <span style="font-size:0.68rem;">${mobileFiltersExpanded ? '▲' : '▼'}</span>
               </button>
               ${hasActiveAdv ? `<button type="button" class="mf-quick-chip" data-reset-filters="1" style="color:var(--danger); border-color:rgba(239,68,68,0.4);">✕ Limpiar</button>` : ''}
-              <button type="button" class="mf-quick-chip ${activeVrFilter === 'VR_ONLY' ? 'active' : ''}" data-action="toggle-vr-quick">🥽 VR (${facets.vrCount})</button>
               <button type="button" class="mf-quick-chip ${activePlatform === 'ALL' ? 'active' : ''}" data-chip-platform="ALL">Todas (${facets.total})</button>
               ${mobileQuickPlats}
             </div>
 
-            <!-- Selectores completos (Siempre visibles en PC, bandeja plegable en móvil) -->
             <div class="mf-selects-grid ${mobileFiltersExpanded ? 'mob-open' : ''}">
               <div class="mf-item">
                 <span class="mf-lbl">Plataforma</span>
@@ -6610,10 +6988,6 @@
               </div>
             </div>
 
-            <button type="button" class="vr-pill-toggle mf-desktop-vr-btn ${activeVrFilter === 'VR_ONLY' ? 'active' : ''}" data-action="toggle-vr-quick" title="Filtro rápido Realidad Virtual">
-              🥽 VR ${facets.vrCount ? `(${facets.vrCount})` : ''}
-            </button>
-
             ${hasActiveAdv ? `<button type="button" class="btn btn-sm mf-desktop-clear-btn" data-reset-filters="1" style="margin-left:auto;">✕ Limpiar filtros</button>` : ''}
           </div>
         `;
@@ -6623,18 +6997,25 @@
         const all = Object.values(gamesMap);
         const q = searchQuery.trim().toLowerCase();
 
-        const filtered = [];
+        const ownedPlatformsByTitle = new Map();
+        for (let i = 0; i < all.length; i++) {
+          const item = all[i];
+          if (!item.owned) continue;
+          const nt = getGameNormTitleKey(item) || item.key;
+          if (!ownedPlatformsByTitle.has(nt)) ownedPlatformsByTitle.set(nt, []);
+          const arr = ownedPlatformsByTitle.get(nt);
+          if (!arr.includes(item.platform)) arr.push(item.platform);
+        }
+        ownedPlatformsByTitle.forEach((arr) => arr.sort((a, b) => a.localeCompare(b)));
+
+        const candidates = [];
         for (let i = 0; i < all.length; i++) {
           const g = all[i];
 
-          // REGLA ESTRICTA DE PLATAFORMAS Y CATÁLOGO:
-          // - En cualquier plataforma concreta (ej. PlayStation 5), SOLO aparecen juegos que TIENES (g.owned === true).
           if (activePlatform !== 'ALL') {
             if (!g.owned || g.platform !== activePlatform) continue;
           }
 
-          // - Si NO estás dentro de una sección específica de estado (Favoritos, Quiero jugarlo, Jugando, Completado...)
-          //   ni pediste expresamente ver "UNOWNED", el catálogo general y duraciones muestran SOLO los juegos que TIENES.
           if (activeStatusFilter === 'ALL' && activeOwnershipFilter !== 'UNOWNED') {
             if (!g.owned) continue;
           }
@@ -6664,7 +7045,42 @@
           }
 
           if (q && !(g._search || '').includes(q)) continue;
-          filtered.push(g);
+          candidates.push(g);
+        }
+
+        let filtered = [];
+        if (activePlatform === 'ALL') {
+          const groupedByTitle = new Map();
+          for (let i = 0; i < candidates.length; i++) {
+            const g = candidates[i];
+            const groupKey = `${g.owned ? 'OWN' : 'UNOWN'}::${getGameNormTitleKey(g) || g.key}`;
+            if (!groupedByTitle.has(groupKey)) groupedByTitle.set(groupKey, []);
+            groupedByTitle.get(groupKey).push(g);
+          }
+
+          groupedByTitle.forEach((group) => {
+            group.sort((a, b) => {
+              const score = (x) =>
+                (x.status && x.status !== 'none' ? 8 : 0) +
+                (x.favorite ? 4 : 0) +
+                (x.cover ? 2 : 0) +
+                (x.description ? 1 : 0);
+              return score(b) - score(a) || a.platform.localeCompare(b.platform);
+            });
+            const primary = group[0];
+            const nt = getGameNormTitleKey(primary) || primary.key;
+            const allPlats = primary.owned
+              ? (ownedPlatformsByTitle.get(nt) || [primary.platform])
+              : Array.from(new Set(group.map((x) => x.platform))).sort();
+            primary._platforms = allPlats;
+            filtered.push(primary);
+          });
+        } else {
+          for (let i = 0; i < candidates.length; i++) {
+            const g = candidates[i];
+            g._platforms = [g.platform];
+            filtered.push(g);
+          }
         }
 
         filtered.sort((a, b) => {
@@ -6693,6 +7109,348 @@
           }
         }, { rootMargin: '320px' });
         infiniteObserver.observe(sentinel);
+      }
+
+
+      // =========================================================================
+      // PANEL DE ESTADÍSTICAS GLOBALES DE LA COLECCIÓN (PC & MOBILE PRO)
+      // =========================================================================
+      function buildGlobalStatisticsHtml(facets) {
+        const allRecords = Object.values(gamesMap);
+        const ownedRecords = allRecords.filter((g) => g.owned);
+
+        const uniqueMap = new Map();
+        for (const g of ownedRecords) {
+          const nt = getGameNormTitleKey(g) || g.key;
+          if (!uniqueMap.has(nt)) {
+            uniqueMap.set(nt, { primary: g, platforms: [g.platform] });
+          } else {
+            const entry = uniqueMap.get(nt);
+            if (!entry.platforms.includes(g.platform)) entry.platforms.push(g.platform);
+            if ((g.status && g.status !== 'none') && (!entry.primary.status || entry.primary.status === 'none')) {
+              entry.primary = g;
+            }
+          }
+        }
+
+        const uniqueGames = Array.from(uniqueMap.values()).map((e) => {
+          e.primary._platforms = e.platforms.sort();
+          return e.primary;
+        });
+
+        const totalUnique = uniqueGames.length;
+        const totalCopies = ownedRecords.length;
+        const multiPlatCount = Array.from(uniqueMap.values()).filter((e) => e.platforms.length > 1).length;
+
+        let totalMainHours = 0;
+        let pendingBacklogHours = 0;
+        let gamesWithHours = 0;
+        const mcList = [];
+
+        let stCompleted = 0, stPlaying = 0, stWant = 0, stNone = 0;
+
+        for (const g of uniqueGames) {
+          const h = Number(g.hltb?.main) || 0;
+          if (h > 0) {
+            totalMainHours += h;
+            gamesWithHours++;
+          }
+          if (typeof g.metacritic === 'number') mcList.push(g.metacritic);
+
+          const st = g.status || 'none';
+          if (st === 'completed' || st === 'platinum') stCompleted++;
+          else if (st === 'playing') { stPlaying++; pendingBacklogHours += h * 0.5; }
+          else if (st === 'want' || st === 'backlog') { stWant++; pendingBacklogHours += h; }
+          else { stNone++; pendingBacklogHours += h; }
+        }
+
+        const avgHours = gamesWithHours ? (totalMainHours / gamesWithHours).toFixed(1) : '0';
+        const avgMc = mcList.length ? (mcList.reduce((a, b) => a + b, 0) / mcList.length).toFixed(1) : '—';
+        const completionPct = totalUnique ? ((stCompleted / totalUnique) * 100).toFixed(1) : '0.0';
+
+        let unlPlat = 0, unlGold = 0, unlSilver = 0, unlBronze = 0;
+        let availTotalTrophies = 0;
+        const topTrophyGames = [];
+
+        for (const g of allRecords) {
+          const isPlatStatus = g.status === 'platinum';
+          const psnList = Array.isArray(g.trofeosPsnData?.trophies) ? g.trofeosPsnData.trophies : [];
+          const unlSet = new Set(Array.isArray(g.unlockedTrophies) ? g.unlockedTrophies : []);
+
+          if (isPlatStatus) unlPlat++;
+          else if (psnList.some((t) => t.tier === 'platinum' && unlSet.has(t.id))) unlPlat++;
+
+          if (psnList.length > 0) {
+            availTotalTrophies += psnList.length;
+            let gameUnlCount = 0;
+            for (const t of psnList) {
+              if (unlSet.has(t.id) || isPlatStatus) {
+                gameUnlCount++;
+                if (t.tier === 'gold') unlGold++;
+                else if (t.tier === 'silver') unlSilver++;
+                else if (t.tier !== 'platinum') unlBronze++;
+              }
+            }
+            if (gameUnlCount > 0 || isPlatStatus) {
+              topTrophyGames.push({
+                game: g,
+                unl: gameUnlCount,
+                tot: psnList.length,
+                pct: Math.round((gameUnlCount / psnList.length) * 100),
+                isPlat: isPlatStatus
+              });
+            }
+          } else if (isPlatStatus) {
+            topTrophyGames.push({ game: g, unl: 1, tot: 1, pct: 100, isPlat: true });
+          }
+        }
+
+        topTrophyGames.sort((a, b) => (b.isPlat ? 1 : 0) - (a.isPlat ? 1 : 0) || b.pct - a.pct || b.unl - a.unl);
+        const totalUnlockedTrophies = unlPlat + unlGold + unlSilver + unlBronze;
+        const trophyGlobalPct = availTotalTrophies > 0 ? Math.min(100, Math.round((totalUnlockedTrophies / availTotalTrophies) * 100)) : (unlPlat > 0 ? 100 : 0);
+
+        const platEntries = Object.entries(facets.counts).sort((a, b) => b[1] - a[1]);
+        const maxPlatVal = platEntries[0]?.[1] || 1;
+
+        const dTotal = Math.max(1, totalUnique);
+        const r = 54;
+        const circ = 2 * Math.PI * r;
+        const segs = [
+          { label: 'Ya Jugados', count: stCompleted, color: '#6366f1' },
+          { label: 'Jugando', count: stPlaying, color: '#10b981' },
+          { label: 'Quiero Jugar', count: stWant, color: '#a855f7' },
+          { label: 'Sin Estado', count: stNone, color: '#475569' }
+        ];
+        let accOffset = 0;
+        const donutCirclesSvg = totalUnique === 0
+          ? `<circle cx="72" cy="72" r="${r}" fill="none" stroke="var(--bg-elevated)" stroke-width="16"/>`
+          : segs.map((s) => {
+              if (!s.count) return '';
+              const len = (s.count / dTotal) * circ;
+              const dash = `${len.toFixed(2)} ${(circ - len).toFixed(2)}`;
+              const rot = (accOffset / dTotal) * 360 - 90;
+              accOffset += s.count;
+              return `<circle cx="72" cy="72" r="${r}" fill="none" stroke="${s.color}" stroke-width="16" stroke-dasharray="${dash}" transform="rotate(${rot.toFixed(2)} 72 72)"/>`;
+            }).join('');
+
+        const genMap = {};
+        for (const g of uniqueGames) {
+          if (Array.isArray(g.genres)) {
+            for (const gn of g.genres) {
+              if (gn) genMap[gn] = (genMap[gn] || 0) + 1;
+            }
+          }
+        }
+        const topGenres = Object.entries(genMap).sort((a, b) => b[1] - a[1]).slice(0, 8);
+        const maxGenVal = topGenres[0]?.[1] || 1;
+
+        return `
+          <div class="stats-stage">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+              <div>
+                <h2 style="font-size:1.25rem; font-weight:800;">📊 Estadísticas de la Biblioteca • Resumen Global</h2>
+                <p style="font-size:0.8rem; color:var(--text-secondary); margin-top:0.1rem;">
+                  Análisis en tiempo real de tu colección personal, tiempos HowLongToBeat, plataformas y trofeos PlayStation.
+                </p>
+              </div>
+              <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" data-action="cloud-sync">☁️ Sincronizar Cloud KV${buildPcCloudDotHtml()}</button>
+                <button type="button" class="btn btn-sm" data-action="smart-sync">⚡ Completar Metadatos</button>
+              </div>
+            </div>
+
+            <div class="stats-kpi-grid">
+              <div class="stats-kpi-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-size:0.74rem; font-weight:700; color:var(--text-muted);">Total Videojuegos</span>
+                  <span style="font-size:0.85rem;">📈</span>
+                </div>
+                <div style="font-size:1.65rem; font-weight:800; letter-spacing:-0.02em;">${totalUnique}</div>
+                <div style="font-size:0.72rem; color:var(--text-secondary);">
+                  ${totalCopies > totalUnique ? `${totalCopies} copias (${multiPlatCount} multi-plataforma)` : '100% títulos únicos en posesión'} • Media MC ${avgMc}
+                </div>
+              </div>
+
+              <div class="stats-kpi-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-size:0.74rem; font-weight:700; color:var(--text-muted);">Tiempo Estimado (HLTB)</span>
+                  <span style="font-size:0.85rem;">⏱️</span>
+                </div>
+                <div style="font-size:1.65rem; font-weight:800; letter-spacing:-0.02em;">${Math.round(totalMainHours).toLocaleString('es-ES')} h</div>
+                <div style="font-size:0.72rem; color:var(--text-secondary);">
+                  Media: ${avgHours} h/juego • ${Math.round(pendingBacklogHours).toLocaleString('es-ES')} h pendientes
+                </div>
+              </div>
+
+              <div class="stats-kpi-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-size:0.74rem; font-weight:700; color:var(--text-muted);">Completados (Ya Jugados)</span>
+                  <span style="font-size:0.85rem;">✅</span>
+                </div>
+                <div style="font-size:1.65rem; font-weight:800; letter-spacing:-0.02em;">${stCompleted} <span style="font-size:0.95rem; font-weight:600; color:var(--text-muted);">/ ${totalUnique}</span></div>
+                <div class="fp-track" style="height:6px; margin:0.15rem 0;"><div class="fp-fill" style="width:${completionPct}%;"></div></div>
+                <div style="font-size:0.72rem; color:var(--text-secondary);">${completionPct}% del catálogo • ${stPlaying} en curso</div>
+              </div>
+
+              <div class="stats-kpi-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-size:0.74rem; font-weight:700; color:var(--text-muted);">Trofeos PlayStation</span>
+                  <span>${renderSonyTrophyCupSvg('platinum', 18)}</span>
+                </div>
+                <div style="font-size:1.65rem; font-weight:800; letter-spacing:-0.02em;">${totalUnlockedTrophies.toLocaleString('es-ES')}</div>
+                <div style="font-size:0.71rem; color:var(--text-secondary);">
+                  ${unlPlat} Platinos • ${unlGold} Oro • ${unlSilver} Plata • ${unlBronze} Bronce
+                </div>
+              </div>
+            </div>
+
+            <div class="stats-panels-grid">
+              <div class="stats-panel-card">
+                <div class="stats-panel-title">
+                  <span>Juegos por Plataforma</span>
+                  <span style="font-size:0.72rem; color:var(--text-muted); font-weight:600;">Clic para abrir consola</span>
+                </div>
+                ${!platEntries.length ? `<div style="font-size:0.82rem; color:var(--text-muted); padding:1rem 0;">Aún no tienes juegos importados en consolas.</div>` : `
+                  <div class="stats-bar-list">
+                    ${platEntries.map(([plat, cnt]) => {
+                      const meta = getOfficialPlatformMeta(plat);
+                      const pct = totalCopies ? ((cnt / totalCopies) * 100).toFixed(1) : '0.0';
+                      const widthPct = Math.max(4, Math.round((cnt / maxPlatVal) * 100));
+                      return `
+                        <div class="stats-bar-item" data-set-platform="${escapeHtml(plat)}" title="Ver juegos de ${escapeHtml(plat)}">
+                          <div style="display:flex; align-items:center; gap:0.45rem; min-width:0;">
+                            ${renderOfficialPlatformBadgeHtml(plat, 'icon')}
+                            <span style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(plat)}</span>
+                          </div>
+                          <div class="stats-bar-track">
+                            <div class="stats-bar-fill" style="width:${widthPct}%; background:${meta.color};"></div>
+                          </div>
+                          <div style="font-weight:800; font-size:0.76rem; min-width:72px; text-align:right;">
+                            ${cnt} <span style="color:var(--text-muted); font-weight:600;">(${pct}%)</span>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                `}
+              </div>
+
+              <div class="stats-panel-card">
+                <div class="stats-panel-title">
+                  <span>Estado del Backlog (Completitud)</span>
+                </div>
+                <div class="stats-donut-layout">
+                  <div style="position:relative; width:144px; height:144px; flex-shrink:0;">
+                    <svg width="144" height="144" viewBox="0 0 144 144">
+                      ${donutCirclesSvg}
+                    </svg>
+                    <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none;">
+                      <span style="font-size:1.35rem; font-weight:800; line-height:1;">${totalUnique}</span>
+                      <span style="font-size:0.63rem; color:var(--text-secondary); font-weight:700; margin-top:0.2rem;">${completionPct}% Jugado</span>
+                    </div>
+                  </div>
+
+                  <div style="display:flex; flex-direction:column; gap:0.55rem;">
+                    ${segs.map((s) => {
+                      const p = totalUnique ? ((s.count / totalUnique) * 100).toFixed(1) : '0.0';
+                      return `
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.6rem; font-size:0.81rem;">
+                          <div style="display:flex; align-items:center; gap:0.45rem;">
+                            <span style="width:11px; height:11px; border-radius:3px; background:${s.color}; display:inline-block;"></span>
+                            <span style="font-weight:600;">${s.label}</span>
+                          </div>
+                          <div style="font-weight:800;">${s.count} <span style="color:var(--text-muted); font-weight:600; font-size:0.74rem;">• ${p}%</span></div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stats-panels-grid">
+              <div class="stats-panel-card">
+                <div class="stats-panel-title">
+                  <span>Distribución por Género</span>
+                  <span style="font-size:0.72rem; color:var(--text-muted); font-weight:600;">Clic para filtrar género</span>
+                </div>
+                ${!topGenres.length ? `<div style="font-size:0.82rem; color:var(--text-muted); padding:1rem 0;">Completa metadatos con RAWG para ver el desglose por géneros.</div>` : `
+                  <div class="stats-bar-list">
+                    ${topGenres.map(([gn, cnt]) => {
+                      const pct = totalUnique ? ((cnt / totalUnique) * 100).toFixed(1) : '0.0';
+                      const w = Math.max(5, Math.round((cnt / maxGenVal) * 100));
+                      return `
+                        <div class="stats-bar-item" data-stat-genre="${escapeHtml(gn)}" title="Filtrar por género ${escapeHtml(gn)}">
+                          <span style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(gn)}</span>
+                          <div class="stats-bar-track">
+                            <div class="stats-bar-fill" style="width:${w}%; background:linear-gradient(90deg, var(--accent), #06b6d4);"></div>
+                          </div>
+                          <div style="font-weight:800; font-size:0.76rem; min-width:74px; text-align:right;">
+                            ${cnt} <span style="color:var(--text-muted); font-weight:600;">(${pct}%)</span>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                `}
+              </div>
+
+              <div class="stats-panel-card">
+                <div class="stats-panel-title">
+                  <span>Vitrina de Trofeos PlayStation (trofeospsn.com)</span>
+                  <span style="font-size:0.73rem; color:#7dd3fc; font-weight:700;">${unlPlat} Platinos</span>
+                </div>
+
+                <div class="stats-trophy-showcase">
+                  <div class="stats-cup-card">
+                    ${renderSonyTrophyCupSvg('platinum', 34)}
+                    <div style="font-size:1.2rem; font-weight:800;">${unlPlat}</div>
+                    <div style="font-size:0.68rem; color:var(--text-muted); font-weight:700;">Platinos</div>
+                  </div>
+                  <div class="stats-cup-card">
+                    ${renderSonyTrophyCupSvg('gold', 34)}
+                    <div style="font-size:1.2rem; font-weight:800;">${unlGold}</div>
+                    <div style="font-size:0.68rem; color:var(--text-muted); font-weight:700;">Oro</div>
+                  </div>
+                  <div class="stats-cup-card">
+                    ${renderSonyTrophyCupSvg('silver', 34)}
+                    <div style="font-size:1.2rem; font-weight:800;">${unlSilver}</div>
+                    <div style="font-size:0.68rem; color:var(--text-muted); font-weight:700;">Plata</div>
+                  </div>
+                  <div class="stats-cup-card">
+                    ${renderSonyTrophyCupSvg('bronze', 34)}
+                    <div style="font-size:1.2rem; font-weight:800;">${unlBronze}</div>
+                    <div style="font-size:0.68rem; color:var(--text-muted); font-weight:700;">Bronce</div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="fp-track" style="height:8px;"><div class="fp-fill" style="width:${trophyGlobalPct}%;"></div></div>
+                  <div style="font-size:0.73rem; color:var(--text-secondary); margin-top:0.3rem;">
+                    ${trophyGlobalPct}% de trofeos registrados conseguidos • ${unlPlat} juegos platinados al 100%
+                  </div>
+                </div>
+
+                ${topTrophyGames.length ? `
+                  <div style="display:flex; flex-direction:column; gap:0.42rem; margin-top:0.15rem;">
+                    <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:var(--text-muted);">Mayor Progreso de Trofeos</div>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:0.45rem;">
+                      ${topTrophyGames.slice(0, 4).map((item) => `
+                        <div style="display:flex; align-items:center; gap:0.55rem; padding:0.45rem 0.6rem; border-radius:9px; background:var(--bg-elevated); border:1px solid var(--border-subtle); cursor:pointer;" data-open-game="${item.game._uid}" data-open-tab="trophies">
+                          ${renderSonyTrophyCupSvg(item.isPlat ? 'platinum' : 'gold', 22)}
+                          <div style="min-width:0; flex:1;">
+                            <div style="font-size:0.78rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.game.title)}</div>
+                            <div style="font-size:0.68rem; color:var(--text-secondary);">${item.isPlat ? 'Platino 100%' : `${item.unl}/${item.tot} (${item.pct}%)`}</div>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
       }
 
       // =========================================================================
@@ -6760,6 +7518,7 @@
                 ${items.map(({ game, hours }) => `
                   <div class="dur-game-tile" data-open-game="${game._uid}" data-card-uid="${game._uid}" title="${escapeHtml(game.title)} (${escapeHtml(game.platform)})${hours ? ` — ${hours} h` : ''}">
                     ${renderCoverImgHtml(game, 'js-card-img')}
+                    <div style="position:absolute; top:0.22rem; left:0.22rem; pointer-events:none;">${renderGamePlatformsIconsHtml(game, 'icon')}</div>
                     ${hours > 0 ? `<span class="dur-tile-badge">${hours}h</span>` : ''}
                     ${game.isVR ? `<span style="position:absolute; top:0.22rem; right:0.22rem; font-size:0.6rem; background:rgba(6,182,212,0.92); color:#fff; padding:0.05rem 0.25rem; border-radius:4px; font-weight:800;">VR</span>` : ''}
                   </div>
@@ -6942,7 +7701,7 @@
 
                       <div style="padding:0.75rem 0.85rem; display:flex; flex-direction:column; gap:0.28rem; flex:1;">
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.35rem;">
-                          <span style="font-size:0.68rem; font-weight:800; color:var(--accent); text-transform:uppercase; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(g.platform)}</span>
+                          ${renderGamePlatformsIconsHtml(g, 'short')}
                           <button type="button" class="btn btn-sm" data-toggle-owned="${g._uid}" style="padding:0.12rem 0.42rem; font-size:0.67rem;" title="Cambiar si lo tienes o no">${g.owned ? '📦 Lo tengo' : '🛒 No lo tengo'}</button>
                         </div>
 
@@ -7062,7 +7821,7 @@
 
         const platNavHtml = Object.keys(facets.counts).sort().map((plat) => `
           <button type="button" class="studio-nav-item ${activePlatform === plat && activeSection === 'catalog' ? 'active' : ''}" data-set-platform="${escapeHtml(plat)}">
-            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${/vr/i.test(plat) ? '🥽 ' : ''}${escapeHtml(plat)}</span>
+            <span style="display:inline-flex; align-items:center; gap:0.45rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${renderOfficialPlatformBadgeHtml(plat, 'icon')}<span>${escapeHtml(plat)}</span></span>
             <span class="studio-nav-count">${facets.counts[plat]}</span>
           </button>
         `).join('');
@@ -7072,6 +7831,8 @@
           centerBodyHtml = buildDurationsAtlasHtml(games, facets);
         } else if (activeSection === 'tracker') {
           centerBodyHtml = buildTrackerAndDiscoverHtml(facets);
+        } else if (activeSection === 'stats') {
+          centerBodyHtml = buildGlobalStatisticsHtml(facets);
         } else {
           let catalogInner = '';
           if (!slice.length) {
@@ -7101,7 +7862,7 @@
                             ${g.isUpcoming ? `<span class="badge-upcoming">🚀 Próximo</span>` : ''}
                           </div>
                         </td>
-                        <td><span class="tag tag-platform">${escapeHtml(g.platform)}</span></td>
+                        <td>${renderGamePlatformsIconsHtml(g, 'short')}</td>
                         <td style="color:var(--text-secondary);">
                           ${g.isVR ? `<span class="badge-vr" style="margin-right:0.35rem;">🥽 VR</span>` : ''}
                           ${escapeHtml(g.genres?.slice(0, 2).join(', ') || '—')}
@@ -7124,7 +7885,7 @@
             `;
           } else {
             catalogInner = `
-              <div class="studio-cards-grid">
+              <div class="studio-cards-grid grid-size-${studioGridSize}">
                 ${slice.map((g) => {
                   const sub = formatCleanCardSubtitle(g);
                   return `
@@ -7140,9 +7901,9 @@
                         </div>
                       </div>
                       <div class="studio-card-body">
-                        <div class="studio-card-plat">
-                          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(g.platform)}</span>
-                          <button type="button" data-fav-uid="${g._uid}" style="background:none; border:none; cursor:pointer; font-size:0.9rem;" title="Favorito">${g.favorite ? '❤️' : '🤍'}</button>
+                        <div class="studio-card-plat" style="gap:0.3rem;">
+                          ${renderGamePlatformsIconsHtml(g, studioGridSize === 'xs' ? 'icon' : 'short')}
+                          <button type="button" data-fav-uid="${g._uid}" style="background:none; border:none; cursor:pointer; font-size:0.9rem; flex-shrink:0;" title="Favorito">${g.favorite ? '❤️' : '🤍'}</button>
                         </div>
                         <h3 class="studio-card-title">${escapeHtml(g.title)}</h3>
                         <div class="studio-card-meta">
@@ -7200,7 +7961,6 @@
                 </div>
                 <div>
                   <div class="studio-brand-name">GamesList</div>
-                  <div class="studio-brand-sub">Studio Workspace</div>
                 </div>
               </div>
 
@@ -7214,6 +7974,9 @@
               </button>
               <button type="button" class="studio-nav-item ${activeSection === 'tracker' ? 'active' : ''}" data-set-section="tracker">
                 <span>🌟 Mi Lista & Descubrir</span>
+              </button>
+              <button type="button" class="studio-nav-item ${activeSection === 'stats' ? 'active' : ''}" data-set-section="stats">
+                <span>📊 Estadísticas y Progreso</span>
               </button>
 
               <div class="studio-nav-group-lbl">Estados Personales</div>
@@ -7240,13 +8003,11 @@
               <div class="studio-sidebar-footer">
                 <div style="font-size:0.7rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; padding:0 0.2rem;">Arquitectura Visual</div>
                 ${buildLayoutSelectHtml('width:100%;')}
-                <div style="display:grid; grid-template-columns:1fr auto; gap:0.4rem;">
-                  <button class="btn btn-primary" type="button" data-action="open-settings">⚙️ Configuración</button>
-                  <button class="btn" type="button" data-action="cloud-sync" title="Sincronización Cifrada PC ↔ Móvil (Cloudflare KV)">☁️ Nube${buildPcCloudDotHtml()}</button>
-                </div>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.4rem;">
-                  <button class="btn btn-sm" type="button" data-action="smart-sync" title="Revisa y completa ágilmente portadas, HLTB o metadatos faltantes">🔄 Actualizar</button>
-                  <button class="btn btn-sm" type="button" data-action="toggle-theme">${isDark ? '☀️ Claro' : '🌙 Oscuro'}</button>
+                <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0.4rem;">
+                  <button class="btn btn-primary btn-sm" type="button" data-action="open-settings" style="padding:0.42rem 0.35rem; min-width:0;">⚙️ Config</button>
+                  <button class="btn btn-sm" type="button" data-action="cloud-sync" title="Sincronización Cifrada PC ↔ Móvil (Cloudflare KV)" style="padding:0.42rem 0.35rem; min-width:0;">☁️ Nube${buildPcCloudDotHtml()}</button>
+                  <button class="btn btn-sm" type="button" data-action="smart-sync" title="Revisa y completa ágilmente portadas, HLTB o metadatos faltantes" style="padding:0.42rem 0.35rem; min-width:0;">🔄 Actualizar</button>
+                  <button class="btn btn-sm" type="button" data-action="toggle-theme" style="padding:0.42rem 0.35rem; min-width:0;">${isDark ? '☀️ Claro' : '🌙 Oscuro'}</button>
                 </div>
               </div>
             </aside>
@@ -7270,8 +8031,17 @@
                     <option value="released-desc" ${sortBy === 'released-desc' ? 'selected' : ''}>Lanzamiento</option>
                   </select>
 
+                  ${activeSection === 'catalog' && studioViewMode === 'cards' ? `
+                    <div style="display:inline-flex; border:1px solid var(--border-subtle); border-radius:8px; overflow:hidden;" title="Tamaño de portadas por fila">
+                      <button class="btn btn-sm" type="button" data-studio-grid="lg" style="border:none; border-radius:0; padding:0.32rem 0.48rem; ${studioGridSize === 'lg' ? 'background:var(--accent); color:#fff;' : ''}" title="Grande (Estándar)">XL</button>
+                      <button class="btn btn-sm" type="button" data-studio-grid="md" style="border:none; border-radius:0; padding:0.32rem 0.48rem; ${studioGridSize === 'md' ? 'background:var(--accent); color:#fff;' : ''}" title="Media (+Portadas por fila)">L</button>
+                      <button class="btn btn-sm" type="button" data-studio-grid="sm" style="border:none; border-radius:0; padding:0.32rem 0.48rem; ${studioGridSize === 'sm' ? 'background:var(--accent); color:#fff;' : ''}" title="Compacta (Muchas portadas por fila)">M</button>
+                      <button class="btn btn-sm" type="button" data-studio-grid="xs" style="border:none; border-radius:0; padding:0.32rem 0.48rem; ${studioGridSize === 'xs' ? 'background:var(--accent); color:#fff;' : ''}" title="Mini (Máxima densidad por fila)">S</button>
+                    </div>
+                  ` : ''}
+
                   ${activeSection === 'catalog' ? `
-                    <div style="display:inline-flex; border:1px solid var(--border-subtle); border-radius:8px; overflow:hidden;">
+                    <div style="display:inline-flex; border:1px solid var(--border-subtle); border-radius:8px; overflow:hidden;" title="Alternar Tarjetas / Tabla">
                       <button class="btn btn-sm" type="button" data-studio-view="cards" style="border:none; border-radius:0; ${studioViewMode === 'cards' ? 'background:var(--accent); color:#fff;' : ''}">▦</button>
                       <button class="btn btn-sm" type="button" data-studio-view="table" style="border:none; border-radius:0; ${studioViewMode === 'table' ? 'background:var(--accent); color:#fff;' : ''}">☰</button>
                     </div>
@@ -7301,6 +8071,8 @@
           mainZone = buildDurationsAtlasHtml(games, facets);
         } else if (activeSection === 'tracker') {
           mainZone = buildTrackerAndDiscoverHtml(facets);
+        } else if (activeSection === 'stats') {
+          mainZone = `<div style="max-width:1540px; margin:0 auto;">${buildGlobalStatisticsHtml(facets)}</div>`;
         } else {
           mainZone = `
             <div style="max-width:1540px; margin:0 auto 1rem;">${buildMultifilterBarHtml(facets)}</div>
@@ -7312,7 +8084,7 @@
                     <div style="position:relative; aspect-ratio:2/3; background:#0d1224; overflow:hidden;">
                       ${renderCoverImgHtml(g, 'js-card-img')}
                       <div style="position:absolute; top:0.45rem; left:0.45rem; right:0.45rem; display:flex; justify-content:space-between; align-items:flex-start; pointer-events:none; gap:0.25rem;">
-                        <span style="font-size:0.65rem; font-weight:800; padding:0.15rem 0.45rem; border-radius:4px; background:rgba(6,7,13,0.88); color:#22d3ee; border:1px solid rgba(34,211,238,0.35); max-width:72%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${g.isVR ? '🥽 ' : ''}${escapeHtml(g.platform)}</span>
+                        <div style="display:flex; gap:0.22rem; align-items:center; flex-wrap:wrap; max-width:76%;">${renderGamePlatformsIconsHtml(g, 'short')}${g.isVR ? '<span class="badge-vr">VR</span>' : ''}</div>
                         <span class="js-card-mc">${typeof g.metacritic === 'number' ? `<span class="badge-mc ${getMetacriticClass(g.metacritic)}">${g.metacritic}</span>` : ''}</span>
                       </div>
                       ${!g.owned ? `<span class="badge-unowned" style="position:absolute; bottom:0.45rem; left:0.45rem; background:rgba(6,7,13,0.9);">🛒 Deseo</span>` : ''}
@@ -7342,7 +8114,7 @@
                   <circle cx="28" cy="22" r="2" fill="#c084fc"/>
                 </svg>
                 <div>
-                  <div class="neon-title">GAMESLIST // NEON</div>
+                  <div class="neon-title">GamesList</div>
                   <div style="font-family:'JetBrains Mono',monospace; font-size:0.68rem; color:var(--text-secondary);">LOCAL VAULT • ${games.length} UNITS</div>
                 </div>
               </div>
@@ -7390,6 +8162,8 @@
           mainDesktopBody = `<div style="flex:1; overflow-y:auto; padding:1.2rem;">${buildDurationsAtlasHtml(games, facets)}</div>`;
         } else if (activeSection === 'tracker') {
           mainDesktopBody = `<div style="flex:1; overflow-y:auto; padding:1.2rem;">${buildTrackerAndDiscoverHtml(facets)}</div>`;
+        } else if (activeSection === 'stats') {
+          mainDesktopBody = `<div style="flex:1; overflow-y:auto; padding:1.2rem;">${buildGlobalStatisticsHtml(facets)}</div>`;
         } else {
           const inspectorHtml = !activeGame ? buildEmptyStateHtml(facets.total > 0) : `
             <div class="desktop-mobile-backbar">
@@ -7409,7 +8183,7 @@
               <div style="display:flex; flex-direction:column; gap:0.9rem; min-width:0;">
                 <div>
                   <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap; margin-bottom:0.3rem;">
-                    <span class="tag tag-platform">${escapeHtml(activeGame.platform)}</span>
+                    ${renderGamePlatformsIconsHtml(activeGame, 'full')}
                     ${activeGame.isVR ? `<span class="badge-vr">🥽 VR</span>` : ''}
                     <span class="${activeGame.owned ? 'badge-owned' : 'badge-unowned'}">${activeGame.owned ? '✅ Lo tengo' : '🛒 No lo tengo'}</span>
                     ${activeGame.isUpcoming ? `<span class="badge-upcoming">🚀 Sale: ${escapeHtml(activeGame.released || 'TBA')}</span>` : (activeGame.released ? `<span class="tag">📅 ${escapeHtml(activeGame.released)}</span>` : '')}
@@ -7462,7 +8236,7 @@
                 <div style="font-size:0.68rem; font-weight:700; color:var(--text-muted); padding:0.75rem 0.55rem 0.3rem; text-transform:uppercase;">Consolas</div>
                 ${Object.keys(facets.counts).sort().map((p) => `
                   <button type="button" class="desktop-tree-btn ${activePlatform === p ? 'active' : ''}" data-set-platform="${escapeHtml(p)}">
-                    <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${/vr/i.test(p) ? '🥽 ' : ''}${escapeHtml(p)}</span>
+                    <span style="display:inline-flex; align-items:center; gap:0.4rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${renderOfficialPlatformBadgeHtml(p, 'icon')}<span>${escapeHtml(p)}</span></span>
                     <span>${facets.counts[p]}</span>
                   </button>
                 `).join('')}
@@ -7474,7 +8248,7 @@
                     <img class="desktop-list-thumb js-card-img" src="${g.cover ? escapeHtml(g.cover) : TRANSPARENT_PIXEL}" alt="" loading="lazy" />
                     <div style="min-width:0; flex:1;">
                       <div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${g.favorite ? '❤️ ' : ''}${g.isVR ? '🥽 ' : ''}${escapeHtml(g.title)}</div>
-                      <div style="font-size:0.68rem; color:var(--text-muted);">${escapeHtml(g.platform)}${!g.owned ? ' • 🛒 Deseo' : ''}</div>
+                      <div style="font-size:0.68rem; color:var(--text-muted); display:flex; align-items:center; gap:0.35rem; margin-top:0.12rem;">${renderGamePlatformsIconsHtml(g, 'short')}${!g.owned ? '<span>• 🛒 Deseo</span>' : ''}</div>
                     </div>
                   </div>
                 `).join('')}
@@ -7532,6 +8306,8 @@
           ottContent = `<div style="padding:1.5rem 2.2rem;">${buildDurationsAtlasHtml(games, facets)}</div>`;
         } else if (activeSection === 'tracker') {
           ottContent = `<div style="padding:1.5rem 2.2rem;">${buildTrackerAndDiscoverHtml(facets)}</div>`;
+        } else if (activeSection === 'stats') {
+          ottContent = `<div style="padding:1.5rem 2.2rem;">${buildGlobalStatisticsHtml(facets)}</div>`;
         } else {
           const rows = [];
           if (games.length) {
@@ -7557,8 +8333,10 @@
               <img class="ott-billboard-bg" src="${escapeHtml(getBackdropForGame(hero))}" alt="" />
               <div class="ott-billboard-vignette"></div>
               <div class="ott-billboard-info">
-                <div style="font-size:0.75rem; font-weight:800; letter-spacing:0.2em; color:#e50914; text-transform:uppercase;">
-                  COLECCIÓN PERSONAL • ${escapeHtml(hero.platform)} ${hero.isVR ? '• 🥽 VR' : ''}
+                <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                  <span style="font-size:0.75rem; font-weight:800; letter-spacing:0.2em; color:#e50914; text-transform:uppercase;">COLECCIÓN PERSONAL</span>
+                  ${renderGamePlatformsIconsHtml(hero, 'short')}
+                  ${hero.isVR ? '<span class="badge-vr">🥽 VR</span>' : ''}
                 </div>
                 <h1 style="font-family:'Bebas Neue',sans-serif; font-size:clamp(2.3rem,5vw,4rem); letter-spacing:0.03em; color:#fff; line-height:0.98;">
                   ${escapeHtml(hero.title)}
@@ -7590,6 +8368,7 @@
                     ${r.list.map((g) => `
                       <div class="ott-poster" data-open-game="${g._uid}" data-card-uid="${g._uid}">
                         ${renderCoverImgHtml(g, 'js-card-img')}
+                        <div style="position:absolute; bottom:0.35rem; left:0.35rem; pointer-events:none;">${renderGamePlatformsIconsHtml(g, 'icon')}</div>
                         ${g.isVR ? `<span class="badge-vr" style="position:absolute; top:0.35rem; right:0.35rem;">VR</span>` : ''}
                       </div>
                     `).join('')}
@@ -7607,12 +8386,13 @@
                 <button type="button" class="mobile-only-btn" data-action="open-mobile-drawer" aria-label="Abrir menú" style="background:rgba(0,0,0,0.7); color:#fff; border-color:rgba(255,255,255,0.25);">☰</button>
                 <div class="ott-wordmark">
                   <svg width="26" height="26" viewBox="0 0 24 24" fill="#e50914"><polygon points="5,3 20,12 5,21"/></svg>
-                  <span>GAMESLIST+</span>
+                  <span>GamesList</span>
                 </div>
                 <nav class="ott-nav-links">
                   <button type="button" class="ott-nav-link ${activeSection === 'catalog' ? 'active' : ''}" data-set-section="catalog">Catálogo</button>
                   <button type="button" class="ott-nav-link ${activeSection === 'durations' ? 'active' : ''}" data-set-section="durations">⏱️ Duraciones</button>
                   <button type="button" class="ott-nav-link ${activeSection === 'tracker' ? 'active' : ''}" data-set-section="tracker">🌟 Mi Lista & Descubrir</button>
+                  <button type="button" class="ott-nav-link ${activeSection === 'stats' ? 'active' : ''}" data-set-section="stats">📊 Estadísticas</button>
                 </nav>
               </div>
 
@@ -7643,6 +8423,8 @@
           mediaMain = `<div style="padding:1.25rem 1.35rem;">${buildDurationsAtlasHtml(games, facets)}</div>`;
         } else if (activeSection === 'tracker') {
           mediaMain = `<div style="padding:1.25rem 1.35rem;">${buildTrackerAndDiscoverHtml(facets)}</div>`;
+        } else if (activeSection === 'stats') {
+          mediaMain = `<div style="padding:1.25rem 1.35rem;">${buildGlobalStatisticsHtml(facets)}</div>`;
         } else {
           mediaMain = `
             <div style="padding:0.9rem 1.35rem 0;">${buildMultifilterBarHtml(facets, true)}</div>
@@ -7655,6 +8437,7 @@
                       ${renderCoverImgHtml(g, 'js-card-img')}
                       ${!done ? '<div class="media-unwatched-corner"></div>' : ''}
                       ${g.isVR ? `<span class="badge-vr" style="position:absolute; top:0.35rem; left:0.35rem;">VR</span>` : ''}
+                      <div style="position:absolute; bottom:0.35rem; left:0.35rem; pointer-events:none;">${renderGamePlatformsIconsHtml(g, 'icon')}</div>
                     </div>
                     <div style="font-size:0.83rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(g.title)}</div>
                     <div style="font-size:0.73rem; color:var(--text-muted); margin-top:-0.22rem;">
@@ -7676,8 +8459,7 @@
                   <rect width="24" height="24" rx="6" fill="#e5a00d"/>
                   <polygon points="8,6 18,12 8,18" fill="#0b0f19"/>
                 </svg>
-                <span>gameslist</span>
-                <span style="font-size:0.62rem; background:rgba(229,160,13,0.18); color:#e5a00d; padding:0.12rem 0.38rem; border-radius:4px; font-weight:800;">MEDIA</span>
+                <span>GamesList</span>
               </div>
 
               <button type="button" class="media-nav-btn ${activeSection === 'catalog' && activePlatform === 'ALL' ? 'active' : ''}" data-set-section="catalog">
@@ -7689,11 +8471,14 @@
               <button type="button" class="media-nav-btn ${activeSection === 'tracker' ? 'active' : ''}" data-set-section="tracker">
                 <span>🌟 Mi Lista & Descubrir</span>
               </button>
+              <button type="button" class="media-nav-btn ${activeSection === 'stats' ? 'active' : ''}" data-set-section="stats">
+                <span>📊 Estadísticas</span>
+              </button>
 
               <div style="font-size:0.66rem; font-weight:800; color:var(--text-muted); text-transform:uppercase; padding:0.85rem 0.65rem 0.3rem;">Bibliotecas</div>
               ${Object.keys(facets.counts).sort().map((p) => `
                 <button type="button" class="media-nav-btn ${activePlatform === p && activeSection === 'catalog' ? 'active' : ''}" data-set-platform="${escapeHtml(p)}">
-                  <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${/vr/i.test(p) ? '🥽' : '💽'} ${escapeHtml(p)}</span>
+                  <span style="display:inline-flex; align-items:center; gap:0.42rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${renderOfficialPlatformBadgeHtml(p, 'icon')}<span>${escapeHtml(p)}</span></span>
                   <span style="font-size:0.74rem; opacity:0.75;">${facets.counts[p]}</span>
                 </button>
               `).join('')}
@@ -7758,6 +8543,8 @@
           osCenter = `<div style="position:relative; z-index:5; padding:1rem 2.2rem; overflow-y:auto;">${buildDurationsAtlasHtml(games, facets)}</div>`;
         } else if (activeSection === 'tracker') {
           osCenter = `<div style="position:relative; z-index:5; padding:1rem 2.2rem; overflow-y:auto;">${buildTrackerAndDiscoverHtml(facets)}</div>`;
+        } else if (activeSection === 'stats') {
+          osCenter = `<div style="position:relative; z-index:5; padding:1rem 2.2rem; overflow-y:auto;">${buildGlobalStatisticsHtml(facets)}</div>`;
         } else {
           osCenter = `
             <div style="position:relative; z-index:5; padding:0 2.2rem;">${buildMultifilterBarHtml(facets, true)}</div>
@@ -7769,6 +8556,7 @@
                     <div class="os-tile ${idx === consoleFocusedIndex ? 'focused' : ''}" data-focus-os="${idx}" data-card-uid="${g._uid}">
                       ${renderCoverImgHtml(g, 'js-card-img')}
                       ${g.isVR ? `<span class="badge-vr" style="position:absolute; top:0.3rem; right:0.3rem;">VR</span>` : ''}
+                      <div style="position:absolute; bottom:0.3rem; left:0.3rem; pointer-events:none;">${renderGamePlatformsIconsHtml(g, 'icon')}</div>
                     </div>
                   `).join('')}
                 </div>
@@ -7780,7 +8568,7 @@
               <div class="os-spotlight">
                 <div style="display:flex; gap:0.45rem; align-items:center; margin-bottom:0.4rem; flex-wrap:wrap;">
                   <span class="tag" style="background:rgba(34,211,238,0.25); color:#67e8f9; border-color:rgba(34,211,238,0.45); font-family:'JetBrains Mono',monospace;">${consoleFocusedIndex + 1} / ${games.length}</span>
-                  <span class="tag" style="background:rgba(34,211,238,0.2); color:#22d3ee; border-color:#22d3ee;">${escapeHtml(focused.platform)}</span>
+                  ${renderGamePlatformsIconsHtml(focused, 'full')}
                   ${focused.isVR ? `<span class="badge-vr">🥽 VR</span>` : ''}
                   <span class="${focused.owned ? 'badge-owned' : 'badge-unowned'}">${focused.owned ? '✅ Lo tengo' : '🛒 No lo tengo'}</span>
                   ${typeof focused.metacritic === 'number' ? `<span class="badge-mc ${getMetacriticClass(focused.metacritic)}">Metacritic ${focused.metacritic}</span>` : ''}
@@ -7812,7 +8600,7 @@
                     <circle cx="8" cy="12" r="2" fill="#22d3ee"/>
                     <circle cx="16" cy="12" r="2" fill="#fff"/>
                   </svg>
-                  <span>GamesList OS</span>
+                  <span>GamesList</span>
                 </div>
                 ${buildSectionTabsHtml()}
               </div>
@@ -9235,6 +10023,19 @@
         const synopsisText = game.description || 'Sin sinopsis disponible todavía. Pulsa Actualizar / Completar con tus claves configuradas para obtener la descripción en español.';
         const needsReadMore = synopsisText.length > 210;
 
+        const ownedVariants = getOwnedVariantsForGame(game);
+        const multiPlatBarHtml = ownedVariants.length > 1 ? `
+          <div class="multiplat-switcher-bar">
+            <span style="font-size:0.69rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Disponible en tus consolas:</span>
+            ${ownedVariants.map((v) => `
+              <button type="button" class="multiplat-variant-btn ${v._uid === game._uid ? 'active' : ''}" data-switch-variant="${v._uid}">
+                ${renderOfficialPlatformBadgeHtml(v.platform, 'icon')}
+                <span>${escapeHtml(v.platform)}</span>
+              </button>
+            `).join('')}
+          </div>
+        ` : '';
+
         modalDynamicRoot.className = slideDir === 'next' ? 'ficha-anim-next' : (slideDir === 'prev' ? 'ficha-anim-prev' : '');
 
         if (isMobileViewportActive) {
@@ -9274,7 +10075,7 @@
 
                 <div class="mob-ficha-hero-meta">
                   <div style="display:flex; gap:0.32rem; align-items:center; flex-wrap:wrap;">
-                    <span class="tag tag-platform" style="font-size:0.68rem; padding:0.14rem 0.5rem;">${escapeHtml(game.platform)}</span>
+                    ${renderOfficialPlatformBadgeHtml(game.platform, 'full')}
                     ${typeof game.metacritic === 'number' ? `<span class="badge-mc ${getMetacriticClass(game.metacritic)}">MC ${game.metacritic}</span>` : ''}
                     ${game.isVR ? `<span class="badge-vr">🥽 VR</span>` : ''}
                   </div>
@@ -9314,6 +10115,7 @@
             <!-- PESTAÑA 1 MÓVIL: DETALLES Y HLTB (Sin botones duplicados de Telegram ni Cambiar Portada) -->
             <div class="modal-tab-panel ${activeModalTab === 'ficha' ? 'active' : ''}" style="flex:1;">
               <div style="display:flex; flex-direction:column; gap:0.95rem;">
+                ${multiPlatBarHtml}
                 <!-- Duración HLTB -->
                 <div class="hltb-box">
                   <div class="section-subtitle" style="margin-bottom:0;">
@@ -9463,7 +10265,7 @@
             <div class="modal-header-strip">
               <div>
                 <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap; margin-bottom:0.3rem;">
-                  <span class="tag tag-platform">${escapeHtml(game.platform)}</span>
+                  ${renderOfficialPlatformBadgeHtml(game.platform, 'full')}
                   ${game.isVR ? `<span class="badge-vr">🥽 Realidad Virtual (VR)</span>` : ''}
                   <span class="${game.owned ? 'badge-owned' : 'badge-unowned'}">${game.owned ? '✅ Lo tengo en colección' : '🛒 No lo tengo (Lista de deseos)'}</span>
                   ${game.isUpcoming ? `<span class="badge-upcoming">🚀 Próximo lanzamiento (${escapeHtml(game.released || 'TBA')})</span>` : ''}
@@ -9518,6 +10320,7 @@
                 </div>
 
                 <div style="display:flex; flex-direction:column; gap:1.05rem; min-width:0;">
+                  ${multiPlatBarHtml}
                   <div class="hltb-box">
                     <div class="section-subtitle" style="margin-bottom:0;">
                       <span>⏱️ Duración HowLongToBeat</span>
@@ -9625,6 +10428,16 @@
         }
 
         // Eventos internos del modal (compartidos por Móvil y PC)
+        modalDynamicRoot.querySelectorAll('[data-switch-variant]').forEach((vb) => {
+          vb.addEventListener('click', () => {
+            const targetUid = vb.getAttribute('data-switch-variant');
+            if (targetUid && targetUid !== currentModalUid) {
+              currentModalUid = targetUid;
+              renderModalContents();
+            }
+          });
+        });
+
         modalDynamicRoot.querySelector('#mobFichaBackBtn')?.addEventListener('click', () => {
           closeGameModal();
         });
@@ -9785,54 +10598,94 @@
         }
       }
 
-      // PESTAÑA DE TROFEOS PLAYSTATION CON COPAS OFICIALES SONY Y VERIFICACIÓN ESTRICTA DE JUEGO
-      async function renderTrophiesTab(game, psnProfilesUrl) {
+      // PESTAÑA DE TROFEOS PLAYSTATION: EXTRACCIÓN PROFUNDA DE TROFEOSPSN.COM,
+      // ALMACENAMIENTO + SINCRONIZACIÓN Y REINTENTO SOLO MANUAL SI NO TIENE TROFEOS
+      let trophySubFilter = 'ALL'; // 'ALL' | 'perdible' | 'online' | 'pending'
+
+      async function renderTrophiesTab(game, psnProfilesUrl, forceManualCheck = false) {
         const container = modalDynamicRoot.querySelector('#trophiesContainer');
         if (!container) return;
 
         const cleanTitle = game.cleanTitle || normalizeTitleForSearch(game.title);
-
-        // Detectar y purgar automáticamente cualquier caché antigua donde se colaron trofeos de otro juego (ej. Ratchet & Clank)
         const cachedPsn = game.trofeosPsnData;
+
+        // Invalidar cachés antiguas con cruce de título, PERO si ya fue comprobado (checkedAt) y no tenía trofeos,
+        // NO volver a buscar automáticamente ("prefiero darle yo"): solo si forceManualCheck === true.
         const isCachedMismatched = cachedPsn && (
           cachedPsn.matcherVersion !== 2 ||
           (cachedPsn.guideTitle && !doesTrophyGuideMatchGame(cleanTitle, cachedPsn.guideTitle, cachedPsn.guideUrl || ''))
         );
 
-        if (!cachedPsn || isCachedMismatched || (!cachedPsn.trophies?.length && !cachedPsn.checkedAt)) {
-          container.innerHTML = `<div style="padding:2rem 1rem; text-align:center; color:var(--text-secondary);">⏳ Verificando lista oficial de Trofeos PlayStation para <strong>${escapeHtml(game.title)}</strong>...</div>`;
+        const hasAlreadyBeenChecked = Boolean(cachedPsn && cachedPsn.checkedAt && !isCachedMismatched);
+
+        if (forceManualCheck || !hasAlreadyBeenChecked) {
+          container.innerHTML = `<div style="padding:2rem 1rem; text-align:center; color:var(--text-secondary);">⏳ Consultando guía completa de Trofeos PlayStation en <strong>trofeospsn.com</strong> para <strong>${escapeHtml(game.title)}</strong>...</div>`;
           const psnData = await fetchTrofeosPsnData(game);
           game.trofeosPsnData = { ...psnData, matcherVersion: 2, checkedAt: Date.now() };
+          game.trophiesCheckedAt = Date.now();
           await persistSingleGame(game);
         }
 
         const psn = game.trofeosPsnData || {};
-        const list = Array.isArray(psn.trophies) ? psn.trophies : [];
+        const fullList = Array.isArray(psn.trophies) ? psn.trophies : [];
         const unlocked = new Set(game.unlockedTrophies || []);
         const counts = psn.counts || {
-          platinum: list.some((a) => a.tier === 'platinum') ? 1 : 0,
-          gold: list.filter((a) => a.tier === 'gold').length,
-          silver: list.filter((a) => a.tier === 'silver').length,
-          bronze: list.filter((a) => a.tier === 'bronze').length
+          platinum: fullList.some((a) => a.tier === 'platinum') ? 1 : 0,
+          gold: fullList.filter((a) => a.tier === 'gold').length,
+          silver: fullList.filter((a) => a.tier === 'silver').length,
+          bronze: fullList.filter((a) => a.tier === 'bronze').length
         };
+
         const rawPlatInfo = psn.platinumData || {};
         const platInfo = {
           difficulty: String(rawPlatInfo.difficulty || '').trim(),
           hours: String(rawPlatInfo.hours || '').replace(/^(?:del\s+platino\s*)/i, '').trim(),
           playthroughs: String(rawPlatInfo.playthroughs || '').replace(/^(?:para\s+el\s+platino\s*)/i, '').trim(),
-          psPlus: String(rawPlatInfo.psPlus || '').trim()
+          psPlus: String(rawPlatInfo.psPlus || '').trim(),
+          missable: String(rawPlatInfo.missable || '').trim(),
+          online: String(rawPlatInfo.online || '').trim(),
+          glitched: String(rawPlatInfo.glitched || '').trim()
         };
+        const roadmapSections = Array.isArray(psn.roadmapSections) ? psn.roadmapSections : [];
         const guideUrl = psn.guideUrl || `https://trofeospsn.com/?s=${encodeURIComponent(cleanTitle)}`;
 
-        const unlCount = list.filter((a) => unlocked.has(a.id)).length;
-        const totalRef = list.length || (counts.platinum + counts.gold + counts.silver + counts.bronze) || 0;
-        const pct = list.length ? Math.round((unlCount / list.length) * 100) : (game.status === 'platinum' ? 100 : 0);
+        const missableCount = fullList.filter((a) => Array.isArray(a.flags) && a.flags.includes('perdible')).length;
+        const onlineCount = fullList.filter((a) => Array.isArray(a.flags) && a.flags.includes('online')).length;
+
+        if (!platInfo.missable && fullList.length) platInfo.missable = missableCount > 0 ? `Sí (${missableCount})` : 'No detectados';
+        if (!platInfo.online && fullList.length) platInfo.online = onlineCount > 0 ? `Sí (${onlineCount})` : 'No (Offline)';
+
+        const unlCount = fullList.filter((a) => unlocked.has(a.id)).length;
+        const totalRef = fullList.length || (counts.platinum + counts.gold + counts.silver + counts.bronze) || 0;
+        const pct = fullList.length ? Math.round((unlCount / fullList.length) * 100) : (game.status === 'platinum' ? 100 : 0);
+
+        const filteredList = fullList.filter((a) => {
+          if (trophySubFilter === 'perdible') return Array.isArray(a.flags) && a.flags.includes('perdible');
+          if (trophySubFilter === 'online') return Array.isArray(a.flags) && a.flags.includes('online');
+          if (trophySubFilter === 'pending') return !unlocked.has(a.id);
+          return true;
+        });
 
         const renderSonyTierPill = (tier) => {
           const t = ['platinum', 'gold', 'silver', 'bronze'].includes(tier) ? tier : 'bronze';
           const names = { platinum: 'Platino', gold: 'Oro', silver: 'Plata', bronze: 'Bronce' };
           return `<span class="sony-tier-badge sony-tier-${t}">${renderSonyTrophyCupSvg(t, 14)}<span>${names[t]}</span></span>`;
         };
+
+        const renderFlagPills = (flags) => {
+          if (!Array.isArray(flags) || !flags.length) return '';
+          const map = {
+            perdible: '<span class="psn-flag-tag psn-flag-perdible">⚠️ Perdible</span>',
+            online: '<span class="psn-flag-tag psn-flag-online">🌐 Online</span>',
+            bug: '<span class="psn-flag-tag psn-flag-bug">🐞 Posible Bug</span>',
+            historia: '<span class="psn-flag-tag psn-flag-historia">📖 Historia</span>',
+            coleccionable: '<span class="psn-flag-tag psn-flag-colecc">📦 Coleccionable</span>',
+            oculto: '<span class="psn-flag-tag psn-flag-oculto">🔒 Oculto</span>'
+          };
+          return flags.map((f) => map[f] || '').join('');
+        };
+
+        const hasAnyPlatMeta = Boolean(platInfo.difficulty || platInfo.hours || platInfo.missable || platInfo.online || platInfo.playthroughs || platInfo.psPlus || platInfo.glitched);
 
         container.innerHTML = `
           <div class="trophy-cabinet">
@@ -9842,13 +10695,13 @@
                 <div>
                   <h3 style="font-size:1.04rem; font-weight:800;">Trofeos PlayStation Network</h3>
                   <p style="font-size:0.78rem; color:var(--text-secondary); margin-top:0.08rem;">
-                    ${psn.source === 'trofeospsn.com' && list.length ? 'Guía verificada en <strong>trofeospsn.com</strong>' : 'Vitrina PlayStation'} • Progreso: ${unlCount} / ${totalRef} (${pct}%)
+                    ${psn.source === 'trofeospsn.com' && fullList.length ? 'Guía completa sincronizada de <strong>trofeospsn.com</strong>' : 'Almacenado y sincronizado en tu bóveda'} • Progreso: ${unlCount} / ${totalRef} (${pct}%)
                   </p>
                 </div>
               </div>
               <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-                <a class="btn btn-psn btn-sm" href="${escapeHtml(guideUrl)}" target="_blank" rel="noopener noreferrer">📖 TrofeosPSN ↗</a>
-                <button id="btnRefreshTrofeosPsn" class="btn btn-sm" type="button" title="Volver a consultar trofeos">🔄</button>
+                <a class="btn btn-psn btn-sm" href="${escapeHtml(guideUrl)}" target="_blank" rel="noopener noreferrer">📖 Guía Web ↗</a>
+                <button id="btnRefreshTrofeosPsn" class="btn btn-sm" type="button" title="Actualizar guía manualmente desde trofeospsn.com">🔄 Actualizar Guía</button>
                 <button id="btnMarkPlatinum" class="btn btn-primary btn-sm" type="button" style="display:inline-flex; align-items:center; gap:0.35rem;">
                   ${renderSonyTrophyCupSvg('platinum', 15)}
                   <span>${game.status === 'platinum' ? 'Platino Conseguido' : 'Marcar Platino'}</span>
@@ -9856,18 +10709,35 @@
               </div>
             </div>
 
-            ${(platInfo.difficulty || platInfo.hours || platInfo.playthroughs || platInfo.psPlus) ? `
-              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(105px, 1fr)); gap:0.45rem; margin-top:0.75rem; padding:0.6rem 0.75rem; border-radius:10px; background:rgba(0,0,0,0.24);">
-                ${platInfo.difficulty ? `<div><div class="meta-item-label">Dificultad</div><div class="meta-item-val">${escapeHtml(platInfo.difficulty)}</div></div>` : ''}
-                ${platInfo.hours ? `<div><div class="meta-item-label">Horas Platino</div><div class="meta-item-val">${escapeHtml(platInfo.hours)}</div></div>` : ''}
-                ${platInfo.playthroughs ? `<div><div class="meta-item-label">Partidas</div><div class="meta-item-val">${escapeHtml(platInfo.playthroughs)}</div></div>` : ''}
-                ${platInfo.psPlus ? `<div><div class="meta-item-label">PS Plus</div><div class="meta-item-val">${escapeHtml(platInfo.psPlus)}</div></div>` : ''}
+            ${hasAnyPlatMeta ? `
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(112px, 1fr)); gap:0.5rem; margin-top:0.78rem; padding:0.68rem 0.8rem; border-radius:11px; background:rgba(0,0,0,0.26); border:1px solid rgba(255,255,255,0.07);">
+                ${platInfo.hours ? `<div><div class="meta-item-label">⏱️ Duración Platino</div><div class="meta-item-val">${escapeHtml(platInfo.hours)}</div></div>` : ''}
+                ${platInfo.difficulty ? `<div><div class="meta-item-label">🔥 Dificultad</div><div class="meta-item-val">${escapeHtml(platInfo.difficulty)}</div></div>` : ''}
+                ${platInfo.missable ? `<div><div class="meta-item-label">⚠️ Perdibles</div><div class="meta-item-val" style="${/s[íi]|\d+/i.test(platInfo.missable) && !/no/i.test(platInfo.missable) ? 'color:#fca5a5;' : ''}">${escapeHtml(platInfo.missable)}</div></div>` : ''}
+                ${platInfo.online ? `<div><div class="meta-item-label">🌐 Online</div><div class="meta-item-val">${escapeHtml(platInfo.online)}</div></div>` : ''}
+                ${platInfo.playthroughs ? `<div><div class="meta-item-label">🔁 Partidas Mín.</div><div class="meta-item-val">${escapeHtml(platInfo.playthroughs)}</div></div>` : ''}
+                ${platInfo.psPlus ? `<div><div class="meta-item-label">➕ PS Plus</div><div class="meta-item-val">${escapeHtml(platInfo.psPlus)}</div></div>` : ''}
+                ${platInfo.glitched ? `<div><div class="meta-item-label">🐞 Trofeos Bug</div><div class="meta-item-val">${escapeHtml(platInfo.glitched)}</div></div>` : ''}
               </div>
             ` : ''}
 
             ${psn.roadmapEs ? `<p style="font-size:0.79rem; color:var(--text-secondary); margin-top:0.65rem; line-height:1.45;">${escapeHtml(psn.roadmapEs)}</p>` : ''}
 
-            <div class="fp-track" style="margin-top:0.75rem; height:9px;"><div class="fp-fill" style="width:${pct}%;"></div></div>
+            ${roadmapSections.length ? `
+              <details class="psn-roadmap-details">
+                <summary>🗺️ Ver Hoja de Ruta, Trofeos Perdibles y Consejos para el Platino (${roadmapSections.length})</summary>
+                <div style="display:flex; flex-direction:column; gap:0.75rem; margin-top:0.65rem;">
+                  ${roadmapSections.map((sec) => `
+                    <div style="padding-top:0.45rem; border-top:1px solid var(--border-subtle);">
+                      <div style="font-size:0.8rem; font-weight:800; color:var(--text-primary); margin-bottom:0.25rem;">${escapeHtml(sec.title)}</div>
+                      <div style="font-size:0.76rem; color:var(--text-secondary); white-space:pre-line; line-height:1.5;">${escapeHtml(sec.content)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </details>
+            ` : ''}
+
+            <div class="fp-track" style="margin-top:0.78rem; height:9px;"><div class="fp-fill" style="width:${pct}%;"></div></div>
 
             <div class="trophy-counts-row">
               <div class="trophy-pill-box">
@@ -9889,22 +10759,43 @@
             </div>
           </div>
 
-          ${list.length ? `
+          ${fullList.length ? `
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.7rem;">
+              <button type="button" class="btn btn-sm ${trophySubFilter === 'ALL' ? 'btn-primary' : ''}" data-trophy-filter="ALL">Todos (${fullList.length})</button>
+              <button type="button" class="btn btn-sm ${trophySubFilter === 'pending' ? 'btn-primary' : ''}" data-trophy-filter="pending">⏳ Pendientes (${fullList.length - unlCount})</button>
+              ${missableCount > 0 ? `<button type="button" class="btn btn-sm ${trophySubFilter === 'perdible' ? 'btn-primary' : ''}" data-trophy-filter="perdible">⚠️ Perdibles (${missableCount})</button>` : ''}
+              ${onlineCount > 0 ? `<button type="button" class="btn btn-sm ${trophySubFilter === 'online' ? 'btn-primary' : ''}" data-trophy-filter="online">🌐 Online (${onlineCount})</button>` : ''}
+            </div>
+
             <div class="trophy-list">
-              ${list.map((a) => {
+              ${filteredList.map((a, idx) => {
                 const t = ['platinum', 'gold', 'silver', 'bronze'].includes(a.tier) ? a.tier : 'bronze';
+                const howTo = (a.howToGet || a.description || '').trim();
+                const isLongGuide = howTo.length > 195;
+                const isUnl = unlocked.has(a.id);
                 return `
-                  <div class="trophy-row ${unlocked.has(a.id) ? 'unlocked' : ''}" data-ach-id="${escapeHtml(a.id)}">
-                    ${a.image
-                      ? `<img class="trophy-img" src="${escapeHtml(a.image)}" alt="" loading="lazy" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='grid';" /><div class="trophy-cup-avatar" style="display:none;">${renderSonyTrophyCupSvg(t, 26)}</div>`
-                      : `<div class="trophy-cup-avatar">${renderSonyTrophyCupSvg(t, 26)}</div>`}
-                    <div style="min-width:0; flex:1;">
-                      <div style="font-size:0.82rem; font-weight:700; display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
-                        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${unlocked.has(a.id) ? '✅ ' : ''}${escapeHtml(a.name)}</span>
-                        ${renderSonyTierPill(t)}
+                  <div class="trophy-guide-card ${isUnl ? 'unlocked' : ''}">
+                    <div style="display:flex; align-items:flex-start; gap:0.7rem; cursor:pointer;" data-ach-id="${escapeHtml(a.id)}" title="Toca para marcar o desmarcar este trofeo">
+                      ${a.image
+                        ? `<img class="trophy-img" src="${escapeHtml(a.image)}" alt="" loading="lazy" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='grid';" /><div class="trophy-cup-avatar" style="display:none;">${renderSonyTrophyCupSvg(t, 26)}</div>`
+                        : `<div class="trophy-cup-avatar">${renderSonyTrophyCupSvg(t, 26)}</div>`}
+                      <div style="min-width:0; flex:1;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+                          <span style="font-size:0.84rem; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${isUnl ? '✅ ' : ''}${escapeHtml(a.name)}</span>
+                          ${renderSonyTierPill(t)}
+                        </div>
+                        ${Array.isArray(a.flags) && a.flags.length ? `<div style="display:flex; gap:0.28rem; flex-wrap:wrap; margin-top:0.28rem;">${renderFlagPills(a.flags)}</div>` : ''}
                       </div>
-                      <div style="font-size:0.74rem; color:var(--text-secondary); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; margin-top:0.16rem;">${escapeHtml(a.description)}</div>
                     </div>
+
+                    <div id="howToBox_${idx}" class="trophy-howto-text ${isLongGuide ? 'clamped' : ''}">${escapeHtml(howTo)}</div>
+
+                    ${(isLongGuide || a.videoUrl) ? `
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; padding-top:0.15rem;">
+                        ${isLongGuide ? `<button type="button" class="synopsis-readmore-btn" data-expand-howto="howToBox_${idx}" style="margin:0; font-size:0.73rem;">▼ Cómo conseguirlo (Guía completa)</button>` : '<span></span>'}
+                        ${a.videoUrl ? `<a class="btn btn-youtube btn-sm" href="${escapeHtml(a.videoUrl)}" target="_blank" rel="noopener noreferrer" style="padding:0.18rem 0.5rem; font-size:0.69rem; min-height:26px;">▶️ Vídeo Guía</a>` : ''}
+                      </div>
+                    ` : ''}
                   </div>
                 `;
               }).join('')}
@@ -9912,26 +10803,48 @@
           ` : `
             <div class="empty-state" style="padding:1.6rem;">
               <div style="margin-bottom:0.5rem;">${renderSonyTrophyCupSvg('silver', 38)}</div>
-              <h4 style="font-size:0.95rem; font-weight:800; margin-bottom:0.3rem;">Sin guía publicada en TrofeosPSN para este título</h4>
-              <p style="font-size:0.82rem; color:var(--text-secondary); max-width:500px; margin:0 auto 0.9rem;">
-                <strong>${escapeHtml(game.title)}</strong> aún no dispone de guía desglosada en <em>trofeospsn.com</em> (o es exclusivo de otra consola). Puedes consultar directamente los buscadores oficiales:
+              <h4 style="font-size:0.95rem; font-weight:800; margin-bottom:0.3rem;">Sin trofeos registrados para este título</h4>
+              <p style="font-size:0.81rem; color:var(--text-secondary); max-width:510px; margin:0 auto 0.95rem;">
+                Ya se comprobó este juego y quedó guardado para <strong>no volver a consultarlo automáticamente</strong> al abrir su ficha. Si en el futuro publican su guía (o acabas de actualizar tu Worker a v5.2), puedes comprobarlo manualmente cuando quieras:
               </p>
               <div style="display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap;">
+                <button type="button" id="btnManualRecheckPsn" class="btn btn-primary btn-sm">🔄 Comprobar manualmente en TrofeosPSN</button>
                 <a class="btn btn-psn btn-sm" href="${escapeHtml(guideUrl)}" target="_blank" rel="noopener noreferrer">🔎 Buscar en TrofeosPSN.com ↗</a>
-                <a class="btn btn-sm" href="${escapeHtml(psnProfilesUrl)}" target="_blank" rel="noopener noreferrer">🏆 Buscar en PSNProfiles ↗</a>
+                <a class="btn btn-sm" href="${escapeHtml(psnProfilesUrl)}" target="_blank" rel="noopener noreferrer">PSNProfiles ↗</a>
               </div>
             </div>
           `}
         `;
 
-        container.querySelector('#btnRefreshTrofeosPsn')?.addEventListener('click', async () => {
-          game.trofeosPsnData = null;
-          renderTrophiesTab(game, psnProfilesUrl);
+        const triggerManualFetch = async () => {
+          trophySubFilter = 'ALL';
+          await renderTrophiesTab(game, psnProfilesUrl, true);
+        };
+
+        container.querySelector('#btnRefreshTrofeosPsn')?.addEventListener('click', triggerManualFetch);
+        container.querySelector('#btnManualRecheckPsn')?.addEventListener('click', triggerManualFetch);
+
+        container.querySelectorAll('[data-trophy-filter]').forEach((fb) => {
+          fb.addEventListener('click', () => {
+            trophySubFilter = fb.getAttribute('data-trophy-filter') || 'ALL';
+            renderTrophiesTab(game, psnProfilesUrl, false);
+          });
+        });
+
+        container.querySelectorAll('[data-expand-howto]').forEach((eb) => {
+          eb.addEventListener('click', () => {
+            const boxId = eb.getAttribute('data-expand-howto');
+            const boxEl = container.querySelector(`#${boxId}`);
+            if (boxEl) {
+              const nowClamped = boxEl.classList.toggle('clamped');
+              eb.textContent = nowClamped ? '▼ Cómo conseguirlo (Guía completa)' : '▲ Ocultar explicación';
+            }
+          });
         });
 
         container.querySelector('#btnMarkPlatinum')?.addEventListener('click', async () => {
           game.status = game.status === 'platinum' ? 'completed' : 'platinum';
-          if (game.status === 'platinum' && list.length) game.unlockedTrophies = list.map((x) => x.id);
+          if (game.status === 'platinum' && fullList.length) game.unlockedTrophies = fullList.map((x) => x.id);
           await persistSingleGame(game);
           renderModalContents();
           renderShell();
@@ -9943,9 +10856,9 @@
             const set = new Set(game.unlockedTrophies || []);
             if (set.has(id)) set.delete(id); else set.add(id);
             game.unlockedTrophies = Array.from(set);
-            if (list.length && set.size === list.length) game.status = 'platinum';
+            if (fullList.length && set.size === fullList.length) game.status = 'platinum';
             await persistSingleGame(game);
-            renderTrophiesTab(game, psnProfilesUrl);
+            renderTrophiesTab(game, psnProfilesUrl, false);
             renderShell();
           });
         });
@@ -10374,6 +11287,26 @@
           return;
         }
 
+        const studioGridBtn = e.target.closest('[data-studio-grid]');
+        if (studioGridBtn) {
+          studioGridSize = studioGridBtn.getAttribute('data-studio-grid');
+          localStorage.setItem(STORAGE_KEYS.STUDIO_GRID, studioGridSize);
+          renderShell();
+          return;
+        }
+
+        const statGenreBtn = e.target.closest('[data-stat-genre]');
+        if (statGenreBtn) {
+          activeGenre = statGenreBtn.getAttribute('data-stat-genre');
+          activePlatform = 'ALL';
+          activeSection = 'catalog';
+          localStorage.setItem(STORAGE_KEYS.SECTION, 'catalog');
+          visibleLimit = PAGE_CHUNK;
+          renderShell();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+
         const studioViewBtn = e.target.closest('[data-studio-view]');
         if (studioViewBtn) {
           studioViewMode = studioViewBtn.getAttribute('data-studio-view');
@@ -10496,6 +11429,24 @@
           renderShell();
         }
       });
+
+
+      // Scroll lateral con la rueda del ratón en los carruseles horizontales (Diseño Cinema / GAMESLIST+ y similares)
+      appRoot.addEventListener('wheel', (ev) => {
+        const carousel = ev.target.closest('.ott-carousel, .mpro-dur-rail, .mpro-spotlight-rail');
+        if (!carousel) return;
+        if (carousel.scrollWidth <= carousel.clientWidth + 4) return;
+        if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) {
+          const atLeft = carousel.scrollLeft <= 0 && ev.deltaY < 0;
+          const atRight = carousel.scrollLeft + carousel.clientWidth >= carousel.scrollWidth - 1 && ev.deltaY > 0;
+          // Si aún tiene recorrido horizontal, desplazar el carrusel suavemente con la rueda del ratón
+          if (!atLeft && !atRight) {
+            ev.preventDefault();
+            carousel.style.scrollBehavior = 'auto';
+            carousel.scrollLeft += ev.deltaY * 1.15;
+          }
+        }
+      }, { passive: false });
 
       appRoot.addEventListener('input', (e) => {
         if (e.target.classList.contains('js-global-search')) {
@@ -10646,6 +11597,15 @@
       });
 
       mobileNavDrawer?.addEventListener('click', async (e) => {
+        const mobSecJump = e.target.closest('[data-mob-section-jump]');
+        if (mobSecJump) {
+          triggerHaptic(8);
+          toggleMobileDrawer(false);
+          switchSection(mobSecJump.getAttribute('data-mob-section-jump'));
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+
         const platBtn = e.target.closest('[data-mob-platform]');
         if (platBtn) {
           triggerHaptic(8);
@@ -11072,6 +12032,7 @@
             sortBy = 'title-asc';
             visibleLimit = PAGE_CHUNK;
             studioViewMode = 'cards';
+            studioGridSize = 'lg';
             activeLayout = 'studio';
             activeSection = 'catalog';
             mobileSurface = 'slate';
@@ -11710,12 +12671,15 @@
           else if (locIsEn && !remIsEn) bestDesc = remDesc;
         }
 
-        // Elegir mejores datos de TrofeosPSN verificados (matcherVersion === 2)
+        // Elegir y sincronizar la guía de TrofeosPSN más completa (guideSchema 3 > con trofeos > checkedAt más reciente)
         let bestPsnData = preferRemBase ? (rem.trofeosPsnData || loc.trofeosPsnData) : (loc.trofeosPsnData || rem.trofeosPsnData);
-        if (loc.trofeosPsnData?.matcherVersion === 2 && rem.trofeosPsnData?.matcherVersion !== 2) {
-          bestPsnData = loc.trofeosPsnData;
-        } else if (rem.trofeosPsnData?.matcherVersion === 2 && loc.trofeosPsnData?.matcherVersion !== 2) {
-          bestPsnData = rem.trofeosPsnData;
+        if (loc.trofeosPsnData && rem.trofeosPsnData) {
+          const scorePsn = (d) =>
+            ((d.guideSchema || 0) * 100) +
+            ((d.matcherVersion === 2 ? 1 : 0) * 50) +
+            ((Array.isArray(d.trophies) && d.trophies.length > 0) ? 25 : 0) +
+            ((Number(d.checkedAt) || 0) / 1e13);
+          bestPsnData = scorePsn(rem.trofeosPsnData) >= scorePsn(loc.trofeosPsnData) ? rem.trofeosPsnData : loc.trofeosPsnData;
         }
 
         const baseObj = preferRemBase ? { ...loc, ...rem } : { ...rem, ...loc };
@@ -11778,6 +12742,7 @@
           c: g.cover || '',
           h: g.hltb || null,
           ut: [...(g.unlockedTrophies || [])].sort(),
+          tp: g.trofeosPsnData ? `${g.trofeosPsnData.checkedAt || 0}_${g.trofeosPsnData.trophies?.length || 0}_${g.trofeosPsnData.guideSchema || 0}` : '',
           d: (g.description || '').slice(0, 120)
         });
       }

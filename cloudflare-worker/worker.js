@@ -1,9 +1,11 @@
 /**
- * GamesList — Micro-Proxy + TrofeosPSN Strict Matcher + Traductor ES + Vault KV (v5.1)
- * ------------------------------------------------------------------------------------
+ * GamesList — Micro-Proxy + TrofeosPSN Deep Guide + Traductor ES + Vault KV (v5.2)
+ * --------------------------------------------------------------------------------
  * Servicios incluidos en un único Cloudflare Worker gratuito (100.000 req/día):
  *   1. Proxy CORS seguro para SteamGridDB (reenvía Authorization: Bearer).
- *   2. Extractor con verificación estricta de título en trofeospsn.com (?trofeospsn=...).
+ *   2. Extractor profundo con verificación estricta en trofeospsn.com (?trofeospsn=...):
+ *      - Duración Platino, Dificultad, Trofeos Perdibles, Online, PS Plus, Partidas y Bugs.
+ *      - Hoja de ruta / consejos clave y explicación completa paso a paso de cómo conseguir cada trofeo.
  *   3. Traductor automático EN -> ES de sinopsis y trofeos (?translate=1).
  *   4. Consulta rápida de tiempos de duración en HowLongToBeat (?hltb=...).
  *   5. Bóveda en la nube cifrada E2EE (Cloudflare KV: GAMESLIST_KV + SYNC_SECRET).
@@ -63,8 +65,8 @@ export default {
     if (reqUrl.searchParams.get('ping') === '1') {
       return jsonResponse({
         ok: true,
-        version: '5.1',
-        service: 'GamesList Cloudflare Micro-Proxy + TrofeosPSN Strict + Vault v5.1',
+        version: '5.2',
+        service: 'GamesList Cloudflare Micro-Proxy + TrofeosPSN Deep Guide + Vault v5.2',
         kvBound: Boolean(env && env.GAMESLIST_KV),
         secretConfigured: Boolean(env && env.SYNC_SECRET),
         trofeosPsnReady: true,
@@ -105,7 +107,7 @@ export default {
     const authHeader = request.headers.get('Authorization');
     if (authHeader) forwardHeaders.set('Authorization', authHeader);
     forwardHeaders.set('Accept', request.headers.get('Accept') || 'application/json, text/html, */*');
-    forwardHeaders.set('User-Agent', 'Mozilla/5.0 (compatible; GamesList-Worker/5.1)');
+    forwardHeaders.set('User-Agent', 'Mozilla/5.0 (compatible; GamesList-Worker/5.2)');
 
     try {
       const upstream = await fetch(targetUrl.toString(), { method: request.method, headers: forwardHeaders });
@@ -143,9 +145,6 @@ async function handleTranslateToSpanish(request, reqUrl, corsHeaders) {
   }
 }
 
-// -----------------------------------------------------------------------------
-// VERIFICADOR ESTRICTO DE COINCIDENCIA DE JUEGO PARA TROFEOSPSN.COM
-// -----------------------------------------------------------------------------
 const TITLE_STOPWORDS = new Set([
   'the', 'and', 'for', 'with', 'of', 'in', 'to', 'on', 'at', 'by', 'from',
   'del', 'de', 'la', 'el', 'los', 'las', 'un', 'una', 'y', 'en', 'para', 'con', 'por',
@@ -178,21 +177,14 @@ function isStrictTitleMatch(requestedTitle, candidateTitleOrUrl) {
   const candTokens = new Set(extractCoreTokens(candSlug));
   if (!reqTokens.length || !candTokens.size) return false;
 
-  // El primer token significativo (ej. "asterix", "zelda", "alan") DEBE existir en la guía candidata
   const primaryToken = reqTokens[0];
   let matched = 0;
   for (const t of reqTokens) {
     if (candTokens.has(t)) matched++;
   }
-
-  if (reqTokens.length === 1) {
-    return candTokens.has(primaryToken);
-  }
-  if (!candTokens.has(primaryToken) && matched < 2) {
-    return false;
-  }
-  const ratio = matched / reqTokens.length;
-  return ratio >= 0.6;
+  if (reqTokens.length === 1) return candTokens.has(primaryToken);
+  if (!candTokens.has(primaryToken) && matched < 2) return false;
+  return (matched / reqTokens.length) >= 0.6;
 }
 
 function decodeHtmlEntities(str) {
@@ -214,7 +206,47 @@ function stripTags(html) {
   return decodeHtmlEntities(String(html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
 }
 
-const NON_TROPHY_HEADING_RE = /^(datos\s+de[l]?\s+platino|informaci[óo]n|hoja\s+de\s+ruta|consejos|introducci[óo]n|comentarios|deja\s+un|gu[íi]as\s+(?:similares|platino|ps\s*plus)|compartir|[íi]ndice|paso\s+\d|trofeos\s+(?:perdibles|bug|glitcheados|online|ocultos|historia)|primera\s+partida|segunda\s+partida|limpieza\s+de\s+trofeos|modo\s+desaf[íi]o|preguntas\s+frecuentes|requisitos)/i;
+function htmlBlockToStructuredSpanishText(blockHtml, maxLen = 2200) {
+  if (!blockHtml) return '';
+  let cleaned = String(blockHtml)
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<aside[\s\S]*?<\/aside>/gi, '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<li[^>]*>/gi, '\n• ')
+    .replace(/<\/li>/gi, '')
+    .replace(/<\/p>/gi, '\n\n')
+    .replace(/<\/div>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ');
+
+  cleaned = decodeHtmlEntities(cleaned)
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n[ \t]+/g, '\n')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  const filteredLines = cleaned
+    .split('\n')
+    .map((ln) => ln.trim())
+    .filter((ln) => {
+      if (!ln) return false;
+      if (/^(platino|oro|plata|bronce)\s+[\d.,]+%?(\s+oculto)?$/i.test(ln)) return false;
+      if (/en\s+amazon$|gu[íi]as\s+platino\s+[úu]ltimas/i.test(ln)) return false;
+      return true;
+    });
+
+  return filteredLines.join('\n').slice(0, maxLen).trim();
+}
+
+function extractYoutubeUrlFromBlock(blockHtml) {
+  if (!blockHtml) return '';
+  const m = String(blockHtml).match(/(?:youtube\.com\/(?:embed\/|watch\?v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i);
+  return m && m[1] ? `https://www.youtube.com/watch?v=${m[1]}` : '';
+}
+
+const GUIDE_META_HEADING_RE = /^(datos\s+de[l]?\s+platino|informaci[óo]n|hoja\s+de\s+ruta|consejos|introducci[óo]n|paso\s+\d|trofeos\s+(?:perdibles|bug|glitcheados|online|multijugador|ocultos|historia)|primera\s+partida|segunda\s+partida|limpieza\s+de\s+trofeos|modo\s+desaf[íi]o|preguntas\s+frecuentes|requisitos)/i;
+const IGNORE_WIDGET_HEADING_RE = /^(comentarios|deja\s+un|gu[íi]as\s+(?:similares|platino|ps\s*plus)|compartir|[íi]ndice)/i;
 
 function parseTrofeosPsnHtml(html, guideUrl) {
   const cleanText = stripTags(html);
@@ -231,13 +263,19 @@ function parseTrofeosPsnHtml(html, guideUrl) {
   const silvCnt = cleanText.match(/Trofeo\s+Plata\s*[:.]?\s*(\d+)/i);
   const bronCnt = cleanText.match(/Trofeo\s+Bronce\s*[:.]?\s*(\d+)/i);
 
-  // Limpiar prefijos "del Platino" y "para el Platino"
-  const hoursM = cleanText.match(/Horas(?:\s+del\s+Platino)?\s*[:.]?\s*([+<>\d][\d\s\-–hH+]{0,14})/i);
+  const hoursM = cleanText.match(/Horas(?:\s+del\s+Platino)?\s*[:.]?\s*([+<>\d][\d\s\-–hH+a-zA-Z]{0,18}?)(?=\s+(?:Dificultad|M[íi]n|Partidas|PS\s*Plus|Trofeo|Perdibles|Online|Gu[íi]a|$))/i);
   const diffM  = cleanText.match(/Dificultad(?:\s+del\s+Platino)?\s*[:.]?\s*(\d+(?:\s*[-/]\s*\d+)?(?:\s*\/\s*10)?)/i);
-  const runsM  = cleanText.match(/(?:M[íi]n(?:imo)?\.?\s*(?:de\s*)?)?Partidas(?:\s+para\s+el\s+Platino)?\s*[:.]?\s*(\d+[^\n.]{0,20}?)(?=\s+(?:PS\s*Plus|Trofeo|Gu[íi]a|Datos|Ultima|Última|$))/i);
+  const runsM  = cleanText.match(/(?:M[íi]n(?:imo)?\.?\s*(?:de\s*)?)?Partidas(?:\s+para\s+el\s+Platino)?\s*[:.]?\s*(\d+[^\n.]{0,22}?)(?=\s+(?:PS\s*Plus|Trofeo|Perdibles|Online|Gu[íi]a|Datos|Ultima|Última|$))/i);
   const plusM  = cleanText.match(/PS\s*Plus\s*[:.]?\s*(S[íi]|No)/i);
+  const missInlineM = cleanText.match(/Trofeos?\s+Perdibles?\s*[:.]?\s*(No(?:\s+tiene)?|Ninguno|S[íi]|\d+)/i);
+  const onlineInlineM = cleanText.match(/Trofeos?\s+(?:Online|Multijugador)\s*[:.]?\s*(No(?:\s+tiene)?|Ninguno|S[íi]|\d+)/i);
+  const bugInlineM = cleanText.match(/Trofeos?\s+(?:Bug(?:ueados)?|Glitcheados?)\s*[:.]?\s*(No(?:\s+tiene)?|Ninguno|S[íi]|\d+)/i);
 
   const trophies = [];
+  const roadmapSections = [];
+  const missableSectionTexts = [];
+  const onlineSectionTexts = [];
+  const bugSectionTexts = [];
   const seenNames = new Set();
 
   const contentAreaMatch = html.match(/<article[\s\S]*?<\/article>/i) || html.match(/<main[\s\S]*?<\/main>/i);
@@ -247,29 +285,45 @@ function parseTrofeosPsnHtml(html, guideUrl) {
   let m;
   while ((m = headingRegex.exec(scopeHtml)) !== null) {
     const rawHeading = stripTags(m[2]);
-    if (!rawHeading || rawHeading.length < 2 || rawHeading.length > 90) continue;
-    if (NON_TROPHY_HEADING_RE.test(rawHeading)) continue;
-    if (/trofeos\s+perdibles\s+de|trofeos\s+bug\s+de|en\s+amazon|gu[íi]as\s+platino\s+[úu]ltimas/i.test(rawHeading)) continue;
+    if (!rawHeading || rawHeading.length < 2 || rawHeading.length > 95) continue;
+    if (IGNORE_WIDGET_HEADING_RE.test(rawHeading)) continue;
+    if (/en\s+amazon|gu[íi]as\s+platino\s+[úu]ltimas/i.test(rawHeading)) continue;
 
     const blockHtml = m[3] || '';
     const blockText = stripTags(blockHtml);
     if (!blockText || blockText.length < 6) continue;
-    // Ignorar widgets de menú o afiliados de Amazon
     if (/gu[íi]as\s+platino\s+[úu]ltimas\s+m[áa]s\s+f[áa]ciles|en\s+amazon$/i.test(blockText.slice(0, 140))) continue;
 
-    const firstChunk = `${rawHeading} ${blockText.slice(0, 120)} ${blockHtml.slice(0, 350)}`.toLowerCase();
+    const isMetaSection =
+      GUIDE_META_HEADING_RE.test(rawHeading) ||
+      /trofeos?\s+perdibles?\s+de|trofeos?\s+bug(?:ueados)?\s+de|trofeos?\s+online\s+de/i.test(rawHeading);
+
+    if (isMetaSection) {
+      if (!/^datos\s+de[l]?\s+platino$/i.test(rawHeading)) {
+        const structuredSection = htmlBlockToStructuredSpanishText(blockHtml, 1200);
+        if (structuredSection && structuredSection.length >= 12) {
+          roadmapSections.push({ title: rawHeading, content: structuredSection });
+          if (/perdible/i.test(rawHeading)) missableSectionTexts.push(structuredSection);
+          if (/online|multijugador/i.test(rawHeading)) onlineSectionTexts.push(structuredSection);
+          if (/bug|glitch/i.test(rawHeading)) bugSectionTexts.push(structuredSection);
+        }
+      }
+      continue;
+    }
+
+    const firstChunk = `${rawHeading} ${blockText.slice(0, 140)} ${blockHtml.slice(0, 380)}`.toLowerCase();
     let tier = null;
     if (/\bplatino\b|\bplatinum\b|trofeo[-_ ]platino/.test(firstChunk)) tier = 'platinum';
     else if (/\boro\b|trofeo[-_ ]oro|\bgold\b/.test(firstChunk)) tier = 'gold';
     else if (/\bplata\b|trofeo[-_ ]plata|\bsilver\b/.test(firstChunk)) tier = 'silver';
     else if (/\bbronce\b|trofeo[-_ ]bronce|\bbronze\b/.test(firstChunk)) tier = 'bronze';
 
-    const pMatches = [...blockHtml.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)]
-      .map((pm) => stripTags(pm[1]))
-      .filter((t) => t.length >= 4 && !/^(platino|oro|plata|bronce)\s+[\d.,]+(\s+oculto)?$/i.test(t));
+    const fullHowTo = htmlBlockToStructuredSpanishText(blockHtml, 2200);
+    if (!fullHowTo || fullHowTo.length < 4) continue;
 
-    const descText = pMatches[0] || blockText.replace(/^(platino|oro|plata|bronce)\s+[\d.,]+(\s+oculto)?\s*/i, '').slice(0, 260);
-    if (!descText || descText.length < 4) continue;
+    const firstLines = fullHowTo.split('\n').filter(Boolean);
+    const shortRequirement = (firstLines[0] || fullHowTo).slice(0, 220);
+    const videoUrl = extractYoutubeUrlFromBlock(blockHtml);
 
     const imgMatch = blockHtml.match(/<img[^>]+(?:data-src|src)=["'](https?:\/\/[^"']+)["']/i);
     const hasTrophyCue = Boolean(tier || /trofeo|desbloquea|consigue|completa|derrota|obt[ée]n|colecciona/i.test(blockText));
@@ -280,17 +334,28 @@ function parseTrofeosPsnHtml(html, guideUrl) {
     if (!cleanName || seenNames.has(keyLow)) continue;
     seenNames.add(keyLow);
 
+    const flags = [];
+    const lowAll = `${blockText.slice(0, 600)}`.toLowerCase();
+    if (/perdible|atenci[óo]n.*perder|no\s+se\s+puede\s+repetir/i.test(lowAll)) flags.push('perdible');
+    if (/\bonline\b|multijugador|cooperativo\s+online|ps\s*plus/i.test(lowAll)) flags.push('online');
+    if (/relacionado\s+con\s+la\s+historia|parte\s+de\s+la\s+historia|imposible\s+de\s+perder/i.test(lowAll)) flags.push('historia');
+    if (/coleccionable|todos\s+los\s+objetos|todos\s+los\s+documentos/i.test(lowAll)) flags.push('coleccionable');
+    if (/\bbug\b|bugueado|glitcheado/i.test(lowAll)) flags.push('bug');
+    if (/\boculto\b|trofeo\s+secreto/i.test(firstChunk)) flags.push('oculto');
+
     trophies.push({
       id: `psn_${trophies.length + 1}_${slugifyForTrofeosPsn(cleanName).slice(0, 24)}`,
       name: cleanName,
-      description: descText.slice(0, 320),
+      description: shortRequirement,
+      howToGet: fullHowTo,
+      videoUrl,
+      flags,
       tier: tier || 'bronze',
       image: imgMatch ? imgMatch[1] : ''
     });
-    if (trophies.length >= 65) break;
+    if (trophies.length >= 75) break;
   }
 
-  // Asegurar que solo el verdadero trofeo Platino tenga tier 'platinum'
   let platSeen = false;
   for (const t of trophies) {
     if (t.tier === 'platinum') {
@@ -299,17 +364,62 @@ function parseTrofeosPsnHtml(html, guideUrl) {
     }
   }
 
+  const missJoined = missableSectionTexts.join(' ').toLowerCase();
+  const onlineJoined = onlineSectionTexts.join(' ').toLowerCase();
+  const bugJoined = bugSectionTexts.join(' ').toLowerCase();
+
+  for (const t of trophies) {
+    const tNameLow = t.name.toLowerCase();
+    if (tNameLow.length >= 4) {
+      if (missJoined && missJoined.includes(tNameLow) && !/no\s+hay\s+trofeos?\s+perdibles|ninguno/i.test(missJoined)) {
+        if (!t.flags.includes('perdible')) t.flags.push('perdible');
+      }
+      if (onlineJoined && onlineJoined.includes(tNameLow) && !/no\s+hay\s+trofeos?\s+online|ninguno/i.test(onlineJoined)) {
+        if (!t.flags.includes('online')) t.flags.push('online');
+      }
+      if (bugJoined && bugJoined.includes(tNameLow) && !/no\s+hay\s+trofeos?\s+bug/i.test(bugJoined)) {
+        if (!t.flags.includes('bug')) t.flags.push('bug');
+      }
+    }
+  }
+
+  const missableCount = trophies.filter((t) => t.flags.includes('perdible')).length;
+  const onlineCount = trophies.filter((t) => t.flags.includes('online')).length;
+  const bugCount = trophies.filter((t) => t.flags.includes('bug')).length;
+
+  let missableSummary = '';
+  if (missableCount > 0) missableSummary = `Sí (${missableCount})`;
+  else if (missableSectionTexts.length) missableSummary = /no\s+(?:hay|tiene)|ninguno|0/i.test(missJoined.slice(0, 120)) ? 'No tiene' : 'Revisar guía';
+  else if (missInlineM) missableSummary = /no|ninguno|^0$/i.test(missInlineM[1]) ? 'No tiene' : missInlineM[1];
+  else if (/no\s+(?:hay|tiene)\s+trofeos?\s+perdibles?/i.test(cleanText)) missableSummary = 'No tiene';
+
+  let onlineSummary = '';
+  if (onlineCount > 0) onlineSummary = `Sí (${onlineCount})`;
+  else if (plusM && /^s[íi]$/i.test(plusM[1].trim())) onlineSummary = 'Sí (PS Plus)';
+  else if (onlineInlineM) onlineSummary = /no|ninguno|^0$/i.test(onlineInlineM[1]) ? 'No (Offline)' : onlineInlineM[1];
+  else if (plusM && /^no$/i.test(plusM[1].trim())) onlineSummary = 'No (Offline)';
+
+  let bugSummary = '';
+  if (bugCount > 0) bugSummary = `Aviso (${bugCount})`;
+  else if (bugSectionTexts.length) bugSummary = /no\s+(?:hay|tiene)|ninguno/i.test(bugJoined.slice(0, 100)) ? 'Ninguno' : 'Ver aviso';
+  else if (bugInlineM) bugSummary = /no|ninguno|^0$/i.test(bugInlineM[1]) ? 'Ninguno' : bugInlineM[1];
+
   return {
     ok: true,
+    guideSchema: 3,
     source: 'trofeospsn.com',
     guideUrl,
     guideTitle,
     roadmapEs,
+    roadmapSections: roadmapSections.slice(0, 6),
     platinumData: {
       hours: hoursM ? hoursM[1].trim() : '',
       difficulty: diffM ? diffM[1].trim() : '',
       playthroughs: runsM ? runsM[1].trim() : '',
-      psPlus: plusM ? plusM[1].trim() : ''
+      psPlus: plusM ? plusM[1].trim() : '',
+      missable: missableSummary,
+      online: onlineSummary,
+      glitched: bugSummary
     },
     counts: {
       platinum: platCnt ? Number(platCnt[1]) : (platSeen ? 1 : 0),
@@ -339,8 +449,6 @@ async function handleTrofeosPsnLookup(gameTitle, corsHeaders) {
       candidateUrls.push(`https://trofeospsn.com/guia-platino/${shortSlug}/`);
     }
 
-    // Consultar únicamente la REST API oficial de WordPress filtrando ESTRICTAMENTE por coincidencia de título
-    // (NUNCA raspar el sidebar de ?s= donde aparecen "Últimas Guías" de otros juegos como Ratchet & Clank)
     try {
       const wpSearchUrl = `https://trofeospsn.com/wp-json/wp/v2/search?search=${encodeURIComponent(gameTitle)}&per_page=8`;
       const sResp = await fetch(wpSearchUrl, { headers: uaHeaders });
@@ -349,7 +457,6 @@ async function handleTrofeosPsnLookup(gameTitle, corsHeaders) {
         if (Array.isArray(hits)) {
           for (const h of hits) {
             if (!h || typeof h.url !== 'string' || !h.url.includes('/guia-platino/')) continue;
-            // Excluir subpáginas de un solo trofeo (/guia-platino/juego/trofeo/)
             const relPath = h.url.replace(/^https?:\/\/[^/]+\/guia-platino\//i, '').replace(/\/+$/, '');
             if (relPath.includes('/')) continue;
 
@@ -371,7 +478,6 @@ async function handleTrofeosPsnLookup(gameTitle, corsHeaders) {
           continue;
         }
         const parsed = parseTrofeosPsnHtml(html, finalUrl);
-        // VERIFICACIÓN FINAL OBLIGATORIA: el H1 o slug de la guía descargada debe corresponder al juego pedido
         if (!isStrictTitleMatch(gameTitle, parsed.guideTitle) && !isStrictTitleMatch(gameTitle, finalUrl)) {
           continue;
         }
